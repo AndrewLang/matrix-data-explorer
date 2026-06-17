@@ -1,8 +1,82 @@
+use std::sync::Arc;
+
 use tauri::State;
 
+use crate::core::data_source::{ConnectionConfig, DataSourceSummary, NewDataSource};
+use crate::core::settings::Settings;
 use crate::health::{HealthReport, HealthService};
+use crate::providers::ProviderInfo;
+use crate::secrets::{SecretVault, VaultStatus};
+use crate::services::DataSourceManager;
+use crate::stores::SettingsStore;
 
 #[tauri::command]
 pub fn ping(health: State<'_, HealthService>) -> HealthReport {
     health.report()
+}
+
+#[tauri::command]
+pub fn vault_status(vault: State<'_, Arc<SecretVault>>) -> Result<VaultStatus, String> {
+    vault.status().map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn initialize_vault(
+    vault: State<'_, Arc<SecretVault>>,
+    master_password: String,
+) -> Result<(), String> {
+    vault
+        .initialize(&master_password)
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn unlock_vault(
+    vault: State<'_, Arc<SecretVault>>,
+    master_password: String,
+) -> Result<(), String> {
+    vault
+        .unlock(&master_password)
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn list_providers(manager: State<'_, DataSourceManager>) -> Vec<ProviderInfo> {
+    manager.providers()
+}
+
+#[tauri::command]
+pub fn list_data_sources(
+    manager: State<'_, DataSourceManager>,
+) -> Result<Vec<DataSourceSummary>, String> {
+    manager.list().map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn add_data_source(
+    manager: State<'_, DataSourceManager>,
+    input: NewDataSource,
+) -> Result<DataSourceSummary, String> {
+    manager.add(input).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn test_data_source(
+    manager: State<'_, DataSourceManager>,
+    kind: String,
+    config: ConnectionConfig,
+) -> Result<(), String> {
+    manager
+        .test(&kind, &config)
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn get_settings(store: State<'_, SettingsStore>) -> Result<Settings, String> {
+    store.load().map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn update_settings(store: State<'_, SettingsStore>, settings: Settings) -> Result<(), String> {
+    store.save(&settings).map_err(|error| error.to_string())
 }

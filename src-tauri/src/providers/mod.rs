@@ -1,0 +1,72 @@
+use serde::Serialize;
+
+use crate::core::data_source::ConnectionConfig;
+use crate::core::field::FieldDef;
+use crate::core::query::QueryResult;
+use crate::core::tree::TreeNode;
+use crate::error::Result;
+
+pub trait DataSourceConnection: Send + Sync {
+    fn tree(&self, node_path: &[String]) -> Result<Vec<TreeNode>>;
+    fn execute(&self, script: &str) -> Result<QueryResult>;
+    fn close(&self);
+}
+
+pub trait DataSourceProvider: Send + Sync {
+    fn kind(&self) -> &str;
+    fn display_name(&self) -> &str;
+    fn icon(&self) -> &str;
+    fn connection_schema(&self) -> Vec<FieldDef>;
+    fn connect(&self, config: &ConnectionConfig) -> Result<Box<dyn DataSourceConnection>>;
+    fn test_connection(&self, config: &ConnectionConfig) -> Result<()>;
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProviderInfo {
+    pub kind: String,
+    pub display_name: String,
+    pub icon: String,
+    pub schema: Vec<FieldDef>,
+}
+
+pub struct ProviderRegistry {
+    providers: Vec<Box<dyn DataSourceProvider>>,
+}
+
+impl ProviderRegistry {
+    pub fn new() -> Self {
+        Self {
+            providers: Vec::new(),
+        }
+    }
+
+    pub fn register(&mut self, provider: Box<dyn DataSourceProvider>) {
+        self.providers.push(provider);
+    }
+
+    pub fn get(&self, kind: &str) -> Option<&dyn DataSourceProvider> {
+        self.providers
+            .iter()
+            .find(|provider| provider.kind() == kind)
+            .map(|provider| provider.as_ref())
+    }
+
+    pub fn infos(&self) -> Vec<ProviderInfo> {
+        self.providers
+            .iter()
+            .map(|provider| ProviderInfo {
+                kind: provider.kind().to_owned(),
+                display_name: provider.display_name().to_owned(),
+                icon: provider.icon().to_owned(),
+                schema: provider.connection_schema(),
+            })
+            .collect()
+    }
+}
+
+impl Default for ProviderRegistry {
+    fn default() -> Self {
+        Self::new()
+    }
+}

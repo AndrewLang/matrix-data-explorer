@@ -1,7 +1,23 @@
+mod appdb;
+mod core;
+mod error;
 mod health;
 mod ipc;
+mod providers;
+mod secrets;
+mod services;
+mod stores;
 
+use std::sync::Arc;
+
+use tauri::Manager;
+
+use appdb::AppDb;
 use health::HealthService;
+use providers::ProviderRegistry;
+use secrets::SecretVault;
+use services::DataSourceManager;
+use stores::{DataSourceStore, SavedQueryStore, SettingsStore};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -14,13 +30,42 @@ pub fn run() {
                         .build(),
                 )?;
             }
+
+            let data_dir = app.path().app_data_dir()?;
+            std::fs::create_dir_all(&data_dir)?;
+            let db = Arc::new(AppDb::open(data_dir.join("matrix.db"))?);
+
+            let vault = Arc::new(SecretVault::new(db.clone()));
+            let data_source_store = DataSourceStore::new(db.clone());
+            let settings_store = SettingsStore::new(db.clone());
+            let saved_query_store = SavedQueryStore::new(db.clone());
+
+            let registry = ProviderRegistry::new();
+            let manager = DataSourceManager::new(registry, data_source_store, vault.clone());
+
+            app.manage(HealthService::new(
+                "Matrix Data Explorer",
+                env!("CARGO_PKG_VERSION"),
+            ));
+            app.manage(vault);
+            app.manage(manager);
+            app.manage(settings_store);
+            app.manage(saved_query_store);
+
             Ok(())
         })
-        .manage(HealthService::new(
-            "Matrix Data Explorer",
-            env!("CARGO_PKG_VERSION"),
-        ))
-        .invoke_handler(tauri::generate_handler![ipc::ping])
+        .invoke_handler(tauri::generate_handler![
+            ipc::ping,
+            ipc::vault_status,
+            ipc::initialize_vault,
+            ipc::unlock_vault,
+            ipc::list_providers,
+            ipc::list_data_sources,
+            ipc::add_data_source,
+            ipc::test_data_source,
+            ipc::get_settings,
+            ipc::update_settings,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

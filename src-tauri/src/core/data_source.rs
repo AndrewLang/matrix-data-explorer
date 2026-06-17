@@ -1,0 +1,45 @@
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+pub type ConnectionConfig = BTreeMap<String, Value>;
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DataSource {
+    pub id: String,
+    pub name: String,
+    pub kind: String,
+    pub favorite: bool,
+    pub config: ConnectionConfig,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DataSourceSummary {
+    pub id: String,
+    pub name: String,
+    pub kind: String,
+    pub favorite: bool,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct NewDataSource {
+    pub name: String,
+    pub kind: String,
+    pub favorite: bool,
+    pub values: ConnectionConfig,
+}
+
+impl DataSource {
+    pub fn summary(&self) -> DataSourceSummary {
+        DataSourceSummary {
+            id: self.id.clone(),
+            name: self.name.clone(),
+            kind: self.kind.clone(),
+            favorite: self.favorite,
+        }
+    }
+}
