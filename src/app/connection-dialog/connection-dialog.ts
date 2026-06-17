@@ -1,18 +1,21 @@
 import {
     ChangeDetectionStrategy,
     Component,
+    OnInit,
     computed,
     inject,
+    input,
     output,
     signal,
 } from '@angular/core';
 
 import { DataSourceService } from '../core/data-source.service';
 import { VaultService } from '../core/vault.service';
-import { ProviderInfo } from '../models/data-source';
+import { DataSourceDetail, ProviderInfo } from '../models/data-source';
 import { DialogShell } from '../ui/dialog-shell/dialog-shell';
 import { DynamicForm } from '../ui/dynamic-form/dynamic-form';
 import { FieldDef, FieldValues, FormSchema } from '../ui/dynamic-form/field-def';
+import { Icon } from '../ui/icon/icon';
 import { StatusDot } from '../ui/status-dot/status-dot';
 
 type TestState = 'idle' | 'testing' | 'success' | 'error';
@@ -20,26 +23,32 @@ type TestState = 'idle' | 'testing' | 'success' | 'error';
 @Component({
     selector: 'app-connection-dialog',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [DialogShell, DynamicForm, StatusDot],
+    imports: [DialogShell, DynamicForm, StatusDot, Icon],
     template: `
     <app-dialog-shell
-      title="Add New Data Source"
-      subtitle="Choose a provider and configure the connection."
+      [title]="isEdit() ? 'Edit Data Source' : 'Add New Data Source'"
+      [subtitle]="
+        isEdit()
+          ? 'Update the connection details.'
+          : 'Choose a provider and configure the connection.'
+      "
       (dismissed)="closed.emit()"
     >
       <div class="layout">
-        <ul class="providers">
+        <ul class="providers" [class.locked]="isEdit()">
           @for (provider of providers(); track provider.kind) {
             <li
               class="provider"
               [class.active]="provider.kind === selectedKind()"
               (click)="selectProvider(provider)"
             >
-              <span class="glyph">{{ glyphFor(provider.kind) }}</span>
+              <app-icon class="glyph" [name]="glyphFor(provider.kind)" />
               <span class="name">{{ provider.displayName }}</span>
             </li>
           }
-          <li class="provider muted">More coming soon…</li>
+          @if (!isEdit()) {
+            <li class="provider muted">More coming soon…</li>
+          }
         </ul>
 
         <div class="form">
@@ -104,12 +113,13 @@ type TestState = 'idle' | 'testing' | 'success' | 'error';
   `,
     styleUrl: './connection-dialog.scss',
 })
-export class ConnectionDialog {
+export class ConnectionDialog implements OnInit {
     private readonly dataSource = inject(DataSourceService);
     private readonly vault = inject(VaultService);
 
     readonly saved = output<void>();
     readonly closed = output<void>();
+    readonly editSource = input<DataSourceDetail | null>(null);
 
     readonly providers = signal<ProviderInfo[]>([]);
     readonly selectedKind = signal<string | null>(null);
@@ -134,16 +144,29 @@ export class ConnectionDialog {
     readonly needsMaster = computed(
         () => this.hasSecret() && this.vault.status() !== 'unlocked',
     );
+    readonly isEdit = computed(() => this.editSource() !== null);
     readonly canSave = computed(() => this.selected() !== null && this.name().trim().length > 0);
 
     constructor() {
-        void this.load();
         void this.vault.refresh();
+    }
+
+    ngOnInit(): void {
+        void this.load();
     }
 
     async load(): Promise<void> {
         const providers = await this.dataSource.loadProviders();
         this.providers.set(providers);
+        const edit = this.editSource();
+        if (edit) {
+            const provider = providers.find((item) => item.kind === edit.kind);
+            const defaults = provider ? new FormSchema(provider.schema).defaults() : {};
+            this.selectedKind.set(edit.kind);
+            this.name.set(edit.name);
+            this.values.set({ ...defaults, ...edit.values });
+            return;
+        }
         if (providers.length && !this.selectedKind()) {
             this.selectProvider(providers[0]);
         }
@@ -154,6 +177,9 @@ export class ConnectionDialog {
     }
 
     selectProvider(provider: ProviderInfo): void {
+        if (this.isEdit()) {
+            return;
+        }
         this.selectedKind.set(provider.kind);
         this.values.set(new FormSchema(provider.schema).defaults());
         this.testState.set('idle');
@@ -201,12 +227,18 @@ export class ConnectionDialog {
             if (this.needsMaster()) {
                 await this.vault.ensureReady(this.master());
             }
-            await this.dataSource.add({
+            const edit = this.editSource();
+            const payload = {
                 name: this.name().trim(),
                 kind,
-                favorite: false,
+                favorite: edit?.favorite ?? false,
                 values: this.values(),
-            });
+            };
+            if (edit) {
+                await this.dataSource.update(edit.id, payload);
+            } else {
+                await this.dataSource.add(payload);
+            }
             this.saved.emit();
         } catch (error) {
             this.testState.set('error');
@@ -217,29 +249,29 @@ export class ConnectionDialog {
     glyphFor(kind: string): string {
         switch (kind) {
             case 'postgres':
-                return '🐘';
+                return 'database';
             case 'sqlserver':
-                return '🧱';
+                return 'database-fill';
             case 'mysql':
-                return '🐬';
+                return 'database-gear';
             case 'sqlite':
-                return '📦';
+                return 'file-earmark-binary';
             case 'mongodb':
-                return '🍃';
+                return 'tree';
             case 'redis':
-                return '🟥';
+                return 'hdd-stack';
             case 'docker':
-                return '🐳';
+                return 'box-seam';
             case 'ssh':
-                return '🔐';
+                return 'terminal';
             case 'azureblob':
-                return '☁️';
+                return 'cloud';
             case 's3':
-                return '🪣';
+                return 'bucket';
             case 'elasticsearch':
-                return '🔎';
+                return 'search';
             default:
-                return '🗄';
+                return 'hdd-network';
         }
     }
 }

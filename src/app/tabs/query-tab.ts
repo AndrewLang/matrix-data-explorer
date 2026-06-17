@@ -11,6 +11,7 @@ import { SaveQueryDialog, SaveQueryRequest } from '../query-editor/save-query-di
 import { SqlEditor } from '../query-editor/sql-editor';
 import { SqlFormatterService } from '../query-editor/sql-formatter.service';
 import { EmptyState } from '../ui/empty-state/empty-state';
+import { Icon } from '../ui/icon/icon';
 import { TabComponentBase, TabKind } from './tab-component-base';
 
 type ResultPanel = 'results' | 'messages';
@@ -18,15 +19,19 @@ type ResultPanel = 'results' | 'messages';
 @Component({
     selector: 'app-query-tab',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [SqlEditor, DataGrid, EmptyState, SaveQueryDialog],
+    imports: [SqlEditor, DataGrid, EmptyState, SaveQueryDialog, Icon],
     template: `
     <div class="query-tab">
       <div class="toolbar">
-        <button class="run" [disabled]="running()" (click)="run()">▶ Run</button>
-        <button [disabled]="running()" (click)="runAll()">▶▶ Run All</button>
-        <button (click)="format()">Format</button>
-        <button [disabled]="running()" (click)="explain()">Explain</button>
-        <button (click)="openSave()">Save</button>
+        <button class="run" [disabled]="running()" (click)="run()">
+          <app-icon name="play-fill" /> Run
+        </button>
+        <button [disabled]="running()" (click)="runAll()">
+          <app-icon name="fast-forward-fill" /> Run All
+        </button>
+        <button (click)="format()"><app-icon name="text-indent-left" /> Format</button>
+        <button [disabled]="running()" (click)="explain()"><app-icon name="diagram-3" /> Explain</button>
+        <button (click)="openSave()"><app-icon name="save" /> Save</button>
         <span class="spacer"></span>
         <span class="active">Active: {{ activeSection().name }}</span>
         @if (stats()) {
@@ -72,7 +77,7 @@ type ResultPanel = 'results' | 'messages';
                 (rowSelected)="onRowSelected($event)"
               />
             } @else {
-              <app-empty-state glyph="⚡" title="No results" hint="Run a query to see rows." />
+              <app-empty-state glyph="play-circle" title="No results" hint="Run a query to see rows." />
             }
           } @else {
             <pre class="messages">{{ message() }}</pre>

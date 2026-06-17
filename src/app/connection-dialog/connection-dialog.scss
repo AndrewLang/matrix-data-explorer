@@ -12,6 +12,11 @@
     border-right: 1px solid var(--color-border);
 }
 
+.providers.locked .provider:not(.active) {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
 .provider {
     display: flex;
     align-items: center;

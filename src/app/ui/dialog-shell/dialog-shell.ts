@@ -1,8 +1,11 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
+import { Icon } from '../icon/icon';
+
 @Component({
     selector: 'app-dialog-shell',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [Icon],
     template: `
     <div class="backdrop" (click)="dismissed.emit()"></div>
     <div class="dialog" role="dialog">
@@ -13,7 +16,9 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
             <p class="subtitle">{{ subtitle() }}</p>
           }
         </div>
-        <button type="button" class="close" (click)="dismissed.emit()">✕</button>
+        <button type="button" class="close" (click)="dismissed.emit()">
+          <app-icon name="x-lg" />
+        </button>
       </header>
       <div class="dialog-body">
         <ng-content></ng-content>

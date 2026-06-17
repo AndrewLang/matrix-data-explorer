@@ -4,7 +4,9 @@ use std::sync::Arc;
 use tokio::sync::Mutex;
 use uuid::Uuid;
 
-use crate::core::data_source::{ConnectionConfig, DataSource, DataSourceSummary, NewDataSource};
+use crate::core::data_source::{
+    ConnectionConfig, DataSource, DataSourceDetail, DataSourceSummary, NewDataSource,
+};
 use crate::core::query::QueryResult;
 use crate::core::tree::TreeNode;
 use crate::error::{Error, Result};
@@ -71,6 +73,65 @@ impl DataSourceManager {
         };
         self.store.upsert(&source)?;
         Ok(source.summary())
+    }
+
+    pub fn detail(&self, source_id: &str) -> Result<DataSourceDetail> {
+        let source = self
+            .store
+            .get(source_id)?
+            .ok_or_else(|| Error::DataSourceNotFound(source_id.to_owned()))?;
+        Ok(source.detail())
+    }
+
+    pub async fn update(&self, source_id: &str, input: NewDataSource) -> Result<DataSourceSummary> {
+        let provider = self
+            .registry
+            .get(&input.kind)
+            .ok_or_else(|| Error::UnknownProvider(input.kind.clone()))?;
+        let schema = provider.connection_schema();
+
+        let mut config = input.values;
+        for field in schema.iter().filter(|field| field.is_secret()) {
+            if let Some(value) = config.remove(&field.key) {
+                if let Some(secret) = value.as_str() {
+                    if !secret.is_empty() {
+                        self.vault
+                            .store_secret(&Self::secret_ref(source_id, &field.key), secret)?;
+                    }
+                }
+            }
+        }
+
+        let source = DataSource {
+            id: source_id.to_owned(),
+            name: input.name,
+            kind: input.kind,
+            favorite: input.favorite,
+            config,
+        };
+        self.store.upsert(&source)?;
+        self.disconnect(source_id).await?;
+        Ok(source.summary())
+    }
+
+    pub async fn remove(&self, source_id: &str) -> Result<()> {
+        self.disconnect(source_id).await?;
+        if let Some(source) = self.store.get(source_id)? {
+            if let Some(provider) = self.registry.get(&source.kind) {
+                for field in provider
+                    .connection_schema()
+                    .iter()
+                    .filter(|field| field.is_secret())
+                {
+                    let reference = Self::secret_ref(source_id, &field.key);
+                    if self.vault.has_secret(&reference)? {
+                        self.vault.delete_secret(&reference)?;
+                    }
+                }
+            }
+        }
+        self.store.delete(source_id)?;
+        Ok(())
     }
 
     pub async fn test(&self, kind: &str, config: &ConnectionConfig) -> Result<()> {

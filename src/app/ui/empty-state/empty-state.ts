@@ -1,11 +1,14 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
+import { Icon } from '../icon/icon';
+
 @Component({
     selector: 'app-empty-state',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [Icon],
     template: `
     <div class="empty-state">
-      <div class="glyph">{{ glyph() }}</div>
+      <app-icon class="glyph" [name]="glyph()" />
       <div class="title">{{ title() }}</div>
       @if (hint()) {
         <div class="hint">{{ hint() }}</div>
@@ -47,7 +50,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     ],
 })
 export class EmptyState {
-    readonly glyph = input<string>('◇');
+    readonly glyph = input<string>('grid-3x3');
     readonly title = input.required<string>();
     readonly hint = input<string>('');
 }

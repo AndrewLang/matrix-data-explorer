@@ -7,6 +7,7 @@ import {
     signal,
 } from '@angular/core';
 
+import { Icon } from '../ui/icon/icon';
 import { TreeNodeModel } from './tree-node-component-base';
 
 interface RuntimeNode {
@@ -26,6 +27,7 @@ interface VisibleRow {
 @Component({
     selector: 'app-tree-view',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [Icon],
     template: `
     <ul class="tree">
       @for (row of rows(); track row.node.model.id) {
@@ -36,13 +38,13 @@ interface VisibleRow {
         >
           <span class="twist">
             @if (row.node.model.expandable) {
-              {{ row.node.expanded ? '▾' : '▸' }}
+              <app-icon [name]="row.node.expanded ? 'caret-down-fill' : 'caret-right-fill'" />
             }
           </span>
-          <span class="glyph">{{ glyphFor(row.node) }}</span>
+          <app-icon class="glyph" [name]="glyphFor(row.node)" />
           <span class="label">{{ row.node.model.label }}</span>
           @if (row.node.loading) {
-            <span class="loading">…</span>
+            <span class="loading"><app-icon name="arrow-repeat" /></span>
           }
         </li>
       }
@@ -83,19 +85,19 @@ export class TreeView {
     glyphFor(node: RuntimeNode): string {
         switch (node.model.kind) {
             case 'schema':
-                return '📁';
+                return 'diagram-2';
             case 'folder':
-                return '📂';
+                return 'folder2';
             case 'table':
-                return '▦';
+                return 'table';
             case 'view':
-                return '👁';
+                return 'eye';
             case 'container':
-                return '📦';
+                return 'box-seam';
             case 'file':
-                return '📄';
+                return 'file-earmark';
             default:
-                return '•';
+                return 'dot';
         }
     }
 

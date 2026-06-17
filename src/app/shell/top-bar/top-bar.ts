@@ -2,45 +2,33 @@ import { ChangeDetectionStrategy, Component, OnInit, output, signal } from '@ang
 import { getCurrentWindow } from '@tauri-apps/api/window';
 
 import { IconButton } from '../../ui/icon-button/icon-button';
+import { Icon } from '../../ui/icon/icon';
 
 @Component({
     selector: 'app-top-bar',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [IconButton],
+    imports: [IconButton, Icon],
     template: `
     <header class="top-bar" data-tauri-drag-region>
       <div class="brand" data-tauri-drag-region>
-        <span class="logo">◧</span>
+        <app-icon class="logo" name="grid-3x3-gap-fill" />
         <span class="name">Matrix Data Explorer</span>
       </div>
       <div class="actions">
-        <app-icon-button glyph="⚙" title="Settings" (pressed)="openSettings.emit()" />
+        <app-icon-button glyph="gear" title="Settings" (pressed)="openSettings.emit()" />
         <div class="window-controls">
           <button class="win-btn" title="Minimize" (click)="minimize()">
-            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-              <rect x="1.5" y="5.5" width="9" height="1" fill="currentColor" />
-            </svg>
+            <app-icon name="dash-lg" />
           </button>
           <button
             class="win-btn"
             [title]="maximized() ? 'Restore' : 'Maximize'"
             (click)="toggleMaximize()"
           >
-            @if (maximized()) {
-              <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-                <rect x="2" y="3.5" width="6.5" height="6.5" fill="none" stroke="currentColor" stroke-width="1" />
-                <path d="M4 3.5 V2 H10 V8 H8.5" fill="none" stroke="currentColor" stroke-width="1" />
-              </svg>
-            } @else {
-              <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-                <rect x="2" y="2" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1" />
-              </svg>
-            }
+            <app-icon [name]="maximized() ? 'window-stack' : 'square'" />
           </button>
           <button class="win-btn close" title="Close" (click)="close()">
-            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-              <path d="M2 2 L10 10 M10 2 L2 10" stroke="currentColor" stroke-width="1.1" />
-            </svg>
+            <app-icon name="x-lg" />
           </button>
         </div>
       </div>

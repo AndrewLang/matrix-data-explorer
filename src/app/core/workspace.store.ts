@@ -31,7 +31,7 @@ export class WorkspaceStore {
             id: this.nextId(),
             kind: 'table',
             title,
-            glyph: '▦',
+            glyph: 'table',
             sourceId,
             target,
         });
@@ -42,7 +42,7 @@ export class WorkspaceStore {
             id: this.nextId(),
             kind: 'query',
             title,
-            glyph: '⚡',
+            glyph: 'lightning-charge-fill',
             sourceId,
             script,
             savedQueryId,

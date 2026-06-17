@@ -1,11 +1,14 @@
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 
+import { Icon } from '../icon/icon';
+
 @Component({
     selector: 'app-search-box',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [Icon],
     template: `
     <div class="search-box">
-      <span class="glyph">⌕</span>
+      <app-icon class="glyph" name="search" />
       <input
         type="text"
         [placeholder]="placeholder()"

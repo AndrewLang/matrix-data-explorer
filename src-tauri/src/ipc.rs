@@ -2,7 +2,9 @@ use std::sync::Arc;
 
 use tauri::State;
 
-use crate::core::data_source::{ConnectionConfig, DataSourceSummary, NewDataSource};
+use crate::core::data_source::{
+    ConnectionConfig, DataSourceDetail, DataSourceSummary, NewDataSource,
+};
 use crate::core::query::QueryResult;
 use crate::core::saved_query::SavedQuery;
 use crate::core::settings::Settings;
@@ -61,6 +63,37 @@ pub fn add_data_source(
     input: NewDataSource,
 ) -> Result<DataSourceSummary, String> {
     manager.add(input).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn get_data_source(
+    manager: State<'_, DataSourceManager>,
+    source_id: String,
+) -> Result<DataSourceDetail, String> {
+    manager.detail(&source_id).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub async fn update_data_source(
+    manager: State<'_, DataSourceManager>,
+    source_id: String,
+    input: NewDataSource,
+) -> Result<DataSourceSummary, String> {
+    manager
+        .update(&source_id, input)
+        .await
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub async fn remove_data_source(
+    manager: State<'_, DataSourceManager>,
+    source_id: String,
+) -> Result<(), String> {
+    manager
+        .remove(&source_id)
+        .await
+        .map_err(|error| error.to_string())
 }
 
 #[tauri::command]

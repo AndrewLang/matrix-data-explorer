@@ -1,8 +1,11 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
+import { Icon } from '../icon/icon';
+
 @Component({
     selector: 'app-icon-button',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [Icon],
     template: `
     <button
       type="button"
@@ -12,7 +15,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
       [disabled]="disabled()"
       (click)="pressed.emit()"
     >
-      <span class="glyph">{{ glyph() }}</span>
+      <app-icon class="glyph" [name]="glyph()" />
       @if (label()) {
         <span class="label">{{ label() }}</span>
       }

@@ -11,17 +11,23 @@ import {
 
 import { RowSelection } from '../core/selection.store';
 import { ResultColumn } from '../models/query';
+import { Icon } from '../ui/icon/icon';
 import { ExportFormat, ExportService } from './export.service';
 
 @Component({
     selector: 'app-data-grid',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [Icon],
     template: `
     <div class="toolbar">
       <span class="count">{{ filteredRows().length }} rows</span>
       <span class="spacer"></span>
-      <button class="export" title="Export CSV" (click)="export('csv')">CSV</button>
-      <button class="export" title="Export JSON" (click)="export('json')">JSON</button>
+      <button class="export" title="Export CSV" (click)="export('csv')">
+        <app-icon name="filetype-csv" /> CSV
+      </button>
+      <button class="export" title="Export JSON" (click)="export('json')">
+        <app-icon name="filetype-json" /> JSON
+      </button>
       <input
         class="filter"
         type="text"
@@ -62,11 +68,11 @@ import { ExportFormat, ExportService } from './export.service';
 
     <div class="footer">
       <div class="pager">
-        <button [disabled]="page() === 0" (click)="goTo(0)">⏮</button>
-        <button [disabled]="page() === 0" (click)="goTo(page() - 1)">◀</button>
+        <button [disabled]="page() === 0" (click)="goTo(0)"><app-icon name="chevron-bar-left" /></button>
+        <button [disabled]="page() === 0" (click)="goTo(page() - 1)"><app-icon name="chevron-left" /></button>
         <span class="page-label">Page {{ page() + 1 }} of {{ totalPages() }}</span>
-        <button [disabled]="page() >= totalPages() - 1" (click)="goTo(page() + 1)">▶</button>
-        <button [disabled]="page() >= totalPages() - 1" (click)="goTo(totalPages() - 1)">⏭</button>
+        <button [disabled]="page() >= totalPages() - 1" (click)="goTo(page() + 1)"><app-icon name="chevron-right" /></button>
+        <button [disabled]="page() >= totalPages() - 1" (click)="goTo(totalPages() - 1)"><app-icon name="chevron-bar-right" /></button>
       </div>
       <select class="page-size" [value]="pageSize()" (change)="setPageSize($event)">
         @for (size of pageSizes; track size) {

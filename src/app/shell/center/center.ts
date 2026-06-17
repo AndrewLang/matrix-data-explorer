@@ -4,23 +4,28 @@ import { WorkspaceStore } from '../../core/workspace.store';
 import { QueryTab } from '../../tabs/query-tab';
 import { TableTab } from '../../tabs/table-tab';
 import { EmptyState } from '../../ui/empty-state/empty-state';
+import { Icon } from '../../ui/icon/icon';
 
 @Component({
     selector: 'app-center',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [EmptyState, TableTab, QueryTab],
+    imports: [EmptyState, TableTab, QueryTab, Icon],
     template: `
     <main class="center">
       <div class="tab-strip">
         @for (tab of tabs(); track tab.id) {
           <div class="tab" [class.active]="tab.id === activeId()" (click)="activate(tab.id)">
-            <span class="glyph">{{ tab.glyph }}</span>
+            <app-icon class="glyph" [name]="tab.glyph" />
             <span class="tab-title">{{ tab.title }}</span>
-            <button class="close" title="Close" (click)="close(tab.id, $event)">✕</button>
+            <button class="close" title="Close" (click)="close(tab.id, $event)">
+              <app-icon name="x" />
+            </button>
           </div>
         }
         @if (tabs().length) {
-          <button class="new-tab" title="New query" (click)="newQuery()">+</button>
+          <button class="new-tab" title="New query" (click)="newQuery()">
+            <app-icon name="plus-lg" />
+          </button>
         } @else {
           <span class="placeholder">No open tabs</span>
         }
@@ -28,7 +33,7 @@ import { EmptyState } from '../../ui/empty-state/empty-state';
       <div class="content">
         @if (!tabs().length) {
           <app-empty-state
-            glyph="⚡"
+            glyph="lightning-charge"
             title="Nothing open"
             hint="Open a table or start a query to begin."
           />

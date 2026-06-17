@@ -24,6 +24,16 @@ pub struct DataSourceSummary {
     pub favorite: bool,
 }
 
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DataSourceDetail {
+    pub id: String,
+    pub name: String,
+    pub kind: String,
+    pub favorite: bool,
+    pub values: ConnectionConfig,
+}
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct NewDataSource {
@@ -40,6 +50,16 @@ impl DataSource {
             name: self.name.clone(),
             kind: self.kind.clone(),
             favorite: self.favorite,
+        }
+    }
+
+    pub fn detail(&self) -> DataSourceDetail {
+        DataSourceDetail {
+            id: self.id.clone(),
+            name: self.name.clone(),
+            kind: self.kind.clone(),
+            favorite: self.favorite,
+            values: self.config.clone(),
         }
     }
 }

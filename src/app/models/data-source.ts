@@ -9,6 +9,14 @@ export interface DataSourceSummary {
     favorite: boolean;
 }
 
+export interface DataSourceDetail {
+    id: string;
+    name: string;
+    kind: string;
+    favorite: boolean;
+    values: ConnectionConfig;
+}
+
 export interface NewDataSource {
     name: string;
     kind: string;

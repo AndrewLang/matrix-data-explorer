@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 
 import { SelectionStore } from '../core/selection.store';
 import { EmptyState } from '../ui/empty-state/empty-state';
+import { Icon } from '../ui/icon/icon';
 import { ValueViewer } from '../viewers/value-viewer';
 import { ViewerKind } from '../viewers/value-viewer-base';
 import { ViewerKindResolver } from '../viewers/viewer-kind';
@@ -20,13 +21,13 @@ type FieldMode = 'formatted' | 'raw';
 @Component({
     selector: 'app-row-inspector',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [EmptyState, ValueViewer],
+    imports: [EmptyState, ValueViewer, Icon],
     template: `
     @if (fields()) {
       <div class="nav">
-        <button [disabled]="!canPrev()" (click)="prev()">◀</button>
+        <button [disabled]="!canPrev()" (click)="prev()"><app-icon name="chevron-left" /></button>
         <span class="position">Row {{ position() }} of {{ total() }}</span>
-        <button [disabled]="!canNext()" (click)="next()">▶</button>
+        <button [disabled]="!canNext()" (click)="next()"><app-icon name="chevron-right" /></button>
       </div>
       <div class="fields">
         @for (field of fields()!; track field.name) {
@@ -43,7 +44,9 @@ type FieldMode = 'formatted' | 'raw';
                   {{ modeOf(field.name) === 'formatted' ? 'Raw' : 'Formatted' }}
                 </button>
               }
-              <button class="copy" title="Copy value" (click)="copy(field.display)">⧉</button>
+              <button class="copy" title="Copy value" (click)="copy(field.display)">
+                <app-icon name="clipboard" />
+              </button>
             </div>
             @if (field.rich && modeOf(field.name) === 'formatted') {
               <app-value-viewer
@@ -58,7 +61,7 @@ type FieldMode = 'formatted' | 'raw';
         }
       </div>
     } @else {
-      <app-empty-state glyph="▥" title="No row selected" hint="Select a row to inspect it." />
+      <app-empty-state glyph="table" title="No row selected" hint="Select a row to inspect it." />
     }
   `,
     styleUrl: './row-inspector.scss',

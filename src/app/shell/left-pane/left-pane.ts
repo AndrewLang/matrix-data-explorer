@@ -23,7 +23,7 @@ import { SearchBox } from '../../ui/search-box/search-box';
     <aside class="left-pane">
       <div class="header">
         <span class="title">DATA SOURCES</span>
-        <app-icon-button glyph="+" title="Add data source" (pressed)="openDialog()" />
+        <app-icon-button glyph="plus-lg" title="Add data source" (pressed)="openDialog()" />
       </div>
       <div class="search">
         <app-search-box placeholder="Search data sources..." [(value)]="filter" />
@@ -35,14 +35,14 @@ import { SearchBox } from '../../ui/search-box/search-box';
           }
         } @else {
           <app-empty-state
-            glyph="🗄"
+            glyph="database"
             title="No data sources yet"
             hint="Add a connection to get started."
           />
         }
       </div>
       <div class="footer">
-        <app-icon-button glyph="⚙" label="Settings" (pressed)="ui.openSettings()" />
+        <app-icon-button glyph="gear" label="Settings" (pressed)="ui.openSettings()" />
       </div>
     </aside>
 

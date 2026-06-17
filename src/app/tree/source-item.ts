@@ -1,12 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 
+import { ConnectionDialog } from '../connection-dialog/connection-dialog';
 import { DataSourceService } from '../core/data-source.service';
 import { SavedQueryService } from '../core/saved-query.service';
 import { VaultService } from '../core/vault.service';
 import { WorkspaceStore } from '../core/workspace.store';
-import { DataSourceSummary } from '../models/data-source';
+import { DataSourceDetail, DataSourceSummary } from '../models/data-source';
 import { SavedQuery } from '../models/saved-query';
 import { TreeNode } from '../models/tree';
+import { ContextMenu, ContextMenuItem } from '../ui/context-menu/context-menu';
+import { DialogShell } from '../ui/dialog-shell/dialog-shell';
+import { Icon } from '../ui/icon/icon';
 import { ConnectionState, StatusDot } from '../ui/status-dot/status-dot';
 import { TreeNodeModel } from './tree-node-component-base';
 import { TreeView } from './tree-view';
@@ -16,14 +20,16 @@ type UnlockNeed = 'locked' | 'uninitialized' | null;
 @Component({
     selector: 'app-source-item',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [StatusDot, TreeView],
+    imports: [StatusDot, TreeView, Icon, ContextMenu, ConnectionDialog, DialogShell],
     template: `
     <div class="source">
-      <div class="head" (click)="toggle()">
-        <span class="twist">{{ expanded() ? '▾' : '▸' }}</span>
+      <div class="head" (click)="toggle()" (contextmenu)="openMenu($event)">
+        <app-icon class="twist" [name]="expanded() ? 'caret-down-fill' : 'caret-right-fill'" />
         <app-status-dot [state]="connState()" />
         <span class="name">{{ source().name }}</span>
-        <button class="query" title="New query" (click)="openQuery($event)">⚡</button>
+        <button class="query" title="New query" (click)="openQuery($event)">
+          <app-icon name="lightning-charge-fill" />
+        </button>
       </div>
 
       @if (expanded()) {
@@ -53,7 +59,9 @@ type UnlockNeed = 'locked' | 'uninitialized' | null;
               @for (group of savedGroups(); track group.folder) {
                 <div class="folder">{{ group.folder }}</div>
                 @for (query of group.queries; track query.id) {
-                  <div class="saved-query" (click)="openSaved(query)">⚡ {{ query.name }}</div>
+                  <div class="saved-query" (click)="openSaved(query)">
+                    <app-icon name="bookmark" /> {{ query.name }}
+                  </div>
                 }
               }
             </div>
@@ -61,6 +69,40 @@ type UnlockNeed = 'locked' | 'uninitialized' | null;
         }
       }
     </div>
+
+    @if (menuOpen()) {
+      <app-context-menu
+        [x]="menuX()"
+        [y]="menuY()"
+        [items]="menuItems()"
+        (chosen)="onMenu($event)"
+        (dismissed)="menuOpen.set(false)"
+      />
+    }
+
+    @if (showEdit() && editDetail()) {
+      <app-connection-dialog
+        [editSource]="editDetail()"
+        (saved)="onEdited()"
+        (closed)="showEdit.set(false)"
+      />
+    }
+
+    @if (showConfirm()) {
+      <app-dialog-shell
+        title="Remove data source"
+        [subtitle]="'Remove ' + source().name + '?'"
+        (dismissed)="showConfirm.set(false)"
+      >
+        <p class="confirm-text">
+          This removes the connection and deletes its saved credentials. This cannot be undone.
+        </p>
+        <div footer class="confirm-actions">
+          <button type="button" class="secondary" (click)="showConfirm.set(false)">Cancel</button>
+          <button type="button" class="danger" (click)="confirmRemove()">Remove</button>
+        </div>
+      </app-dialog-shell>
+    }
   `,
     styleUrl: './source-item.scss',
 })
@@ -78,6 +120,13 @@ export class SourceItem {
     readonly error = signal<string | null>(null);
     readonly needsUnlock = signal<UnlockNeed>(null);
     readonly master = signal('');
+
+    readonly menuOpen = signal(false);
+    readonly menuX = signal(0);
+    readonly menuY = signal(0);
+    readonly showEdit = signal(false);
+    readonly editDetail = signal<DataSourceDetail | null>(null);
+    readonly showConfirm = signal(false);
 
     readonly savedGroups = computed(() => {
         const list = this.savedQueries.bySource()[this.source().id] ?? [];
@@ -104,10 +153,90 @@ export class SourceItem {
 
     async openQuery(event: Event): Promise<void> {
         event.stopPropagation();
+        await this.startQuery();
+    }
+
+    private async startQuery(): Promise<void> {
         await this.ensureConnected();
         if (this.connState() === 'connected') {
             this.workspace.openQuery(this.source().id, this.source().name);
         }
+    }
+
+    menuItems(): ContextMenuItem[] {
+        const items: ContextMenuItem[] = [
+            { id: 'query', label: 'New Query', icon: 'lightning-charge' },
+        ];
+        if (this.connState() === 'connected') {
+            items.push({ id: 'refresh', label: 'Refresh', icon: 'arrow-repeat' });
+            items.push({ id: 'disconnect', label: 'Disconnect', icon: 'plug' });
+        }
+        items.push({ id: 'edit', label: 'Edit', icon: 'pencil' });
+        items.push({ id: 'remove', label: 'Remove', icon: 'trash', danger: true });
+        return items;
+    }
+
+    openMenu(event: MouseEvent): void {
+        event.preventDefault();
+        event.stopPropagation();
+        this.menuX.set(event.clientX);
+        this.menuY.set(event.clientY);
+        this.menuOpen.set(true);
+    }
+
+    onMenu(id: string): void {
+        this.menuOpen.set(false);
+        switch (id) {
+            case 'query':
+                void this.startQuery();
+                break;
+            case 'refresh':
+                void this.reload();
+                break;
+            case 'disconnect':
+                void this.disconnect();
+                break;
+            case 'edit':
+                void this.edit();
+                break;
+            case 'remove':
+                this.showConfirm.set(true);
+                break;
+        }
+    }
+
+    private async reload(): Promise<void> {
+        if (this.connState() !== 'connected') {
+            return;
+        }
+        const roots = await this.dataSource.getTree(this.source().id, []);
+        this.roots.set(roots);
+    }
+
+    private async disconnect(): Promise<void> {
+        await this.dataSource.disconnect(this.source().id);
+        this.connState.set('disconnected');
+        this.roots.set([]);
+        this.expanded.set(false);
+    }
+
+    private async edit(): Promise<void> {
+        const detail = await this.dataSource.getDetail(this.source().id);
+        this.editDetail.set(detail);
+        this.showEdit.set(true);
+    }
+
+    onEdited(): void {
+        this.showEdit.set(false);
+        this.editDetail.set(null);
+        this.connState.set('disconnected');
+        this.roots.set([]);
+        this.expanded.set(false);
+    }
+
+    async confirmRemove(): Promise<void> {
+        await this.dataSource.remove(this.source().id);
+        this.showConfirm.set(false);
     }
 
     setMaster(event: Event): void {
