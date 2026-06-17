@@ -3,6 +3,32 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "name": "Tauri Development Debug",
+      "type": "lldb",
+      "request": "launch",
+      "preLaunchTask": "npm: start",
+      "cargo": {
+        "args": [
+          "build",
+          "--manifest-path=./src-tauri/Cargo.toml",
+          "--no-default-features"
+        ]
+      }
+    },
+    {
+      "name": "Tauri Production Debug",
+      "type": "lldb",
+      "request": "launch",
+      "preLaunchTask": "npm: build",
+      "cargo": {
+        "args": [
+          "build",
+          "--release",
+          "--manifest-path=./src-tauri/Cargo.toml"
+        ]
+      }
+    },
+    {
       "name": "ng serve",
       "type": "chrome",
       "request": "launch",
