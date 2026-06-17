@@ -23,6 +23,12 @@ pub enum Error {
     #[error("redis error: {0}")]
     Redis(#[from] redis::RedisError),
 
+    #[error("docker error: {0}")]
+    Docker(#[from] bollard::errors::Error),
+
+    #[error("ssh error: {0}")]
+    Ssh(#[from] russh::Error),
+
     #[error("vault is locked")]
     VaultLocked,
 

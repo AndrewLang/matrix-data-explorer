@@ -228,6 +228,10 @@ export class ConnectionDialog {
                 return '🍃';
             case 'redis':
                 return '🟥';
+            case 'docker':
+                return '🐳';
+            case 'ssh':
+                return '🔐';
             default:
                 return '🗄';
         }

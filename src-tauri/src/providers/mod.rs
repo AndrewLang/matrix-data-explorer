@@ -9,19 +9,23 @@ use crate::error::Result;
 
 mod cell;
 mod config;
+mod docker;
 mod mongo;
 mod mysql;
 mod postgres;
 mod redis;
 mod sqlite;
 mod sqlserver;
+mod ssh;
 
+pub use docker::DockerProvider;
 pub use mongo::MongoProvider;
 pub use mysql::MySqlProvider;
 pub use postgres::PostgresProvider;
 pub use redis::RedisProvider;
 pub use sqlite::SqliteProvider;
 pub use sqlserver::SqlServerProvider;
+pub use ssh::SshProvider;
 
 #[async_trait]
 pub trait DataSourceConnection: Send + Sync {

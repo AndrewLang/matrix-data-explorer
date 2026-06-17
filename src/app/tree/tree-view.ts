@@ -84,10 +84,16 @@ export class TreeView {
         switch (node.model.kind) {
             case 'schema':
                 return '📁';
+            case 'folder':
+                return '📂';
             case 'table':
                 return '▦';
             case 'view':
                 return '👁';
+            case 'container':
+                return '📦';
+            case 'file':
+                return '📄';
             default:
                 return '•';
         }

@@ -129,6 +129,16 @@ export class SourceItem {
     onActivate(node: TreeNodeModel): void {
         if (node.kind === 'table' || node.kind === 'view') {
             this.workspace.openTable(this.source().id, node.id, node.label);
+            return;
+        }
+        if (node.kind === 'container') {
+            this.workspace.openQuery(this.source().id, node.label, `logs ${node.id}`);
+            return;
+        }
+        if (node.kind === 'file') {
+            const script =
+                this.source().kind === 'ssh' ? `cat ${node.id}` : `inspect ${node.id}`;
+            this.workspace.openQuery(this.source().id, node.label, script);
         }
     }
 
