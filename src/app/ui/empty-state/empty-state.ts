@@ -14,8 +14,15 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   `,
     styles: [
         `
+      :host {
+        display: flex;
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+      }
       .empty-state {
         display: flex;
+        flex: 1;
         flex-direction: column;
         align-items: center;
         justify-content: center;
