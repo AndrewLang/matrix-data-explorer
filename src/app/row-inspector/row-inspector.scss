@@ -1,0 +1,96 @@
+:host {
+  display: block;
+  height: 100%;
+  overflow: auto;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.nav button {
+  height: 24px;
+  min-width: 24px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-input);
+  color: var(--color-text);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.nav button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.position {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.fields {
+  padding: var(--space-2);
+}
+
+.field {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.field-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.field-name {
+  font-weight: 600;
+  color: var(--color-text);
+  font-size: 12px;
+}
+
+.field-type {
+  color: var(--color-text-faint);
+  font-size: 11px;
+}
+
+.copy {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.copy:hover {
+  color: var(--color-text);
+}
+
+.value {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-text);
+  word-break: break-word;
+}
+
+.value.null {
+  color: var(--color-null);
+  font-style: italic;
+}
+
+.value.json {
+  margin: 0;
+  padding: var(--space-2);
+  background: var(--color-bg-input);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  white-space: pre-wrap;
+  max-height: 240px;
+  overflow: auto;
+}

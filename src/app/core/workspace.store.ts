@@ -1,0 +1,64 @@
+import { Injectable, computed, signal } from '@angular/core';
+
+import { TabDescriptor } from '../tabs/tab-component-base';
+
+@Injectable({ providedIn: 'root' })
+export class WorkspaceStore {
+    private readonly tabState = signal<TabDescriptor[]>([]);
+    private readonly activeState = signal<string | null>(null);
+
+    readonly tabs = this.tabState.asReadonly();
+    readonly activeTabId = this.activeState.asReadonly();
+    readonly activeTab = computed(() =>
+        this.tabState().find((tab) => tab.id === this.activeState()) ?? null,
+    );
+
+    openTable(sourceId: string, target: string, title: string): void {
+        const existing = this.tabState().find(
+            (tab) => tab.kind === 'table' && tab.sourceId === sourceId && tab.target === target,
+        );
+        if (existing) {
+            this.activeState.set(existing.id);
+            return;
+        }
+        this.addTab({
+            id: this.nextId(),
+            kind: 'table',
+            title,
+            glyph: '▦',
+            sourceId,
+            target,
+        });
+    }
+
+    openQuery(sourceId: string, title: string): void {
+        this.addTab({
+            id: this.nextId(),
+            kind: 'query',
+            title,
+            glyph: '⚡',
+            sourceId,
+        });
+    }
+
+    closeTab(id: string): void {
+        const remaining = this.tabState().filter((tab) => tab.id !== id);
+        this.tabState.set(remaining);
+        if (this.activeState() === id) {
+            this.activeState.set(remaining.length ? remaining[remaining.length - 1].id : null);
+        }
+    }
+
+    setActive(id: string): void {
+        this.activeState.set(id);
+    }
+
+    private addTab(tab: TabDescriptor): void {
+        this.tabState.update((tabs) => [...tabs, tab]);
+        this.activeState.set(tab.id);
+    }
+
+    private nextId(): string {
+        return crypto.randomUUID();
+    }
+}

@@ -26,4 +26,13 @@ export class VaultService {
         await this.ipc.call<void>('unlock_vault', { masterPassword });
         await this.refresh();
     }
+
+    async ensureReady(masterPassword: string): Promise<void> {
+        const status = await this.refresh();
+        if (status === 'uninitialized') {
+            await this.initialize(masterPassword);
+        } else if (status === 'locked') {
+            await this.unlock(masterPassword);
+        }
+    }
 }

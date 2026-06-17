@@ -14,7 +14,7 @@ use tauri::Manager;
 
 use appdb::AppDb;
 use health::HealthService;
-use providers::ProviderRegistry;
+use providers::{MySqlProvider, PostgresProvider, ProviderRegistry, SqliteProvider};
 use secrets::SecretVault;
 use services::DataSourceManager;
 use stores::{DataSourceStore, SavedQueryStore, SettingsStore};
@@ -40,7 +40,10 @@ pub fn run() {
             let settings_store = SettingsStore::new(db.clone());
             let saved_query_store = SavedQueryStore::new(db.clone());
 
-            let registry = ProviderRegistry::new();
+            let mut registry = ProviderRegistry::new();
+            registry.register(Box::new(PostgresProvider::new()));
+            registry.register(Box::new(MySqlProvider::new()));
+            registry.register(Box::new(SqliteProvider::new()));
             let manager = DataSourceManager::new(registry, data_source_store, vault.clone());
 
             app.manage(HealthService::new(
@@ -63,6 +66,10 @@ pub fn run() {
             ipc::list_data_sources,
             ipc::add_data_source,
             ipc::test_data_source,
+            ipc::connect_data_source,
+            ipc::disconnect_data_source,
+            ipc::get_tree,
+            ipc::execute_script,
             ipc::get_settings,
             ipc::update_settings,
         ])

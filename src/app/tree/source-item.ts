@@ -1,0 +1,146 @@
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+
+import { DataSourceService } from '../core/data-source.service';
+import { VaultService } from '../core/vault.service';
+import { WorkspaceStore } from '../core/workspace.store';
+import { DataSourceSummary } from '../models/data-source';
+import { TreeNode } from '../models/tree';
+import { ConnectionState, StatusDot } from '../ui/status-dot/status-dot';
+import { TreeNodeModel } from './tree-node-component-base';
+import { TreeView } from './tree-view';
+
+type UnlockNeed = 'locked' | 'uninitialized' | null;
+
+@Component({
+    selector: 'app-source-item',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [StatusDot, TreeView],
+    template: `
+    <div class="source">
+      <div class="head" (click)="toggle()">
+        <span class="twist">{{ expanded() ? '▾' : '▸' }}</span>
+        <app-status-dot [state]="connState()" />
+        <span class="name">{{ source().name }}</span>
+        <button class="query" title="New query" (click)="openQuery($event)">⚡</button>
+      </div>
+
+      @if (expanded()) {
+        @if (needsUnlock()) {
+          <form class="unlock" (submit)="submitUnlock($event)">
+            <input
+              type="password"
+              [value]="master()"
+              (input)="setMaster($event)"
+              [placeholder]="
+                needsUnlock() === 'uninitialized' ? 'Set master password' : 'Master password'
+              "
+            />
+            <button type="submit">Unlock</button>
+          </form>
+        } @else if (error()) {
+          <p class="error">{{ error() }}</p>
+        } @else if (connState() === 'connected') {
+          <app-tree-view
+            [roots]="roots()"
+            [loadChildren]="loadChildren"
+            (activated)="onActivate($event)"
+          />
+        }
+      }
+    </div>
+  `,
+    styleUrl: './source-item.scss',
+})
+export class SourceItem {
+    private readonly dataSource = inject(DataSourceService);
+    private readonly vault = inject(VaultService);
+    private readonly workspace = inject(WorkspaceStore);
+
+    readonly source = input.required<DataSourceSummary>();
+
+    readonly expanded = signal(false);
+    readonly connState = signal<ConnectionState>('disconnected');
+    readonly roots = signal<TreeNode[]>([]);
+    readonly error = signal<string | null>(null);
+    readonly needsUnlock = signal<UnlockNeed>(null);
+    readonly master = signal('');
+
+    readonly loadChildren = (path: string[]): Promise<TreeNode[]> =>
+        this.dataSource.getTree(this.source().id, path);
+
+    toggle(): void {
+        const next = !this.expanded();
+        this.expanded.set(next);
+        if (next && this.connState() === 'disconnected') {
+            void this.connect();
+        }
+    }
+
+    async openQuery(event: Event): Promise<void> {
+        event.stopPropagation();
+        await this.ensureConnected();
+        if (this.connState() === 'connected') {
+            this.workspace.openQuery(this.source().id, this.source().name);
+        }
+    }
+
+    setMaster(event: Event): void {
+        this.master.set((event.target as HTMLInputElement).value);
+    }
+
+    async submitUnlock(event: Event): Promise<void> {
+        event.preventDefault();
+        try {
+            await this.vault.ensureReady(this.master());
+            this.needsUnlock.set(null);
+            this.master.set('');
+            await this.connect();
+        } catch (error) {
+            this.error.set(String(error));
+        }
+    }
+
+    onActivate(node: TreeNodeModel): void {
+        if (node.kind === 'table' || node.kind === 'view') {
+            this.workspace.openTable(this.source().id, node.id, node.label);
+        }
+    }
+
+    private async ensureConnected(): Promise<void> {
+        if (this.connState() !== 'connected') {
+            this.expanded.set(true);
+            await this.connect();
+        }
+    }
+
+    private async connect(): Promise<void> {
+        this.connState.set('connecting');
+        this.error.set(null);
+        try {
+            await this.dataSource.connect(this.source().id);
+            const roots = await this.dataSource.getTree(this.source().id, []);
+            this.roots.set(roots);
+            this.connState.set('connected');
+        } catch (error) {
+            const message = String(error);
+            const need = this.unlockNeed(message);
+            if (need) {
+                this.needsUnlock.set(need);
+                this.connState.set('disconnected');
+            } else {
+                this.connState.set('error');
+                this.error.set(message);
+            }
+        }
+    }
+
+    private unlockNeed(message: string): UnlockNeed {
+        if (message.includes('not initialized')) {
+            return 'uninitialized';
+        }
+        if (message.includes('vault is locked')) {
+            return 'locked';
+        }
+        return null;
+    }
+}

@@ -1,3 +1,4 @@
+use async_trait::async_trait;
 use serde::Serialize;
 
 use crate::core::data_source::ConnectionConfig;
@@ -6,19 +7,31 @@ use crate::core::query::QueryResult;
 use crate::core::tree::TreeNode;
 use crate::error::Result;
 
+mod cell;
+mod config;
+mod mysql;
+mod postgres;
+mod sqlite;
+
+pub use mysql::MySqlProvider;
+pub use postgres::PostgresProvider;
+pub use sqlite::SqliteProvider;
+
+#[async_trait]
 pub trait DataSourceConnection: Send + Sync {
-    fn tree(&self, node_path: &[String]) -> Result<Vec<TreeNode>>;
-    fn execute(&self, script: &str) -> Result<QueryResult>;
-    fn close(&self);
+    async fn tree(&self, node_path: &[String]) -> Result<Vec<TreeNode>>;
+    async fn execute(&self, script: &str) -> Result<QueryResult>;
+    async fn close(&self);
 }
 
+#[async_trait]
 pub trait DataSourceProvider: Send + Sync {
     fn kind(&self) -> &str;
     fn display_name(&self) -> &str;
     fn icon(&self) -> &str;
     fn connection_schema(&self) -> Vec<FieldDef>;
-    fn connect(&self, config: &ConnectionConfig) -> Result<Box<dyn DataSourceConnection>>;
-    fn test_connection(&self, config: &ConnectionConfig) -> Result<()>;
+    async fn connect(&self, config: &ConnectionConfig) -> Result<Box<dyn DataSourceConnection>>;
+    async fn test_connection(&self, config: &ConnectionConfig) -> Result<()>;
 }
 
 #[derive(Clone, Debug, Serialize)]

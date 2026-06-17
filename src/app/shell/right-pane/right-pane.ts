@@ -1,18 +1,18 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { EmptyState } from '../../ui/empty-state/empty-state';
+import { RowInspector } from '../../row-inspector/row-inspector';
 
 @Component({
     selector: 'app-right-pane',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [EmptyState],
+    imports: [RowInspector],
     template: `
     <aside class="right-pane">
       <div class="header">
         <span class="title">Row Details</span>
       </div>
       <div class="body">
-        <app-empty-state glyph="▥" title="No row selected" hint="Select a row to inspect it." />
+        <app-row-inspector />
       </div>
     </aside>
   `,

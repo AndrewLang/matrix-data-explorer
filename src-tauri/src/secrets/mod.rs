@@ -125,6 +125,17 @@ impl SecretVault {
         })
     }
 
+    pub fn has_secret(&self, reference: &str) -> Result<bool> {
+        self.db.with_connection(|conn| {
+            let count: i64 = conn.query_row(
+                "SELECT COUNT(*) FROM secrets WHERE ref = ?1",
+                rusqlite::params![reference],
+                |row| row.get(0),
+            )?;
+            Ok(count > 0)
+        })
+    }
+
     fn derive_key(password: &str, salt: &[u8]) -> Result<[u8; KEY_LEN]> {
         let mut key = [0u8; KEY_LEN];
         Argon2::default()

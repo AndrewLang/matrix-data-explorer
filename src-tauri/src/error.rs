@@ -11,6 +11,9 @@ pub enum Error {
     #[error("filesystem error: {0}")]
     Io(#[from] std::io::Error),
 
+    #[error("database driver error: {0}")]
+    Driver(#[from] sqlx::Error),
+
     #[error("vault is locked")]
     VaultLocked,
 
@@ -28,6 +31,12 @@ pub enum Error {
 
     #[error("unknown provider: {0}")]
     UnknownProvider(String),
+
+    #[error("data source not found: {0}")]
+    DataSourceNotFound(String),
+
+    #[error("data source is not connected: {0}")]
+    NotConnected(String),
 
     #[error("{0}")]
     Message(String),

@@ -3,7 +3,9 @@ use std::sync::Arc;
 use tauri::State;
 
 use crate::core::data_source::{ConnectionConfig, DataSourceSummary, NewDataSource};
+use crate::core::query::QueryResult;
 use crate::core::settings::Settings;
+use crate::core::tree::TreeNode;
 use crate::health::{HealthReport, HealthService};
 use crate::providers::ProviderInfo;
 use crate::secrets::{SecretVault, VaultStatus};
@@ -61,13 +63,60 @@ pub fn add_data_source(
 }
 
 #[tauri::command]
-pub fn test_data_source(
+pub async fn test_data_source(
     manager: State<'_, DataSourceManager>,
     kind: String,
     config: ConnectionConfig,
 ) -> Result<(), String> {
     manager
         .test(&kind, &config)
+        .await
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub async fn connect_data_source(
+    manager: State<'_, DataSourceManager>,
+    source_id: String,
+) -> Result<(), String> {
+    manager
+        .connect(&source_id)
+        .await
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub async fn disconnect_data_source(
+    manager: State<'_, DataSourceManager>,
+    source_id: String,
+) -> Result<(), String> {
+    manager
+        .disconnect(&source_id)
+        .await
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub async fn get_tree(
+    manager: State<'_, DataSourceManager>,
+    source_id: String,
+    node_path: Vec<String>,
+) -> Result<Vec<TreeNode>, String> {
+    manager
+        .tree(&source_id, &node_path)
+        .await
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub async fn execute_script(
+    manager: State<'_, DataSourceManager>,
+    source_id: String,
+    script: String,
+) -> Result<QueryResult, String> {
+    manager
+        .execute(&source_id, &script)
+        .await
         .map_err(|error| error.to_string())
 }
 
