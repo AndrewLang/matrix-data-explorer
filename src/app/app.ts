@@ -7,6 +7,5 @@ import { AppShell } from './shell/app-shell/app-shell';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AppShell],
   template: `<app-shell />`,
-  styles: [],
 })
 export class App { }

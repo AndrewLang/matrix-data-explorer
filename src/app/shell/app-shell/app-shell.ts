@@ -17,9 +17,9 @@ import { TopBar } from '../top-bar/top-bar';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TopBar, LeftPane, Center, RightPane, StatusBar, SettingsDialog, CommandPalette],
     template: `
-    <div class="shell">
+    <div class="flex flex-col h-screen">
       <app-top-bar (openSettings)="ui.openSettings()" />
-      <div class="workspace">
+      <div class="flex flex-1 min-h-0">
         <app-left-pane />
         <app-center />
         <app-right-pane />
@@ -34,20 +34,6 @@ import { TopBar } from '../top-bar/top-bar';
       <app-command-palette />
     }
   `,
-    styles: [
-        `
-      .shell {
-        display: flex;
-        flex-direction: column;
-        height: 100vh;
-      }
-      .workspace {
-        display: flex;
-        flex: 1;
-        min-height: 0;
-      }
-    `,
-    ],
 })
 export class AppShell implements OnInit {
     private readonly health = inject(AppHealthService);

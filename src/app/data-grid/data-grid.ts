@@ -19,17 +19,17 @@ import { ExportFormat, ExportService } from './export.service';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [Icon],
     template: `
-    <div class="toolbar">
-      <span class="count">{{ filteredRows().length }} rows</span>
-      <span class="spacer"></span>
-      <button class="export" title="Export CSV" (click)="export('csv')">
+    <div class="flex items-center gap-3 py-2 px-3 border-b border-border">
+      <span class="text-xs text-muted">{{ filteredRows().length }} rows</span>
+      <span class="flex-1"></span>
+      <button class="inline-flex items-center gap-1 h-[26px] px-2 bg-field border border-border rounded-md text-muted cursor-pointer text-xs hover:text-ink hover:border-border-strong" title="Export CSV" (click)="export('csv')">
         <app-icon name="filetype-csv" /> CSV
       </button>
-      <button class="export" title="Export JSON" (click)="export('json')">
+      <button class="inline-flex items-center gap-1 h-[26px] px-2 bg-field border border-border rounded-md text-muted cursor-pointer text-xs hover:text-ink hover:border-border-strong" title="Export JSON" (click)="export('json')">
         <app-icon name="filetype-json" /> JSON
       </button>
       <input
-        class="filter"
+        class="h-[26px] w-[220px] px-2 bg-field border border-border rounded-md text-ink outline-none"
         type="text"
         placeholder="Filter rows…"
         [value]="filter()"
@@ -37,15 +37,15 @@ import { ExportFormat, ExportService } from './export.service';
       />
     </div>
 
-    <div class="grid">
-      <table>
+    <div class="flex-1 min-h-0 overflow-auto">
+      <table class="border-collapse w-full text-xs">
         <thead>
           <tr>
-            <th class="row-number">#</th>
+            <th class="sticky top-0 z-[1] py-1 px-2 bg-surface border-b border-border-strong border-r border-border text-faint text-right select-none">#</th>
             @for (column of columns(); track column.name) {
-              <th>
-                <span class="col-name">{{ column.name }}</span>
-                <span class="col-type">{{ column.dataType }}</span>
+              <th class="sticky top-0 z-[1] text-left py-1 px-2 bg-surface border-b border-border-strong border-r border-border whitespace-nowrap">
+                <span class="block text-ink font-semibold">{{ column.name }}</span>
+                <span class="block text-faint text-[10px]">{{ column.dataType }}</span>
               </th>
             }
           </tr>
@@ -53,12 +53,17 @@ import { ExportFormat, ExportService } from './export.service';
         <tbody>
           @for (row of pageRows(); track $index) {
             <tr
-              [class.selected]="absoluteIndex($index) === selectedIndex()"
+              class="hover:bg-hover"
+              [class.bg-active]="absoluteIndex($index) === selectedIndex()"
               (click)="selectRow($index)"
             >
-              <td class="row-number">{{ rowOffset() + $index + 1 }}</td>
+              <td class="py-1 px-2 border-b border-border border-r border-border text-faint text-right bg-surface select-none">{{ rowOffset() + $index + 1 }}</td>
               @for (cell of row; track $index) {
-                <td [class.null]="cell === null">{{ format(cell) }}</td>
+                <td
+                  class="py-1 px-2 border-b border-border border-r border-border whitespace-nowrap max-w-[360px] overflow-hidden text-ellipsis font-mono"
+                  [class.text-null]="cell === null"
+                  [class.italic]="cell === null"
+                >{{ format(cell) }}</td>
               }
             </tr>
           }
@@ -66,23 +71,23 @@ import { ExportFormat, ExportService } from './export.service';
       </table>
     </div>
 
-    <div class="footer">
-      <div class="pager">
-        <button [disabled]="page() === 0" (click)="goTo(0)"><app-icon name="chevron-bar-left" /></button>
-        <button [disabled]="page() === 0" (click)="goTo(page() - 1)"><app-icon name="chevron-left" /></button>
-        <span class="page-label">Page {{ page() + 1 }} of {{ totalPages() }}</span>
-        <button [disabled]="page() >= totalPages() - 1" (click)="goTo(page() + 1)"><app-icon name="chevron-right" /></button>
-        <button [disabled]="page() >= totalPages() - 1" (click)="goTo(totalPages() - 1)"><app-icon name="chevron-bar-right" /></button>
+    <div class="flex items-center gap-3 py-2 px-3 border-t border-border">
+      <div class="flex items-center gap-1">
+        <button class="h-6 min-w-6 border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="page() === 0" (click)="goTo(0)"><app-icon name="chevron-bar-left" /></button>
+        <button class="h-6 min-w-6 border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="page() === 0" (click)="goTo(page() - 1)"><app-icon name="chevron-left" /></button>
+        <span class="text-xs text-muted px-2">Page {{ page() + 1 }} of {{ totalPages() }}</span>
+        <button class="h-6 min-w-6 border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="page() >= totalPages() - 1" (click)="goTo(page() + 1)"><app-icon name="chevron-right" /></button>
+        <button class="h-6 min-w-6 border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="page() >= totalPages() - 1" (click)="goTo(totalPages() - 1)"><app-icon name="chevron-bar-right" /></button>
       </div>
-      <select class="page-size" [value]="pageSize()" (change)="setPageSize($event)">
+      <select class="h-6 bg-field border border-border rounded-md text-ink" [value]="pageSize()" (change)="setPageSize($event)">
         @for (size of pageSizes; track size) {
           <option [value]="size">{{ size }} rows</option>
         }
       </select>
-      <span class="range">{{ rangeLabel() }}</span>
+      <span class="ml-auto text-xs text-muted">{{ rangeLabel() }}</span>
     </div>
   `,
-    styleUrl: './data-grid.scss',
+    host: { class: 'flex flex-col h-full min-h-0' },
 })
 export class DataGrid {
     readonly columns = input.required<ResultColumn[]>();

@@ -22,29 +22,30 @@ type FieldMode = 'formatted' | 'raw';
     selector: 'app-row-inspector',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [EmptyState, ValueViewer, Icon],
+    host: { class: 'block h-full overflow-auto' },
     template: `
     @if (fields()) {
-      <div class="nav">
-        <button [disabled]="!canPrev()" (click)="prev()"><app-icon name="chevron-left" /></button>
-        <span class="position">Row {{ position() }} of {{ total() }}</span>
-        <button [disabled]="!canNext()" (click)="next()"><app-icon name="chevron-right" /></button>
+      <div class="flex items-center justify-center gap-2 p-2 border-b border-border">
+        <button class="h-6 min-w-6 border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="!canPrev()" (click)="prev()"><app-icon name="chevron-left" /></button>
+        <span class="text-xs text-muted">Row {{ position() }} of {{ total() }}</span>
+        <button class="h-6 min-w-6 border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="!canNext()" (click)="next()"><app-icon name="chevron-right" /></button>
       </div>
-      <div class="fields">
+      <div class="p-2">
         @for (field of fields()!; track field.name) {
-          <div class="field">
-            <div class="field-head">
-              <span class="field-name">{{ field.name }}</span>
-              <span class="field-type">{{ field.dataType }}</span>
+          <div class="py-2 border-b border-border">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="font-semibold text-ink text-xs">{{ field.name }}</span>
+              <span class="text-faint text-[11px] mr-auto">{{ field.dataType }}</span>
               @if (field.rich) {
                 <button
-                  class="mode"
+                  class="border border-border bg-field text-muted rounded-md text-[10px] py-px px-1.5 cursor-pointer hover:text-ink hover:border-border-strong"
                   (click)="toggleMode(field.name)"
                   [title]="modeOf(field.name) === 'formatted' ? 'Show raw' : 'Show formatted'"
                 >
                   {{ modeOf(field.name) === 'formatted' ? 'Raw' : 'Formatted' }}
                 </button>
               }
-              <button class="copy" title="Copy value" (click)="copy(field.display)">
+              <button class="border-none bg-transparent text-muted cursor-pointer hover:text-ink" title="Copy value" (click)="copy(field.display)">
                 <app-icon name="clipboard" />
               </button>
             </div>
@@ -55,7 +56,7 @@ type FieldMode = 'formatted' | 'raw';
                 [forced]="field.kind"
               />
             } @else {
-              <div class="value" [class.null]="field.value === null">{{ field.display }}</div>
+              <div class="font-mono text-xs break-words" [class.text-null]="field.value === null" [class.italic]="field.value === null" [class.text-ink]="field.value !== null">{{ field.display }}</div>
             }
           </div>
         }
@@ -64,7 +65,6 @@ type FieldMode = 'formatted' | 'raw';
       <app-empty-state glyph="table" title="No row selected" hint="Select a row to inspect it." />
     }
   `,
-    styleUrl: './row-inspector.scss',
 })
 export class RowInspector {
     private readonly selection = inject(SelectionStore);

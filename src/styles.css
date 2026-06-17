@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+@theme {
+    --color-canvas: #0d1117;
+    --color-surface: #11161d;
+    --color-panel: #0f141a;
+    --color-hover: #1b2230;
+    --color-active: #1f6feb22;
+    --color-field: #0b0f14;
+    --color-border: #1f2630;
+    --color-border-strong: #2a3340;
+    --color-ink: #c9d1d9;
+    --color-muted: #8b949e;
+    --color-faint: #6e7681;
+    --color-accent: #2f81f7;
+    --color-accent-hover: #4b96ff;
+    --color-success: #3fb950;
+    --color-warning: #d29922;
+    --color-danger: #f85149;
+    --color-null: #6e7681;
+
+    --font-ui: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-mono: "Cascadia Code", "Consolas", "Courier New", monospace;
+
+    --radius-md: 6px;
+    --radius-lg: 10px;
+
+    --spacing: 4px;
+}
+
+:root {
+    --font-size-base: 13px;
+    --topbar-height: 40px;
+    --statusbar-height: 28px;
+    --leftpane-width: 280px;
+    --rightpane-width: 360px;
+    --row-height: 30px;
+}
+
+[data-theme="light"] {
+    --color-canvas: #ffffff;
+    --color-surface: #f6f8fa;
+    --color-panel: #f0f3f6;
+    --color-hover: #eaeef2;
+    --color-active: #2f81f722;
+    --color-field: #ffffff;
+    --color-border: #d0d7de;
+    --color-border-strong: #afb8c1;
+    --color-ink: #1f2328;
+    --color-muted: #57606a;
+    --color-faint: #8c959f;
+    --color-accent: #0969da;
+    --color-accent-hover: #2f81f7;
+    --color-success: #1a7f37;
+    --color-warning: #9a6700;
+    --color-danger: #cf222e;
+    --color-null: #8c959f;
+}
+
+[data-density="compact"] {
+    --spacing: 3px;
+    --font-size-base: 12px;
+    --topbar-height: 34px;
+    --statusbar-height: 24px;
+    --row-height: 24px;
+}
+
+@layer base {
+    * {
+        box-sizing: border-box;
+    }
+
+    html,
+    body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    body {
+        font-family: var(--font-ui);
+        font-size: var(--font-size-base);
+        color: var(--color-ink);
+        background: var(--color-canvas);
+    }
+
+    ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: var(--color-border-strong);
+        border-radius: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+}
+
+@layer components {
+    .control {
+        @apply h-8 w-full px-2 rounded-md border border-border bg-panel text-ink font-ui outline-none;
+        font-size: 13px;
+    }
+
+    .control:focus {
+        @apply border-accent;
+    }
+
+    .control::placeholder {
+        @apply text-faint;
+    }
+
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 px-3 rounded-md cursor-pointer font-ui;
+        height: 30px;
+        font-size: 13px;
+    }
+
+    .btn:disabled {
+        @apply opacity-45 cursor-default;
+    }
+
+    .btn-ghost {
+        @apply bg-transparent border border-border text-ink;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+        @apply bg-hover;
+    }
+
+    .btn-primary {
+        @apply bg-accent border border-accent text-white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        @apply bg-accent-hover border-accent-hover;
+    }
+
+    .btn-danger {
+        @apply bg-danger border border-danger text-white;
+    }
+}
+

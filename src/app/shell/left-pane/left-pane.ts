@@ -19,16 +19,17 @@ import { SearchBox } from '../../ui/search-box/search-box';
     selector: 'app-left-pane',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [IconButton, SearchBox, EmptyState, SourceItem, ConnectionDialog],
+    host: { class: 'flex flex-[0_0_var(--leftpane-width)] min-h-0' },
     template: `
-    <aside class="left-pane">
-      <div class="header">
-        <span class="title">DATA SOURCES</span>
+    <aside class="flex flex-col flex-1 min-w-0 border-r border-border bg-panel">
+      <div class="flex items-center justify-between pt-3 px-3 pb-2">
+        <span class="text-[11px] font-semibold tracking-[0.06em] text-muted">DATA SOURCES</span>
         <app-icon-button glyph="plus-lg" title="Add data source" (pressed)="openDialog()" />
       </div>
-      <div class="search">
+      <div class="px-3 pb-2">
         <app-search-box placeholder="Search data sources..." [(value)]="filter" />
       </div>
-      <div class="body">
+      <div class="flex-1 overflow-auto">
         @if (filtered().length) {
           @for (source of filtered(); track source.id) {
             <app-source-item [source]="source" />
@@ -41,7 +42,7 @@ import { SearchBox } from '../../ui/search-box/search-box';
           />
         }
       </div>
-      <div class="footer">
+      <div class="border-t border-border py-2 px-3">
         <app-icon-button glyph="gear" label="Settings" (pressed)="ui.openSettings()" />
       </div>
     </aside>
@@ -50,7 +51,6 @@ import { SearchBox } from '../../ui/search-box/search-box';
       <app-connection-dialog (saved)="onSaved()" (closed)="showDialog.set(false)" />
     }
   `,
-    styleUrl: './left-pane.scss',
 })
 export class LeftPane implements OnInit {
     private readonly dataSource = inject(DataSourceService);

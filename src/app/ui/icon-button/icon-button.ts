@@ -9,52 +9,19 @@ import { Icon } from '../icon/icon';
     template: `
     <button
       type="button"
-      class="icon-button"
-      [class.active]="active()"
+      class="inline-flex items-center gap-2 h-7 px-2 rounded-md border border-transparent bg-transparent text-muted font-ui cursor-pointer text-[13px] enabled:hover:bg-hover enabled:hover:text-ink disabled:opacity-45 disabled:cursor-default"
+      [class.bg-active]="active()"
+      [class.text-accent]="active()"
       [attr.title]="title()"
       [disabled]="disabled()"
       (click)="pressed.emit()"
     >
-      <app-icon class="glyph" [name]="glyph()" />
+      <app-icon class="text-[14px] leading-none" [name]="glyph()" />
       @if (label()) {
-        <span class="label">{{ label() }}</span>
+        <span>{{ label() }}</span>
       }
     </button>
   `,
-    styles: [
-        `
-      .icon-button {
-        display: inline-flex;
-        align-items: center;
-        gap: var(--space-2);
-        height: 28px;
-        padding: 0 var(--space-2);
-        border: 1px solid transparent;
-        border-radius: var(--radius);
-        background: transparent;
-        color: var(--color-text-muted);
-        font-family: var(--font-ui);
-        font-size: 13px;
-        cursor: pointer;
-      }
-      .icon-button:hover:not(:disabled) {
-        background: var(--color-bg-hover);
-        color: var(--color-text);
-      }
-      .icon-button.active {
-        background: var(--color-bg-active);
-        color: var(--color-accent);
-      }
-      .icon-button:disabled {
-        opacity: 0.45;
-        cursor: default;
-      }
-      .glyph {
-        font-size: 14px;
-        line-height: 1;
-      }
-    `,
-    ],
 })
 export class IconButton {
     readonly glyph = input.required<string>();

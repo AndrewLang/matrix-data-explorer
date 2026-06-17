@@ -22,31 +22,32 @@ type UnlockNeed = 'locked' | 'uninitialized' | null;
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [StatusDot, TreeView, Icon, ContextMenu, ConnectionDialog, DialogShell],
     template: `
-    <div class="source">
-      <div class="head" (click)="toggle()" (contextmenu)="openMenu($event)">
-        <app-icon class="twist" [name]="expanded() ? 'caret-down-fill' : 'caret-right-fill'" />
+    <div class="border-b border-border">
+      <div class="group flex items-center gap-2 h-[30px] px-2 cursor-pointer text-ink hover:bg-hover" (click)="toggle()" (contextmenu)="openMenu($event)">
+        <app-icon class="w-3 text-center text-[10px] text-faint" [name]="expanded() ? 'caret-down-fill' : 'caret-right-fill'" />
         <app-status-dot [state]="connState()" />
-        <span class="name">{{ source().name }}</span>
-        <button class="query" title="New query" (click)="openQuery($event)">
+        <span class="flex-1 truncate text-[13px]">{{ source().name }}</span>
+        <button class="border-none bg-transparent text-muted cursor-pointer invisible group-hover:visible hover:text-accent" title="New query" (click)="openQuery($event)">
           <app-icon name="lightning-charge-fill" />
         </button>
       </div>
 
       @if (expanded()) {
         @if (needsUnlock()) {
-          <form class="unlock" (submit)="submitUnlock($event)">
+          <form class="flex gap-2 p-2" (submit)="submitUnlock($event)">
             <input
               type="password"
+              class="flex-1 h-[26px] px-2 bg-field border border-border rounded-md text-ink outline-none"
               [value]="master()"
               (input)="setMaster($event)"
               [placeholder]="
                 needsUnlock() === 'uninitialized' ? 'Set master password' : 'Master password'
               "
             />
-            <button type="submit">Unlock</button>
+            <button type="submit" class="h-[26px] px-2 border border-accent bg-accent text-white rounded-md cursor-pointer">Unlock</button>
           </form>
         } @else if (error()) {
-          <p class="error">{{ error() }}</p>
+          <p class="m-0 p-2 text-xs text-danger">{{ error() }}</p>
         } @else if (connState() === 'connected') {
           <app-tree-view
             [roots]="roots()"
@@ -54,12 +55,12 @@ type UnlockNeed = 'locked' | 'uninitialized' | null;
             (activated)="onActivate($event)"
           />
           @if (savedGroups().length) {
-            <div class="saved">
-              <div class="saved-head">SAVED QUERIES</div>
+            <div class="pt-1 pb-2 border-t border-border">
+              <div class="py-1 px-3 text-[10px] tracking-[0.6px] text-faint">SAVED QUERIES</div>
               @for (group of savedGroups(); track group.folder) {
-                <div class="folder">{{ group.folder }}</div>
+                <div class="py-0.5 px-3 text-[11px] text-muted">{{ group.folder }}</div>
                 @for (query of group.queries; track query.id) {
-                  <div class="saved-query" (click)="openSaved(query)">
+                  <div class="py-0.5 pl-6 pr-3 text-xs text-ink cursor-pointer hover:bg-hover" (click)="openSaved(query)">
                     <app-icon name="bookmark" /> {{ query.name }}
                   </div>
                 }
@@ -94,17 +95,16 @@ type UnlockNeed = 'locked' | 'uninitialized' | null;
         [subtitle]="'Remove ' + source().name + '?'"
         (dismissed)="showConfirm.set(false)"
       >
-        <p class="confirm-text">
+        <p class="m-0 text-muted text-[13px]">
           This removes the connection and deletes its saved credentials. This cannot be undone.
         </p>
-        <div footer class="confirm-actions">
-          <button type="button" class="secondary" (click)="showConfirm.set(false)">Cancel</button>
-          <button type="button" class="danger" (click)="confirmRemove()">Remove</button>
+        <div footer class="flex justify-end gap-2 w-full">
+          <button type="button" class="btn btn-ghost" (click)="showConfirm.set(false)">Cancel</button>
+          <button type="button" class="btn btn-danger" (click)="confirmRemove()">Remove</button>
         </div>
       </app-dialog-shell>
     }
   `,
-    styleUrl: './source-item.scss',
 })
 export class SourceItem {
     private readonly dataSource = inject(DataSourceService);

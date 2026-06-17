@@ -9,88 +9,42 @@ import { Icon } from '../../ui/icon/icon';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [IconButton, Icon],
     template: `
-    <header class="top-bar" data-tauri-drag-region>
-      <div class="brand" data-tauri-drag-region>
-        <app-icon class="logo" name="grid-3x3-gap-fill" />
-        <span class="name">Matrix Data Explorer</span>
+    <header
+      class="flex items-center justify-between h-[var(--topbar-height)] pl-3 border-b border-border bg-surface select-none"
+      data-tauri-drag-region
+    >
+      <div class="flex items-center gap-2" data-tauri-drag-region>
+        <app-icon class="text-accent text-base" name="grid-3x3-gap-fill" />
+        <span class="font-semibold text-ink">Matrix Data Explorer</span>
       </div>
-      <div class="actions">
+      <div class="flex items-center gap-2 h-full">
         <app-icon-button glyph="gear" title="Settings" (pressed)="openSettings.emit()" />
-        <div class="window-controls">
-          <button class="win-btn" title="Minimize" (click)="minimize()">
+        <div class="flex items-stretch h-full">
+          <button
+            class="flex items-center justify-center w-[46px] h-full border-none bg-transparent text-muted cursor-pointer hover:bg-hover hover:text-ink"
+            title="Minimize"
+            (click)="minimize()"
+          >
             <app-icon name="dash-lg" />
           </button>
           <button
-            class="win-btn"
+            class="flex items-center justify-center w-[46px] h-full border-none bg-transparent text-muted cursor-pointer hover:bg-hover hover:text-ink"
             [title]="maximized() ? 'Restore' : 'Maximize'"
             (click)="toggleMaximize()"
           >
             <app-icon [name]="maximized() ? 'window-stack' : 'square'" />
           </button>
-          <button class="win-btn close" title="Close" (click)="close()">
+          <button
+            class="flex items-center justify-center w-[46px] h-full border-none bg-transparent text-muted cursor-pointer hover:bg-danger hover:text-white"
+            title="Close"
+            (click)="close()"
+          >
             <app-icon name="x-lg" />
           </button>
         </div>
       </div>
     </header>
   `,
-    styles: [
-        `
-      .top-bar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        height: var(--topbar-height);
-        padding: 0 0 0 var(--space-3);
-        border-bottom: 1px solid var(--color-border);
-        background: var(--color-bg-elevated);
-        user-select: none;
-      }
-      .brand {
-        display: flex;
-        align-items: center;
-        gap: var(--space-2);
-      }
-      .logo {
-        color: var(--color-accent);
-        font-size: 16px;
-      }
-      .name {
-        font-weight: 600;
-        color: var(--color-text);
-      }
-      .actions {
-        display: flex;
-        align-items: center;
-        gap: var(--space-2);
-        height: 100%;
-      }
-      .window-controls {
-        display: flex;
-        align-items: stretch;
-        height: 100%;
-      }
-      .win-btn {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 46px;
-        height: 100%;
-        border: none;
-        background: transparent;
-        color: var(--color-text-muted);
-        cursor: pointer;
-      }
-      .win-btn:hover {
-        background: var(--color-bg-hover);
-        color: var(--color-text);
-      }
-      .win-btn.close:hover {
-        background: var(--color-danger);
-        color: #ffffff;
-      }
-    `,
-    ],
 })
 export class TopBar implements OnInit {
     readonly openSettings = output<void>();

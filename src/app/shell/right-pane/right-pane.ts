@@ -6,47 +6,16 @@ import { RowInspector } from '../../row-inspector/row-inspector';
     selector: 'app-right-pane',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [RowInspector],
+    host: { class: 'flex flex-[0_0_var(--rightpane-width)] min-h-0' },
     template: `
-    <aside class="right-pane">
-      <div class="header">
-        <span class="title">Row Details</span>
+    <aside class="flex flex-col flex-1 min-w-0 border-l border-border bg-panel">
+      <div class="flex items-center h-9 px-3 border-b border-border">
+        <span class="font-semibold text-ink">Row Details</span>
       </div>
-      <div class="body">
+      <div class="flex-1 overflow-auto">
         <app-row-inspector />
       </div>
     </aside>
   `,
-    styles: [
-        `
-      :host {
-        display: flex;
-        flex: 0 0 var(--rightpane-width);
-        min-height: 0;
-      }
-      .right-pane {
-        display: flex;
-        flex-direction: column;
-        flex: 1;
-        min-width: 0;
-        border-left: 1px solid var(--color-border);
-        background: var(--color-bg-panel);
-      }
-      .header {
-        display: flex;
-        align-items: center;
-        height: 36px;
-        padding: 0 var(--space-3);
-        border-bottom: 1px solid var(--color-border);
-      }
-      .title {
-        font-weight: 600;
-        color: var(--color-text);
-      }
-      .body {
-        flex: 1;
-        overflow: auto;
-      }
-    `,
-    ],
 })
 export class RightPane { }

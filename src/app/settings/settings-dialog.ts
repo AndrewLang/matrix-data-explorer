@@ -19,38 +19,39 @@ interface SettingsSection {
     imports: [DialogShell, DynamicForm],
     template: `
     <app-dialog-shell title="Settings" subtitle="Preferences" (dismissed)="close()">
-      <div class="settings">
-        <nav class="nav">
+      <div class="flex min-w-[640px] min-h-[360px] max-h-[60vh]">
+        <nav class="flex flex-col w-[180px] border-r border-border pr-2 overflow-auto">
           @for (section of sections; track section.id) {
             <button
-              class="nav-item"
-              [class.active]="section.id === activeId()"
+              class="text-left p-2 border-none bg-transparent rounded-md cursor-pointer text-[13px] hover:bg-hover"
+              [class.text-muted]="section.id !== activeId()"
+              [class.text-ink]="section.id === activeId()"
+              [class.bg-active]="section.id === activeId()"
               (click)="select(section.id)"
             >
               {{ section.label }}
             </button>
           }
         </nav>
-        <div class="content">
+        <div class="flex-1 px-3 overflow-auto">
           @if (activeFields().length) {
             <app-dynamic-form [fields]="activeFields()" [(values)]="values" />
           } @else {
-            <div class="stub">
-              <h3>{{ activeSection()?.label }}</h3>
+            <div class="text-faint">
+              <h3 class="my-2 text-muted">{{ activeSection()?.label }}</h3>
               <p>This section is coming soon.</p>
             </div>
           }
         </div>
       </div>
-      <div footer class="actions">
-        <button class="ghost" (click)="restoreDefaults()">Restore Defaults</button>
-        <span class="spacer"></span>
-        <button class="ghost" (click)="close()">Cancel</button>
-        <button class="primary" (click)="save()">Save</button>
+      <div footer class="flex items-center gap-2 w-full">
+        <button class="btn btn-ghost" (click)="restoreDefaults()">Restore Defaults</button>
+        <span class="flex-1"></span>
+        <button class="btn btn-ghost" (click)="close()">Cancel</button>
+        <button class="btn btn-primary" (click)="save()">Save</button>
       </div>
     </app-dialog-shell>
   `,
-    styleUrl: './settings-dialog.scss',
 })
 export class SettingsDialog implements OnInit {
     private readonly settings = inject(SettingsService);

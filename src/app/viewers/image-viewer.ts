@@ -7,26 +7,11 @@ import { ValueViewerBase, ViewerKind } from './value-viewer-base';
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     @if (src()) {
-      <img class="image" [src]="src()" alt="cell value" />
+      <img class="max-w-full max-h-[320px] border border-border rounded-md" [src]="src()" alt="cell value" />
     } @else {
-      <div class="hint">Image data is not displayable.</div>
+      <div class="p-2 text-xs text-faint">Image data is not displayable.</div>
     }
   `,
-    styles: [
-        `
-      .image {
-        max-width: 100%;
-        max-height: 320px;
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius);
-      }
-      .hint {
-        padding: var(--space-2);
-        font-size: 12px;
-        color: var(--color-text-faint);
-      }
-    `,
-    ],
 })
 export class ImageViewer extends ValueViewerBase {
     readonly kind: ViewerKind = 'image';

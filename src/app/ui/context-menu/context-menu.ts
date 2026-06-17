@@ -5,6 +5,7 @@ import {
     input,
     output,
 } from '@angular/core';
+import { NgClass } from '@angular/common';
 
 import { Icon } from '../icon/icon';
 
@@ -18,19 +19,26 @@ export interface ContextMenuItem {
 @Component({
     selector: 'app-context-menu',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [Icon],
+    imports: [Icon, NgClass],
     template: `
-    <div class="backdrop" (click)="dismissed.emit()" (contextmenu)="onBackdrop($event)"></div>
-    <ul class="menu" [style.left.px]="x()" [style.top.px]="y()">
+    <div class="fixed inset-0 z-[900]" (click)="dismissed.emit()" (contextmenu)="onBackdrop($event)"></div>
+    <ul
+      class="fixed z-[901] min-w-[180px] m-0 p-1 list-none bg-surface border border-border-strong rounded-md shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+      [style.left.px]="x()"
+      [style.top.px]="y()"
+    >
       @for (item of items(); track item.id) {
-        <li class="item" [class.danger]="item.danger" (click)="select(item)">
-          <app-icon class="icon" [name]="item.icon" />
-          <span class="label">{{ item.label }}</span>
+        <li
+          class="group flex items-center gap-2 p-2 rounded-md text-[13px] cursor-pointer"
+          [ngClass]="item.danger ? 'text-danger hover:bg-danger hover:text-white' : 'text-ink hover:bg-hover'"
+          (click)="select(item)"
+        >
+          <app-icon class="w-4 text-muted group-hover:text-inherit" [name]="item.icon" />
+          <span>{{ item.label }}</span>
         </li>
       }
     </ul>
   `,
-    styleUrl: './context-menu.scss',
 })
 export class ContextMenu {
     readonly x = input.required<number>();

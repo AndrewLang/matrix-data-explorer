@@ -18,19 +18,8 @@ import { MonacoLoaderService } from './monaco-loader.service';
 @Component({
     selector: 'app-sql-editor',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    template: `<div #host class="editor-host"></div>`,
-    styles: [
-        `
-      :host {
-        display: block;
-        height: 100%;
-      }
-      .editor-host {
-        height: 100%;
-        width: 100%;
-      }
-    `,
-    ],
+    host: { class: 'block h-full' },
+    template: `<div #host class="h-full w-full"></div>`,
 })
 export class SqlEditor implements AfterViewInit, OnDestroy {
     private readonly loader = inject(MonacoLoaderService);

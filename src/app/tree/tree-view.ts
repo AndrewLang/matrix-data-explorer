@@ -29,28 +29,27 @@ interface VisibleRow {
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [Icon],
     template: `
-    <ul class="tree">
+    <ul class="list-none m-0 p-0">
       @for (row of rows(); track row.node.model.id) {
         <li
-          class="row"
+          class="flex items-center gap-1 h-[26px] pr-2 cursor-pointer text-muted text-[13px] whitespace-nowrap hover:bg-hover hover:text-ink"
           [style.paddingLeft.px]="8 + row.node.depth * 14"
           (click)="onRow(row.node)"
         >
-          <span class="twist">
+          <span class="w-3 text-center text-[10px] text-faint">
             @if (row.node.model.expandable) {
               <app-icon [name]="row.node.expanded ? 'caret-down-fill' : 'caret-right-fill'" />
             }
           </span>
-          <app-icon class="glyph" [name]="glyphFor(row.node)" />
-          <span class="label">{{ row.node.model.label }}</span>
+          <app-icon class="w-4 text-center" [name]="glyphFor(row.node)" />
+          <span class="truncate min-w-0">{{ row.node.model.label }}</span>
           @if (row.node.loading) {
-            <span class="loading"><app-icon name="arrow-repeat" /></span>
+            <span class="text-faint"><app-icon name="arrow-repeat" /></span>
           }
         </li>
       }
     </ul>
   `,
-    styleUrl: './tree-view.scss',
 })
 export class TreeView {
     readonly roots = input.required<TreeNodeModel[]>();

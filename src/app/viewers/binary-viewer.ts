@@ -6,38 +6,11 @@ import { ValueViewerBase, ViewerKind } from './value-viewer-base';
     selector: 'app-binary-viewer',
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-    <div class="binary">
-      <span class="size">{{ byteCount() }} bytes</span>
-      <pre class="hex">{{ preview() }}</pre>
+    <div class="flex flex-col gap-1">
+      <span class="text-[11px] text-faint">{{ byteCount() }} bytes</span>
+      <pre class="m-0 p-2 bg-field border border-border rounded-md font-mono text-xs text-ink whitespace-pre-wrap break-all max-h-[240px] overflow-auto">{{ preview() }}</pre>
     </div>
   `,
-    styles: [
-        `
-      .binary {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-1);
-      }
-      .size {
-        font-size: 11px;
-        color: var(--color-text-faint);
-      }
-      .hex {
-        margin: 0;
-        padding: var(--space-2);
-        background: var(--color-bg-input);
-        border: 1px solid var(--color-border);
-        border-radius: var(--radius);
-        font-family: var(--font-mono);
-        font-size: 12px;
-        color: var(--color-text);
-        white-space: pre-wrap;
-        word-break: break-all;
-        max-height: 240px;
-        overflow: auto;
-      }
-    `,
-    ],
 })
 export class BinaryViewer extends ValueViewerBase {
     readonly kind: ViewerKind = 'binary';

@@ -8,49 +8,24 @@ import { WorkspaceStore } from '../../core/workspace.store';
     selector: 'app-status-bar',
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-    <footer class="status-bar">
+    <footer class="flex items-center gap-3 h-[var(--statusbar-height)] px-3 border-t border-border bg-surface text-xs text-muted">
       @if (activeSource()) {
-        <span class="segment">{{ activeSource()!.name }}</span>
-        <span class="segment muted">{{ engine() }}</span>
+        <span>{{ activeSource()!.name }}</span>
+        <span class="text-faint">{{ engine() }}</span>
       } @else {
-        <span class="segment muted">No active source</span>
+        <span class="text-faint">No active source</span>
       }
-      <span class="spacer"></span>
-      <span class="segment status" [class]="status().kind">{{ status().message }}</span>
-      <span class="segment muted">UTF-8</span>
-      <span class="segment muted">UTC</span>
+      <span class="flex-1"></span>
+      <span
+        [class.text-warning]="status().kind === 'running'"
+        [class.text-success]="status().kind === 'success'"
+        [class.text-danger]="status().kind === 'error'"
+        >{{ status().message }}</span
+      >
+      <span class="text-faint">UTF-8</span>
+      <span class="text-faint">UTC</span>
     </footer>
   `,
-    styles: [
-        `
-      .status-bar {
-        display: flex;
-        align-items: center;
-        gap: var(--space-3);
-        height: var(--statusbar-height);
-        padding: 0 var(--space-3);
-        border-top: 1px solid var(--color-border);
-        background: var(--color-bg-elevated);
-        font-size: 12px;
-        color: var(--color-text-muted);
-      }
-      .spacer {
-        flex: 1;
-      }
-      .muted {
-        color: var(--color-text-faint);
-      }
-      .status.running {
-        color: var(--color-warning);
-      }
-      .status.success {
-        color: var(--color-success);
-      }
-      .status.error {
-        color: var(--color-danger);
-      }
-    `,
-    ],
 })
 export class StatusBar {
     private readonly workspace = inject(WorkspaceStore);

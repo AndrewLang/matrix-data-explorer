@@ -34,84 +34,89 @@ type TestState = 'idle' | 'testing' | 'success' | 'error';
       "
       (dismissed)="closed.emit()"
     >
-      <div class="layout">
-        <ul class="providers" [class.locked]="isEdit()">
+      <div class="grid grid-cols-[220px_1fr] gap-4 min-h-[360px]">
+        <ul class="list-none m-0 p-0 border-r border-border">
           @for (provider of providers(); track provider.kind) {
             <li
-              class="provider"
-              [class.active]="provider.kind === selectedKind()"
+              class="flex items-center gap-2 py-2 px-3 rounded-md cursor-pointer text-[13px] hover:bg-hover hover:text-ink"
+              [class.text-muted]="provider.kind !== selectedKind()"
+              [class.text-accent]="provider.kind === selectedKind()"
+              [class.bg-active]="provider.kind === selectedKind()"
+              [class.opacity-40]="isEdit() && provider.kind !== selectedKind()"
+              [class.pointer-events-none]="isEdit() && provider.kind !== selectedKind()"
               (click)="selectProvider(provider)"
             >
-              <app-icon class="glyph" [name]="glyphFor(provider.kind)" />
-              <span class="name">{{ provider.displayName }}</span>
+              <app-icon class="text-base" [name]="glyphFor(provider.kind)" />
+              <span>{{ provider.displayName }}</span>
             </li>
           }
           @if (!isEdit()) {
-            <li class="provider muted">More coming soon…</li>
+            <li class="flex items-center gap-2 py-2 px-3 text-faint italic cursor-default">More coming soon…</li>
           }
         </ul>
 
-        <div class="form">
+        <div>
           @if (selected()) {
-            <div class="field">
-              <label for="connection-name">Connection Name</label>
+            <div class="flex flex-col gap-1 mb-3">
+              <label class="text-xs text-muted" for="connection-name">Connection Name</label>
               <input
                 id="connection-name"
                 type="text"
+                class="control"
                 [value]="name()"
                 (input)="setName($event)"
                 placeholder="My database"
               />
-              <small class="helper">A friendly name shown in the data source list.</small>
+              <small class="text-[11px] text-faint">A friendly name shown in the data source list.</small>
             </div>
 
             <app-dynamic-form [fields]="schema()" [(values)]="values" />
 
             @if (needsMaster()) {
-              <div class="field">
-                <label for="master-password">Master Password</label>
+              <div class="flex flex-col gap-1 mb-3 mt-3">
+                <label class="text-xs text-muted" for="master-password">Master Password</label>
                 <input
                   id="master-password"
                   type="password"
+                  class="control"
                   [value]="master()"
                   (input)="setMaster($event)"
                   placeholder="Protects saved passwords"
                 />
-                <small class="helper">
+                <small class="text-[11px] text-faint">
                   Set once to encrypt saved credentials with AES-256.
                 </small>
               </div>
             }
           } @else {
-            <p class="hint">Select a provider to begin.</p>
+            <p class="text-faint text-[13px]">Select a provider to begin.</p>
           }
         </div>
       </div>
 
-      <div footer class="footer">
+      <div footer class="flex items-center gap-2 w-full">
         <button
           type="button"
-          class="test"
+          class="btn btn-ghost"
           [disabled]="!selected() || testState() === 'testing'"
           (click)="test()"
         >
           Test Connection
         </button>
         @if (testState() !== 'idle') {
-          <span class="status">
+          <span class="inline-flex items-center gap-2 text-xs text-muted">
             <app-status-dot [state]="testDotState()" />
-            <span class="message">{{ testMessage() }}</span>
+            <span>{{ testMessage() }}</span>
           </span>
         }
-        <span class="spacer"></span>
-        <button type="button" class="secondary" (click)="closed.emit()">Cancel</button>
-        <button type="button" class="primary" [disabled]="!canSave()" (click)="save()">
+        <span class="flex-1"></span>
+        <button type="button" class="btn btn-ghost" (click)="closed.emit()">Cancel</button>
+        <button type="button" class="btn btn-primary" [disabled]="!canSave()" (click)="save()">
           Save
         </button>
       </div>
     </app-dialog-shell>
   `,
-    styleUrl: './connection-dialog.scss',
 })
 export class ConnectionDialog implements OnInit {
     private readonly dataSource = inject(DataSourceService);

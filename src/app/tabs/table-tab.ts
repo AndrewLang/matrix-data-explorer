@@ -12,9 +12,10 @@ import { TabComponentBase, TabKind } from './tab-component-base';
     selector: 'app-table-tab',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DataGrid, EmptyState],
+    host: { class: 'block h-full' },
     template: `
     @if (error()) {
-      <app-empty-state glyph="⚠" title="Query failed" [hint]="error()!" />
+      <app-empty-state glyph="exclamation-triangle" title="Query failed" [hint]="error()!" />
     } @else if (result()) {
       <app-data-grid
         [columns]="result()!.columns"
@@ -23,17 +24,9 @@ import { TabComponentBase, TabKind } from './tab-component-base';
         (rowSelected)="onRowSelected($event)"
       />
     } @else {
-      <app-empty-state glyph="⏳" title="Loading…" hint="Fetching rows." />
+      <app-empty-state glyph="hourglass-split" title="Loading…" hint="Fetching rows." />
     }
   `,
-    styles: [
-        `
-      :host {
-        display: block;
-        height: 100%;
-      }
-    `,
-    ],
 })
 export class TableTab extends TabComponentBase implements OnInit {
     readonly kind: TabKind = 'table';

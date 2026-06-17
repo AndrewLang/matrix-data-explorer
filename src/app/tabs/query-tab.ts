@@ -21,31 +21,32 @@ type ResultPanel = 'results' | 'messages';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [SqlEditor, DataGrid, EmptyState, SaveQueryDialog, Icon],
     template: `
-    <div class="query-tab">
-      <div class="toolbar">
-        <button class="run" [disabled]="running()" (click)="run()">
+    <div class="flex flex-col h-full min-h-0">
+      <div class="flex items-center gap-2 py-2 px-3 border-b border-border">
+        <button class="inline-flex items-center gap-1 h-[26px] px-3 border border-accent bg-accent text-white rounded-md cursor-pointer disabled:opacity-50 disabled:cursor-default" [disabled]="running()" (click)="run()">
           <app-icon name="play-fill" /> Run
         </button>
-        <button [disabled]="running()" (click)="runAll()">
+        <button class="inline-flex items-center gap-1 h-[26px] px-2 border border-border bg-field text-ink rounded-md cursor-pointer text-xs enabled:hover:border-border-strong disabled:opacity-50 disabled:cursor-default" [disabled]="running()" (click)="runAll()">
           <app-icon name="fast-forward-fill" /> Run All
         </button>
-        <button (click)="format()"><app-icon name="text-indent-left" /> Format</button>
-        <button [disabled]="running()" (click)="explain()"><app-icon name="diagram-3" /> Explain</button>
-        <button (click)="openSave()"><app-icon name="save" /> Save</button>
-        <span class="spacer"></span>
-        <span class="active">Active: {{ activeSection().name }}</span>
+        <button class="inline-flex items-center gap-1 h-[26px] px-2 border border-border bg-field text-ink rounded-md cursor-pointer text-xs enabled:hover:border-border-strong disabled:opacity-50 disabled:cursor-default" (click)="format()"><app-icon name="text-indent-left" /> Format</button>
+        <button class="inline-flex items-center gap-1 h-[26px] px-2 border border-border bg-field text-ink rounded-md cursor-pointer text-xs enabled:hover:border-border-strong disabled:opacity-50 disabled:cursor-default" [disabled]="running()" (click)="explain()"><app-icon name="diagram-3" /> Explain</button>
+        <button class="inline-flex items-center gap-1 h-[26px] px-2 border border-border bg-field text-ink rounded-md cursor-pointer text-xs enabled:hover:border-border-strong disabled:opacity-50 disabled:cursor-default" (click)="openSave()"><app-icon name="save" /> Save</button>
+        <span class="flex-1"></span>
+        <span class="text-xs text-faint">Active: {{ activeSection().name }}</span>
         @if (stats()) {
-          <span class="stats">{{ stats() }}</span>
+          <span class="text-xs text-muted">{{ stats() }}</span>
         }
       </div>
 
       @if (variables().length) {
-        <div class="variables">
+        <div class="flex flex-wrap gap-3 py-2 px-3 border-b border-border bg-panel">
           @for (name of variables(); track name) {
-            <label class="variable">
-              <span class="variable-name">{{ name }}</span>
+            <label class="flex items-center gap-2">
+              <span class="font-mono text-xs text-accent">{{ name }}</span>
               <input
                 type="text"
+                class="h-6 px-2 bg-field border border-border rounded-md text-ink outline-none"
                 [value]="variableValue(name)"
                 (input)="setVariable(name, $event)"
               />
@@ -54,20 +55,34 @@ type ResultPanel = 'results' | 'messages';
         </div>
       }
 
-      <div class="editor">
+      <div class="h-2/5 min-h-[140px] border-b border-border">
         <app-sql-editor [(value)]="sql" (cursorLine)="cursorLine.set($event)" />
       </div>
 
-      <div class="panel">
-        <div class="panel-tabs">
-          <button [class.active]="panel() === 'results'" (click)="panel.set('results')">
+      <div class="flex-1 flex flex-col min-h-0">
+        <div class="flex border-b border-border">
+          <button
+            class="h-7 px-3 bg-transparent text-[11px] tracking-[0.5px] cursor-pointer"
+            [class.text-accent]="panel() === 'results'"
+            [class.border-b-2]="panel() === 'results'"
+            [class.border-accent]="panel() === 'results'"
+            [class.text-muted]="panel() !== 'results'"
+            (click)="panel.set('results')"
+          >
             RESULTS
           </button>
-          <button [class.active]="panel() === 'messages'" (click)="panel.set('messages')">
+          <button
+            class="h-7 px-3 bg-transparent text-[11px] tracking-[0.5px] cursor-pointer"
+            [class.text-accent]="panel() === 'messages'"
+            [class.border-b-2]="panel() === 'messages'"
+            [class.border-accent]="panel() === 'messages'"
+            [class.text-muted]="panel() !== 'messages'"
+            (click)="panel.set('messages')"
+          >
             MESSAGES
           </button>
         </div>
-        <div class="panel-body">
+        <div class="flex-1 min-h-0 overflow-auto">
           @if (panel() === 'results') {
             @if (result()) {
               <app-data-grid
@@ -80,7 +95,7 @@ type ResultPanel = 'results' | 'messages';
               <app-empty-state glyph="play-circle" title="No results" hint="Run a query to see rows." />
             }
           } @else {
-            <pre class="messages">{{ message() }}</pre>
+            <pre class="m-0 p-3 font-mono text-xs text-muted whitespace-pre-wrap">{{ message() }}</pre>
           }
         </div>
       </div>
@@ -94,7 +109,6 @@ type ResultPanel = 'results' | 'messages';
       />
     }
   `,
-    styleUrl: './query-tab.scss',
 })
 export class QueryTab extends TabComponentBase implements OnInit {
     readonly kind: TabKind = 'query';

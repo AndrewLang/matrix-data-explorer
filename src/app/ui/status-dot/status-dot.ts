@@ -5,18 +5,7 @@ export type ConnectionState = 'connected' | 'disconnected' | 'connecting' | 'err
 @Component({
     selector: 'app-status-dot',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    template: ` <span class="dot" [style.background]="color()" [attr.title]="state()"></span> `,
-    styles: [
-        `
-      .dot {
-        display: inline-block;
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        flex: 0 0 auto;
-      }
-    `,
-    ],
+    template: ` <span class="inline-block w-2 h-2 rounded-full shrink-0" [style.background]="color()" [attr.title]="state()"></span> `,
 })
 export class StatusDot {
     readonly state = input.required<ConnectionState>();
@@ -30,7 +19,7 @@ export class StatusDot {
             case 'error':
                 return 'var(--color-danger)';
             default:
-                return 'var(--color-text-faint)';
+                return 'var(--color-faint)';
         }
     });
 }
