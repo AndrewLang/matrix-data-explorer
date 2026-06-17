@@ -138,7 +138,9 @@ impl SecretVault {
         let mut nonce_bytes = [0u8; NONCE_LEN];
         OsRng.fill_bytes(&mut nonce_bytes);
         let nonce = Nonce::from_slice(&nonce_bytes);
-        let ciphertext = cipher.encrypt(nonce, plaintext).map_err(|_| Error::Crypto)?;
+        let ciphertext = cipher
+            .encrypt(nonce, plaintext)
+            .map_err(|_| Error::Crypto)?;
         Ok((nonce_bytes, ciphertext))
     }
 

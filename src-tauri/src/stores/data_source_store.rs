@@ -74,7 +74,11 @@ impl DataSourceStore {
     fn map_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<DataSource> {
         let config_text: String = row.get(4)?;
         let config: ConnectionConfig = serde_json::from_str(&config_text).map_err(|error| {
-            rusqlite::Error::FromSqlConversionFailure(4, rusqlite::types::Type::Text, Box::new(error))
+            rusqlite::Error::FromSqlConversionFailure(
+                4,
+                rusqlite::types::Type::Text,
+                Box::new(error),
+            )
         })?;
         Ok(DataSource {
             id: row.get(0)?,
