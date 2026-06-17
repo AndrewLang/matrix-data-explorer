@@ -29,6 +29,9 @@ pub enum Error {
     #[error("ssh error: {0}")]
     Ssh(#[from] russh::Error),
 
+    #[error("http error: {0}")]
+    Http(#[from] reqwest::Error),
+
     #[error("vault is locked")]
     VaultLocked,
 

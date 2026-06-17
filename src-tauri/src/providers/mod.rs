@@ -9,20 +9,26 @@ use crate::error::Result;
 
 mod cell;
 mod config;
+mod azureblob;
 mod docker;
+mod elasticsearch;
 mod mongo;
 mod mysql;
 mod postgres;
 mod redis;
+mod s3;
 mod sqlite;
 mod sqlserver;
 mod ssh;
 
+pub use azureblob::AzureBlobProvider;
 pub use docker::DockerProvider;
+pub use elasticsearch::ElasticsearchProvider;
 pub use mongo::MongoProvider;
 pub use mysql::MySqlProvider;
 pub use postgres::PostgresProvider;
 pub use redis::RedisProvider;
+pub use s3::S3Provider;
 pub use sqlite::SqliteProvider;
 pub use sqlserver::SqlServerProvider;
 pub use ssh::SshProvider;

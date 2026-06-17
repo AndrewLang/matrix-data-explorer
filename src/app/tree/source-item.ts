@@ -136,8 +136,22 @@ export class SourceItem {
             return;
         }
         if (node.kind === 'file') {
-            const script =
-                this.source().kind === 'ssh' ? `cat ${node.id}` : `inspect ${node.id}`;
+            const kind = this.source().kind;
+            let script: string;
+            switch (kind) {
+                case 'ssh':
+                    script = `cat ${node.id}`;
+                    break;
+                case 's3':
+                case 'azureblob':
+                    script = `get ${node.id}`;
+                    break;
+                case 'elasticsearch':
+                    script = `GET ${node.id}/_search`;
+                    break;
+                default:
+                    script = `inspect ${node.id}`;
+            }
             this.workspace.openQuery(this.source().id, node.label, script);
         }
     }

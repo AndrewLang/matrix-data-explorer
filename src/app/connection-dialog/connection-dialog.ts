@@ -232,6 +232,12 @@ export class ConnectionDialog {
                 return '🐳';
             case 'ssh':
                 return '🔐';
+            case 'azureblob':
+                return '☁️';
+            case 's3':
+                return '🪣';
+            case 'elasticsearch':
+                return '🔎';
             default:
                 return '🗄';
         }

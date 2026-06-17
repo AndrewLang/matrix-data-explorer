@@ -15,8 +15,9 @@ use tauri::Manager;
 use appdb::AppDb;
 use health::HealthService;
 use providers::{
-    DockerProvider, MongoProvider, MySqlProvider, PostgresProvider, ProviderRegistry,
-    RedisProvider, SqlServerProvider, SqliteProvider, SshProvider,
+    AzureBlobProvider, DockerProvider, ElasticsearchProvider, MongoProvider, MySqlProvider,
+    PostgresProvider, ProviderRegistry, RedisProvider, S3Provider, SqlServerProvider,
+    SqliteProvider, SshProvider,
 };
 use secrets::SecretVault;
 use services::DataSourceManager;
@@ -52,6 +53,9 @@ pub fn run() {
             registry.register(Box::new(RedisProvider::new()));
             registry.register(Box::new(DockerProvider::new()));
             registry.register(Box::new(SshProvider::new()));
+            registry.register(Box::new(AzureBlobProvider::new()));
+            registry.register(Box::new(S3Provider::new()));
+            registry.register(Box::new(ElasticsearchProvider::new()));
             let manager = DataSourceManager::new(registry, data_source_store, vault.clone());
 
             app.manage(HealthService::new(
