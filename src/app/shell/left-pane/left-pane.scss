@@ -1,7 +1,14 @@
+:host {
+    display: flex;
+    flex: 0 0 var(--leftpane-width);
+    min-height: 0;
+}
+
 .left-pane {
     display: flex;
     flex-direction: column;
-    width: var(--leftpane-width);
+    flex: 1;
+    min-width: 0;
     border-right: 1px solid var(--color-border);
     background: var(--color-bg-panel);
 }

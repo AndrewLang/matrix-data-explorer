@@ -18,10 +18,16 @@ import { RowInspector } from '../../row-inspector/row-inspector';
   `,
     styles: [
         `
+      :host {
+        display: flex;
+        flex: 0 0 var(--rightpane-width);
+        min-height: 0;
+      }
       .right-pane {
         display: flex;
         flex-direction: column;
-        width: var(--rightpane-width);
+        flex: 1;
+        min-width: 0;
         border-left: 1px solid var(--color-border);
         background: var(--color-bg-panel);
       }
