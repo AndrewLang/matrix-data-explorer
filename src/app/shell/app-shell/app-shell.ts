@@ -6,6 +6,7 @@ import { SettingsService } from '../../core/settings.service';
 import { UiStore } from '../../core/ui.store';
 import { WorkspaceStore } from '../../core/workspace.store';
 import { SettingsDialog } from '../../settings/settings-dialog';
+import { Splitter } from '../../ui/splitter/splitter';
 import { Center } from '../center/center';
 import { LeftPane } from '../left-pane/left-pane';
 import { RightPane } from '../right-pane/right-pane';
@@ -15,14 +16,16 @@ import { TopBar } from '../top-bar/top-bar';
 @Component({
     selector: 'app-shell',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [TopBar, LeftPane, Center, RightPane, StatusBar, SettingsDialog, CommandPalette],
+    imports: [TopBar, LeftPane, Center, RightPane, StatusBar, SettingsDialog, CommandPalette, Splitter],
     template: `
     <div class="flex flex-col h-screen">
       <app-top-bar (openSettings)="ui.openSettings()" />
       <div class="flex flex-1 min-h-0">
-        <app-left-pane />
+        <app-left-pane [style.flexBasis.px]="ui.leftPaneWidth()" />
+        <app-splitter (resize)="ui.resizeLeft($event)" />
         <app-center />
-        <app-right-pane />
+        <app-splitter (resize)="ui.resizeRight(-$event)" />
+        <app-right-pane [style.flexBasis.px]="ui.rightPaneWidth()" />
       </div>
       <app-status-bar />
     </div>

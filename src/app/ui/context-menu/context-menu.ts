@@ -1,3 +1,4 @@
+import { NgClass } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -5,7 +6,6 @@ import {
     input,
     output,
 } from '@angular/core';
-import { NgClass } from '@angular/common';
 
 import { Icon } from '../icon/icon';
 

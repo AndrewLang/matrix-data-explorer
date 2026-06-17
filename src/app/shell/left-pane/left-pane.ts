@@ -19,7 +19,7 @@ import { SearchBox } from '../../ui/search-box/search-box';
     selector: 'app-left-pane',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [IconButton, SearchBox, EmptyState, SourceItem, ConnectionDialog],
-    host: { class: 'flex flex-[0_0_var(--leftpane-width)] min-h-0' },
+    host: { class: 'flex flex-[0_0_auto] min-h-0' },
     template: `
     <aside class="flex flex-col flex-1 min-w-0 border-r border-border bg-panel">
       <div class="flex items-center justify-between pt-3 px-3 pb-2">
