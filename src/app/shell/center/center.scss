@@ -1,91 +1,91 @@
 .center {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-  background: var(--color-bg);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    background: var(--color-bg);
 }
 
 .tab-strip {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  height: 36px;
-  padding: 0 var(--space-2);
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-bg-elevated);
-  overflow-x: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    height: 36px;
+    padding: 0 var(--space-2);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-bg-elevated);
+    overflow-x: auto;
 }
 
 .tab {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: 28px;
-  padding: 0 var(--space-2);
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  color: var(--color-text-muted);
-  font-size: 12px;
-  cursor: pointer;
-  white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: 28px;
+    padding: 0 var(--space-2);
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    color: var(--color-text-muted);
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
 }
 
 .tab:hover {
-  background: var(--color-bg-hover);
+    background: var(--color-bg-hover);
 }
 
 .tab.active {
-  background: var(--color-bg-panel);
-  border-color: var(--color-border);
-  color: var(--color-text);
+    background: var(--color-bg-panel);
+    border-color: var(--color-border);
+    color: var(--color-text);
 }
 
 .tab .close {
-  border: none;
-  background: transparent;
-  color: var(--color-text-faint);
-  cursor: pointer;
-  font-size: 11px;
+    border: none;
+    background: transparent;
+    color: var(--color-text-faint);
+    cursor: pointer;
+    font-size: 11px;
 }
 
 .tab .close:hover {
-  color: var(--color-danger);
+    color: var(--color-danger);
 }
 
 .new-tab {
-  height: 24px;
-  min-width: 24px;
-  border: none;
-  background: transparent;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  border-radius: var(--radius);
+    height: 24px;
+    min-width: 24px;
+    border: none;
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    border-radius: var(--radius);
 }
 
 .new-tab:hover {
-  background: var(--color-bg-hover);
-  color: var(--color-text);
+    background: var(--color-bg-hover);
+    color: var(--color-text);
 }
 
 .placeholder {
-  color: var(--color-text-faint);
-  font-size: 12px;
+    color: var(--color-text-faint);
+    font-size: 12px;
 }
 
 .content {
-  position: relative;
-  display: flex;
-  flex: 1;
-  min-height: 0;
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-height: 0;
 }
 
 .tab-host {
-  flex: 1;
-  min-height: 0;
-  min-width: 0;
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
 }
 
 .tab-host[hidden] {
-  display: none;
+    display: none;
 }

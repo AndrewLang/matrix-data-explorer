@@ -34,7 +34,9 @@
                 "output": "assets/monaco/vs"
               }
             ],
-            "styles": ["src/styles.scss"]
+            "styles": [
+              "src/styles.scss"
+            ]
           },
           "configurations": {
             "production": {

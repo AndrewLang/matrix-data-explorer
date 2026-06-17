@@ -1,121 +1,121 @@
 .layout {
-  display: grid;
-  grid-template-columns: 220px 1fr;
-  gap: var(--space-4);
-  min-height: 360px;
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: var(--space-4);
+    min-height: 360px;
 }
 
 .providers {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-right: 1px solid var(--color-border);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-right: 1px solid var(--color-border);
 }
 
 .provider {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
-  cursor: pointer;
-  color: var(--color-text-muted);
-  font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius);
+    cursor: pointer;
+    color: var(--color-text-muted);
+    font-size: 13px;
 }
 
 .provider:hover {
-  background: var(--color-bg-hover);
-  color: var(--color-text);
+    background: var(--color-bg-hover);
+    color: var(--color-text);
 }
 
 .provider.active {
-  background: var(--color-bg-active);
-  color: var(--color-accent);
+    background: var(--color-bg-active);
+    color: var(--color-accent);
 }
 
 .provider.muted {
-  color: var(--color-text-faint);
-  cursor: default;
-  font-style: italic;
+    color: var(--color-text-faint);
+    cursor: default;
+    font-style: italic;
 }
 
 .provider.muted:hover {
-  background: transparent;
+    background: transparent;
 }
 
 .glyph {
-  font-size: 16px;
+    font-size: 16px;
 }
 
 .form .field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin-bottom: var(--space-3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin-bottom: var(--space-3);
 }
 
 .form label {
-  font-size: 12px;
-  color: var(--color-text-muted);
+    font-size: 12px;
+    color: var(--color-text-muted);
 }
 
 .form input[type='text'] {
-  height: 30px;
-  padding: 0 var(--space-2);
-  background: var(--color-bg-input);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  color: var(--color-text);
+    height: 30px;
+    padding: 0 var(--space-2);
+    background: var(--color-bg-input);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    color: var(--color-text);
 }
 
 .helper {
-  font-size: 11px;
-  color: var(--color-text-faint);
+    font-size: 11px;
+    color: var(--color-text-faint);
 }
 
 .hint {
-  color: var(--color-text-faint);
-  font-size: 13px;
+    color: var(--color-text-faint);
+    font-size: 13px;
 }
 
 .footer {
-  width: 100%;
+    width: 100%;
 }
 
 .footer .spacer {
-  flex: 1;
+    flex: 1;
 }
 
 .status {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: 12px;
-  color: var(--color-text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 12px;
+    color: var(--color-text-muted);
 }
 
 button {
-  height: 30px;
-  padding: 0 var(--space-3);
-  border-radius: var(--radius);
-  border: 1px solid var(--color-border);
-  background: var(--color-bg-input);
-  color: var(--color-text);
-  cursor: pointer;
-  font-size: 13px;
+    height: 30px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius);
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-input);
+    color: var(--color-text);
+    cursor: pointer;
+    font-size: 13px;
 }
 
 button:disabled {
-  opacity: 0.5;
-  cursor: default;
+    opacity: 0.5;
+    cursor: default;
 }
 
 button.primary {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: #ffffff;
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #ffffff;
 }
 
 button.test {
-  background: transparent;
+    background: transparent;
 }

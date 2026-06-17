@@ -59,7 +59,7 @@ export class MonacoLoaderService {
                     new Blob(
                         [
                             `self.MonacoEnvironment = { baseUrl: '${base}/' };` +
-                                `importScripts('${base}/vs/base/worker/workerMain.js');`,
+                            `importScripts('${base}/vs/base/worker/workerMain.js');`,
                         ],
                         { type: 'text/javascript' },
                     ),
