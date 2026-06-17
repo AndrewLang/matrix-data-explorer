@@ -11,10 +11,12 @@ export class SqlFormatterService {
         }
     }
 
-    private languageFor(dialect: string): 'postgresql' | 'mysql' | 'sqlite' | 'sql' {
+    private languageFor(dialect: string): 'postgresql' | 'mysql' | 'sqlite' | 'transactsql' | 'sql' {
         switch (dialect) {
             case 'postgres':
                 return 'postgresql';
+            case 'sqlserver':
+                return 'transactsql';
             case 'mysql':
                 return 'mysql';
             case 'sqlite':

@@ -14,6 +14,15 @@ pub enum Error {
     #[error("database driver error: {0}")]
     Driver(#[from] sqlx::Error),
 
+    #[error("sql server error: {0}")]
+    SqlServer(#[from] tiberius::error::Error),
+
+    #[error("mongodb error: {0}")]
+    Mongo(#[from] mongodb::error::Error),
+
+    #[error("redis error: {0}")]
+    Redis(#[from] redis::RedisError),
+
     #[error("vault is locked")]
     VaultLocked,
 

@@ -218,10 +218,16 @@ export class ConnectionDialog {
         switch (kind) {
             case 'postgres':
                 return '🐘';
+            case 'sqlserver':
+                return '🧱';
             case 'mysql':
                 return '🐬';
             case 'sqlite':
                 return '📦';
+            case 'mongodb':
+                return '🍃';
+            case 'redis':
+                return '🟥';
             default:
                 return '🗄';
         }

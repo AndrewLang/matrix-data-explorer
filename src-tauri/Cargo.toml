@@ -30,9 +30,12 @@ rand = "0.8"
 uuid = { version = "1", features = ["v4"] }
 thiserror = "1"
 async-trait = "0.1"
-tokio = { version = "1", features = ["rt-multi-thread", "sync"] }
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "net"] }
+tokio-util = { version = "0.7", features = ["compat"] }
 chrono = { version = "0.4", features = ["serde"] }
 bigdecimal = "0.4"
+rust_decimal = "1"
+percent-encoding = "2"
 sqlx = { version = "0.8", default-features = false, features = [
     "runtime-tokio-rustls",
     "postgres",
@@ -43,3 +46,11 @@ sqlx = { version = "0.8", default-features = false, features = [
     "uuid",
     "bigdecimal",
 ] }
+tiberius = { version = "0.12", default-features = false, features = [
+    "tds73",
+    "rustls",
+    "chrono",
+    "rust_decimal",
+] }
+mongodb = "3"
+redis = { version = "0.27", features = ["tokio-comp"] }

@@ -1,10 +1,10 @@
 import {
+    AfterViewInit,
     ChangeDetectionStrategy,
     Component,
-    ElementRef,
-    AfterViewInit,
     computed,
     effect,
+    ElementRef,
     inject,
     signal,
     viewChild,

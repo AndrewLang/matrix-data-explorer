@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } 
 
 import { DataSourceService } from '../core/data-source.service';
 import { ExecutionStatusStore } from '../core/execution-status.store';
-import { RowSelection, SelectionStore } from '../core/selection.store';
 import { SavedQueryService } from '../core/saved-query.service';
+import { RowSelection, SelectionStore } from '../core/selection.store';
 import { DataGrid } from '../data-grid/data-grid';
 import { QueryResult } from '../models/query';
 import { QueryScript } from '../query-editor/query-script';

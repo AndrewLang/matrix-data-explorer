@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, HostListener, OnInit, inject } from '@angular/core';
 
+import { CommandPalette } from '../../command-palette/command-palette';
 import { AppHealthService } from '../../core/app-health.service';
 import { SettingsService } from '../../core/settings.service';
 import { UiStore } from '../../core/ui.store';
-import { CommandPalette } from '../../command-palette/command-palette';
 import { SettingsDialog } from '../../settings/settings-dialog';
 import { Center } from '../center/center';
 import { LeftPane } from '../left-pane/left-pane';
