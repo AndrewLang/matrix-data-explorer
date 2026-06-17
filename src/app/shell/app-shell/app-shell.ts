@@ -4,6 +4,7 @@ import { CommandPalette } from '../../command-palette/command-palette';
 import { AppHealthService } from '../../core/app-health.service';
 import { SettingsService } from '../../core/settings.service';
 import { UiStore } from '../../core/ui.store';
+import { WorkspaceStore } from '../../core/workspace.store';
 import { SettingsDialog } from '../../settings/settings-dialog';
 import { Center } from '../center/center';
 import { LeftPane } from '../left-pane/left-pane';
@@ -51,11 +52,19 @@ import { TopBar } from '../top-bar/top-bar';
 export class AppShell implements OnInit {
     private readonly health = inject(AppHealthService);
     private readonly settings = inject(SettingsService);
+    private readonly workspace = inject(WorkspaceStore);
     readonly ui = inject(UiStore);
 
     ngOnInit(): void {
         void this.health.refresh();
-        void this.settings.load();
+        void this.initialize();
+    }
+
+    private async initialize(): Promise<void> {
+        const settings = await this.settings.load();
+        if (settings.workspace.restoreTabs) {
+            this.workspace.restore();
+        }
     }
 
     @HostListener('document:keydown', ['$event'])

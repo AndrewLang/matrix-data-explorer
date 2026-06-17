@@ -2,8 +2,14 @@ import { Injectable, computed, signal } from '@angular/core';
 
 import { TabDescriptor } from '../tabs/tab-component-base';
 
+interface WorkspaceSnapshot {
+    tabs: TabDescriptor[];
+    active: string | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class WorkspaceStore {
+    private readonly storageKey = 'mde.workspace.session';
     private readonly tabState = signal<TabDescriptor[]>([]);
     private readonly activeState = signal<string | null>(null);
 
@@ -49,15 +55,42 @@ export class WorkspaceStore {
         if (this.activeState() === id) {
             this.activeState.set(remaining.length ? remaining[remaining.length - 1].id : null);
         }
+        this.persist();
     }
 
     setActive(id: string): void {
         this.activeState.set(id);
+        this.persist();
+    }
+
+    restore(): void {
+        const raw = localStorage.getItem(this.storageKey);
+        if (!raw) {
+            return;
+        }
+        try {
+            const snapshot = JSON.parse(raw) as WorkspaceSnapshot;
+            if (snapshot.tabs?.length) {
+                this.tabState.set(snapshot.tabs);
+                this.activeState.set(snapshot.active);
+            }
+        } catch {
+            localStorage.removeItem(this.storageKey);
+        }
     }
 
     private addTab(tab: TabDescriptor): void {
         this.tabState.update((tabs) => [...tabs, tab]);
         this.activeState.set(tab.id);
+        this.persist();
+    }
+
+    private persist(): void {
+        const snapshot: WorkspaceSnapshot = {
+            tabs: this.tabState(),
+            active: this.activeState(),
+        };
+        localStorage.setItem(this.storageKey, JSON.stringify(snapshot));
     }
 
     private nextId(): string {

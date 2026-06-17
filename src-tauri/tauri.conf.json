@@ -28,6 +28,11 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "publisher": "Matrix Data Explorer",
+    "category": "DeveloperTool",
+    "copyright": "Copyright © 2026 Matrix Data Explorer",
+    "shortDescription": "A single workspace for exploring and managing data sources",
+    "longDescription": "Matrix Data Explorer is a unified workspace for connecting to relational databases, document and key-value stores, container engines, remote hosts, object storage, and search clusters from one interface.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -35,6 +40,11 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
+    "windows": {
+      "nsis": {
+        "installMode": "perMachine"
+      }
+    },
     "android": {
       "debugApplicationIdSuffix": ".debug"
     }

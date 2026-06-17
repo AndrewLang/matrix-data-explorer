@@ -14,11 +14,19 @@ export class SettingsService {
     async load(): Promise<Settings> {
         const settings = await this.ipc.call<Settings>('get_settings');
         this.state.set(settings);
+        this.apply(settings);
         return settings;
     }
 
     async save(settings: Settings): Promise<void> {
         await this.ipc.call<void>('update_settings', { settings });
         this.state.set(settings);
+        this.apply(settings);
+    }
+
+    private apply(settings: Settings): void {
+        const root = document.documentElement;
+        root.dataset['theme'] = settings.appearance.theme.toLowerCase();
+        root.dataset['density'] = settings.appearance.density.toLowerCase();
     }
 }

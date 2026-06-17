@@ -21,6 +21,7 @@
 
     --font-ui: "Segoe UI", system-ui, -apple-system, sans-serif;
     --font-mono: "Cascadia Code", "Consolas", "Courier New", monospace;
+    --font-size-base: 13px;
 
     --space-1: 4px;
     --space-2: 8px;
@@ -34,6 +35,38 @@
     --statusbar-height: 28px;
     --leftpane-width: 280px;
     --rightpane-width: 360px;
+    --row-height: 30px;
+}
+
+[data-theme="light"] {
+    --color-bg: #ffffff;
+    --color-bg-elevated: #f6f8fa;
+    --color-bg-panel: #f0f3f6;
+    --color-bg-hover: #eaeef2;
+    --color-bg-active: #2f81f722;
+    --color-bg-input: #ffffff;
+    --color-border: #d0d7de;
+    --color-border-strong: #afb8c1;
+    --color-text: #1f2328;
+    --color-text-muted: #57606a;
+    --color-text-faint: #8c959f;
+    --color-accent: #0969da;
+    --color-accent-hover: #2f81f7;
+    --color-success: #1a7f37;
+    --color-warning: #9a6700;
+    --color-danger: #cf222e;
+    --color-null: #8c959f;
+}
+
+[data-density="compact"] {
+    --font-size-base: 12px;
+    --space-2: 6px;
+    --space-3: 9px;
+    --space-4: 12px;
+    --space-5: 18px;
+    --topbar-height: 34px;
+    --statusbar-height: 24px;
+    --row-height: 24px;
 }
 
 * {
@@ -49,7 +82,7 @@ body {
 
 body {
     font-family: var(--font-ui);
-    font-size: 13px;
+    font-size: var(--font-size-base);
     color: var(--color-text);
     background: var(--color-bg);
 }
