@@ -10,7 +10,7 @@
     "tauri": "tauri"
   },
   "private": true,
-  "packageManager": "npm@11.1.0",
+  "packageManager": "pnpm@11.6.0",
   "dependencies": {
     "@angular/common": "^21.2.0",
     "@angular/compiler": "^21.2.0",
