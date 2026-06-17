@@ -3,6 +3,7 @@ import {
     Component,
     computed,
     effect,
+    inject,
     input,
     output,
     signal,
@@ -10,6 +11,7 @@ import {
 
 import { RowSelection } from '../core/selection.store';
 import { ResultColumn } from '../models/query';
+import { ExportFormat, ExportService } from './export.service';
 
 @Component({
     selector: 'app-data-grid',
@@ -17,6 +19,9 @@ import { ResultColumn } from '../models/query';
     template: `
     <div class="toolbar">
       <span class="count">{{ filteredRows().length }} rows</span>
+      <span class="spacer"></span>
+      <button class="export" title="Export CSV" (click)="export('csv')">CSV</button>
+      <button class="export" title="Export JSON" (click)="export('json')">JSON</button>
       <input
         class="filter"
         type="text"
@@ -76,7 +81,10 @@ import { ResultColumn } from '../models/query';
 export class DataGrid {
     readonly columns = input.required<ResultColumn[]>();
     readonly rows = input.required<unknown[][]>();
+    readonly name = input('result');
     readonly rowSelected = output<RowSelection>();
+
+    private readonly exporter = inject(ExportService);
 
     readonly pageSizes = [50, 100, 200, 500];
     readonly filter = signal('');
@@ -122,6 +130,10 @@ export class DataGrid {
 
     setFilter(event: Event): void {
         this.filter.set((event.target as HTMLInputElement).value);
+    }
+
+    export(format: ExportFormat): void {
+        this.exporter.exportResult(format, this.name(), this.columns(), this.filteredRows());
     }
 
     setPageSize(event: Event): void {

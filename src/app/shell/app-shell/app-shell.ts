@@ -1,6 +1,10 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, OnInit, inject } from '@angular/core';
 
 import { AppHealthService } from '../../core/app-health.service';
+import { SettingsService } from '../../core/settings.service';
+import { UiStore } from '../../core/ui.store';
+import { CommandPalette } from '../../command-palette/command-palette';
+import { SettingsDialog } from '../../settings/settings-dialog';
 import { Center } from '../center/center';
 import { LeftPane } from '../left-pane/left-pane';
 import { RightPane } from '../right-pane/right-pane';
@@ -10,10 +14,10 @@ import { TopBar } from '../top-bar/top-bar';
 @Component({
     selector: 'app-shell',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [TopBar, LeftPane, Center, RightPane, StatusBar],
+    imports: [TopBar, LeftPane, Center, RightPane, StatusBar, SettingsDialog, CommandPalette],
     template: `
     <div class="shell">
-      <app-top-bar />
+      <app-top-bar (openSettings)="ui.openSettings()" />
       <div class="workspace">
         <app-left-pane />
         <app-center />
@@ -21,6 +25,13 @@ import { TopBar } from '../top-bar/top-bar';
       </div>
       <app-status-bar />
     </div>
+
+    @if (ui.settingsOpen()) {
+      <app-settings-dialog />
+    }
+    @if (ui.paletteOpen()) {
+      <app-command-palette />
+    }
   `,
     styles: [
         `
@@ -39,8 +50,19 @@ import { TopBar } from '../top-bar/top-bar';
 })
 export class AppShell implements OnInit {
     private readonly health = inject(AppHealthService);
+    private readonly settings = inject(SettingsService);
+    readonly ui = inject(UiStore);
 
     ngOnInit(): void {
         void this.health.refresh();
+        void this.settings.load();
+    }
+
+    @HostListener('document:keydown', ['$event'])
+    onKeydown(event: KeyboardEvent): void {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'p') {
+            event.preventDefault();
+            this.ui.togglePalette();
+        }
     }
 }

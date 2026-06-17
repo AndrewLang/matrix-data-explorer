@@ -4,13 +4,14 @@ use tauri::State;
 
 use crate::core::data_source::{ConnectionConfig, DataSourceSummary, NewDataSource};
 use crate::core::query::QueryResult;
+use crate::core::saved_query::SavedQuery;
 use crate::core::settings::Settings;
 use crate::core::tree::TreeNode;
 use crate::health::{HealthReport, HealthService};
 use crate::providers::ProviderInfo;
 use crate::secrets::{SecretVault, VaultStatus};
 use crate::services::DataSourceManager;
-use crate::stores::SettingsStore;
+use crate::stores::{SavedQueryStore, SettingsStore};
 
 #[tauri::command]
 pub fn ping(health: State<'_, HealthService>) -> HealthReport {
@@ -128,4 +129,22 @@ pub fn get_settings(store: State<'_, SettingsStore>) -> Result<Settings, String>
 #[tauri::command]
 pub fn update_settings(store: State<'_, SettingsStore>, settings: Settings) -> Result<(), String> {
     store.save(&settings).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn list_saved_queries(
+    store: State<'_, SavedQueryStore>,
+    source_id: String,
+) -> Result<Vec<SavedQuery>, String> {
+    store.list_for(&source_id).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn save_query(store: State<'_, SavedQueryStore>, query: SavedQuery) -> Result<(), String> {
+    store.upsert(&query).map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+pub fn delete_saved_query(store: State<'_, SavedQueryStore>, id: String) -> Result<(), String> {
+    store.delete(&id).map_err(|error| error.to_string())
 }

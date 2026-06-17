@@ -1,20 +1,26 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 
 import { SelectionStore } from '../core/selection.store';
 import { EmptyState } from '../ui/empty-state/empty-state';
+import { ValueViewer } from '../viewers/value-viewer';
+import { ViewerKind } from '../viewers/value-viewer-base';
+import { ViewerKindResolver } from '../viewers/viewer-kind';
 
 interface InspectorField {
     name: string;
     dataType: string;
     value: unknown;
-    complex: boolean;
+    kind: ViewerKind;
+    rich: boolean;
     display: string;
 }
+
+type FieldMode = 'formatted' | 'raw';
 
 @Component({
     selector: 'app-row-inspector',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [EmptyState],
+    imports: [EmptyState, ValueViewer],
     template: `
     @if (fields()) {
       <div class="nav">
@@ -28,10 +34,23 @@ interface InspectorField {
             <div class="field-head">
               <span class="field-name">{{ field.name }}</span>
               <span class="field-type">{{ field.dataType }}</span>
+              @if (field.rich) {
+                <button
+                  class="mode"
+                  (click)="toggleMode(field.name)"
+                  [title]="modeOf(field.name) === 'formatted' ? 'Show raw' : 'Show formatted'"
+                >
+                  {{ modeOf(field.name) === 'formatted' ? 'Raw' : 'Formatted' }}
+                </button>
+              }
               <button class="copy" title="Copy value" (click)="copy(field.display)">⧉</button>
             </div>
-            @if (field.complex) {
-              <pre class="value json">{{ field.display }}</pre>
+            @if (field.rich && modeOf(field.name) === 'formatted') {
+              <app-value-viewer
+                [value]="field.value"
+                [dataType]="field.dataType"
+                [forced]="field.kind"
+              />
             } @else {
               <div class="value" [class.null]="field.value === null">{{ field.display }}</div>
             }
@@ -46,6 +65,7 @@ interface InspectorField {
 })
 export class RowInspector {
     private readonly selection = inject(SelectionStore);
+    private readonly modes = signal<Record<string, FieldMode>>({});
 
     readonly total = computed(() => this.selection.selection()?.rows.length ?? 0);
     readonly position = computed(() => (this.selection.selection()?.index ?? 0) + 1);
@@ -63,13 +83,14 @@ export class RowInspector {
         }
         return current.columns.map((column, index) => {
             const value = row[index] ?? null;
-            const complex = this.isComplex(value);
+            const kind = ViewerKindResolver.resolve(value, column.dataType);
             return {
                 name: column.name,
                 dataType: column.dataType,
                 value,
-                complex,
-                display: this.format(value, complex),
+                kind,
+                rich: value !== null && kind !== 'text',
+                display: this.format(value),
             };
         });
     });
@@ -86,15 +107,20 @@ export class RowInspector {
         void navigator.clipboard?.writeText(text);
     }
 
-    private isComplex(value: unknown): boolean {
-        return typeof value === 'object' && value !== null;
+    modeOf(field: string): FieldMode {
+        return this.modes()[field] ?? 'formatted';
     }
 
-    private format(value: unknown, complex: boolean): string {
+    toggleMode(field: string): void {
+        const next = this.modeOf(field) === 'formatted' ? 'raw' : 'formatted';
+        this.modes.update((map) => ({ ...map, [field]: next }));
+    }
+
+    private format(value: unknown): string {
         if (value === null || value === undefined) {
             return 'NULL';
         }
-        if (complex) {
+        if (typeof value === 'object') {
             return JSON.stringify(value, null, 2);
         }
         return String(value);

@@ -1,14 +1,22 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 
-import { AppHealthService } from '../../core/app-health.service';
+import { DataSourceService } from '../../core/data-source.service';
+import { ExecutionStatusStore } from '../../core/execution-status.store';
+import { WorkspaceStore } from '../../core/workspace.store';
 
 @Component({
     selector: 'app-status-bar',
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <footer class="status-bar">
-      <span class="segment">{{ backendStatus() }}</span>
+      @if (activeSource()) {
+        <span class="segment">{{ activeSource()!.name }}</span>
+        <span class="segment muted">{{ engine() }}</span>
+      } @else {
+        <span class="segment muted">No active source</span>
+      }
       <span class="spacer"></span>
+      <span class="segment status" [class]="status().kind">{{ status().message }}</span>
       <span class="segment muted">UTF-8</span>
       <span class="segment muted">UTC</span>
     </footer>
@@ -32,17 +40,38 @@ import { AppHealthService } from '../../core/app-health.service';
       .muted {
         color: var(--color-text-faint);
       }
+      .status.running {
+        color: var(--color-warning);
+      }
+      .status.success {
+        color: var(--color-success);
+      }
+      .status.error {
+        color: var(--color-danger);
+      }
     `,
     ],
 })
 export class StatusBar {
-    private readonly health = inject(AppHealthService);
+    private readonly workspace = inject(WorkspaceStore);
+    private readonly dataSource = inject(DataSourceService);
+    private readonly execution = inject(ExecutionStatusStore);
 
-    readonly backendStatus = computed(() => {
-        const report = this.health.report();
-        if (!report) {
-            return 'Connecting to backend...';
+    readonly status = this.execution.status;
+
+    readonly activeSource = computed(() => {
+        const sourceId = this.workspace.activeTab()?.sourceId;
+        if (!sourceId) {
+            return null;
         }
-        return `${report.appName} • backend ${report.status} • v${report.version}`;
+        return this.dataSource.sources().find((source) => source.id === sourceId) ?? null;
+    });
+
+    readonly engine = computed(() => {
+        const kind = this.activeSource()?.kind ?? '';
+        return (
+            this.dataSource.providers().find((provider) => provider.kind === kind)?.displayName ??
+            kind
+        );
     });
 }

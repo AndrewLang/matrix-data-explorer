@@ -1,9 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 
 import { DataSourceService } from '../core/data-source.service';
+import { SavedQueryService } from '../core/saved-query.service';
 import { VaultService } from '../core/vault.service';
 import { WorkspaceStore } from '../core/workspace.store';
 import { DataSourceSummary } from '../models/data-source';
+import { SavedQuery } from '../models/saved-query';
 import { TreeNode } from '../models/tree';
 import { ConnectionState, StatusDot } from '../ui/status-dot/status-dot';
 import { TreeNodeModel } from './tree-node-component-base';
@@ -45,6 +47,17 @@ type UnlockNeed = 'locked' | 'uninitialized' | null;
             [loadChildren]="loadChildren"
             (activated)="onActivate($event)"
           />
+          @if (savedGroups().length) {
+            <div class="saved">
+              <div class="saved-head">SAVED QUERIES</div>
+              @for (group of savedGroups(); track group.folder) {
+                <div class="folder">{{ group.folder }}</div>
+                @for (query of group.queries; track query.id) {
+                  <div class="saved-query" (click)="openSaved(query)">⚡ {{ query.name }}</div>
+                }
+              }
+            </div>
+          }
         }
       }
     </div>
@@ -55,6 +68,7 @@ export class SourceItem {
     private readonly dataSource = inject(DataSourceService);
     private readonly vault = inject(VaultService);
     private readonly workspace = inject(WorkspaceStore);
+    private readonly savedQueries = inject(SavedQueryService);
 
     readonly source = input.required<DataSourceSummary>();
 
@@ -64,6 +78,18 @@ export class SourceItem {
     readonly error = signal<string | null>(null);
     readonly needsUnlock = signal<UnlockNeed>(null);
     readonly master = signal('');
+
+    readonly savedGroups = computed(() => {
+        const list = this.savedQueries.bySource()[this.source().id] ?? [];
+        const groups = new Map<string, SavedQuery[]>();
+        for (const query of list) {
+            if (!groups.has(query.folder)) {
+                groups.set(query.folder, []);
+            }
+            groups.get(query.folder)!.push(query);
+        }
+        return [...groups.entries()].map(([folder, queries]) => ({ folder, queries }));
+    });
 
     readonly loadChildren = (path: string[]): Promise<TreeNode[]> =>
         this.dataSource.getTree(this.source().id, path);
@@ -106,6 +132,10 @@ export class SourceItem {
         }
     }
 
+    openSaved(query: SavedQuery): void {
+        this.workspace.openQuery(this.source().id, query.name, query.script, query.id);
+    }
+
     private async ensureConnected(): Promise<void> {
         if (this.connState() !== 'connected') {
             this.expanded.set(true);
@@ -121,6 +151,7 @@ export class SourceItem {
             const roots = await this.dataSource.getTree(this.source().id, []);
             this.roots.set(roots);
             this.connState.set('connected');
+            void this.savedQueries.refresh(this.source().id);
         } catch (error) {
             const message = String(error);
             const need = this.unlockNeed(message);

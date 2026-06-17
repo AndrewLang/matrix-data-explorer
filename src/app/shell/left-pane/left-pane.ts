@@ -9,6 +9,7 @@ import {
 
 import { ConnectionDialog } from '../../connection-dialog/connection-dialog';
 import { DataSourceService } from '../../core/data-source.service';
+import { UiStore } from '../../core/ui.store';
 import { SourceItem } from '../../tree/source-item';
 import { EmptyState } from '../../ui/empty-state/empty-state';
 import { IconButton } from '../../ui/icon-button/icon-button';
@@ -41,7 +42,7 @@ import { SearchBox } from '../../ui/search-box/search-box';
         }
       </div>
       <div class="footer">
-        <app-icon-button glyph="⚙" label="Settings" />
+        <app-icon-button glyph="⚙" label="Settings" (pressed)="ui.openSettings()" />
       </div>
     </aside>
 
@@ -53,6 +54,7 @@ import { SearchBox } from '../../ui/search-box/search-box';
 })
 export class LeftPane implements OnInit {
     private readonly dataSource = inject(DataSourceService);
+    readonly ui = inject(UiStore);
 
     readonly filter = signal('');
     readonly showDialog = signal(false);

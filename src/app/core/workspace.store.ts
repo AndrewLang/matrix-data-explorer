@@ -31,13 +31,15 @@ export class WorkspaceStore {
         });
     }
 
-    openQuery(sourceId: string, title: string): void {
+    openQuery(sourceId: string, title: string, script?: string, savedQueryId?: string): void {
         this.addTab({
             id: this.nextId(),
             kind: 'query',
             title,
             glyph: '⚡',
             sourceId,
+            script,
+            savedQueryId,
         });
     }
 

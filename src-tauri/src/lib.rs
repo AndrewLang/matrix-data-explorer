@@ -72,6 +72,9 @@ pub fn run() {
             ipc::execute_script,
             ipc::get_settings,
             ipc::update_settings,
+            ipc::list_saved_queries,
+            ipc::save_query,
+            ipc::delete_saved_query,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

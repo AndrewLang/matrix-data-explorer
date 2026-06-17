@@ -9,6 +9,8 @@ export interface TabDescriptor {
     glyph: string;
     sourceId?: string;
     target?: string;
+    script?: string;
+    savedQueryId?: string;
 }
 
 @Directive()

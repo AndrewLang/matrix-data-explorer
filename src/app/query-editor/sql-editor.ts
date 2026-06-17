@@ -4,8 +4,10 @@ import {
     Component,
     ElementRef,
     OnDestroy,
+    effect,
     inject,
     model,
+    output,
     viewChild,
 } from '@angular/core';
 
@@ -35,8 +37,18 @@ export class SqlEditor implements AfterViewInit, OnDestroy {
     private readonly host = viewChild.required<ElementRef<HTMLElement>>('host');
 
     readonly value = model<string>('');
+    readonly cursorLine = output<number>();
 
     private editor?: Monaco.editor.IStandaloneCodeEditor;
+
+    constructor() {
+        effect(() => {
+            const next = this.value();
+            if (this.editor && this.editor.getValue() !== next) {
+                this.editor.setValue(next);
+            }
+        });
+    }
 
     async ngAfterViewInit(): Promise<void> {
         const monaco = await this.loader.load();
@@ -53,6 +65,9 @@ export class SqlEditor implements AfterViewInit, OnDestroy {
         });
         this.editor.onDidChangeModelContent(() => {
             this.value.set(this.editor?.getValue() ?? '');
+        });
+        this.editor.onDidChangeCursorPosition((event) => {
+            this.cursorLine.emit(event.position.lineNumber - 1);
         });
     }
 

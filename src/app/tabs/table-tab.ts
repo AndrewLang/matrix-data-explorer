@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 
 import { DataSourceService } from '../core/data-source.service';
+import { ExecutionStatusStore } from '../core/execution-status.store';
 import { RowSelection, SelectionStore } from '../core/selection.store';
 import { DataGrid } from '../data-grid/data-grid';
 import { QueryResult } from '../models/query';
@@ -18,6 +19,7 @@ import { TabComponentBase, TabKind } from './tab-component-base';
       <app-data-grid
         [columns]="result()!.columns"
         [rows]="result()!.rows"
+        [name]="tab().title"
         (rowSelected)="onRowSelected($event)"
       />
     } @else {
@@ -38,6 +40,7 @@ export class TableTab extends TabComponentBase implements OnInit {
 
     private readonly dataSource = inject(DataSourceService);
     private readonly selection = inject(SelectionStore);
+    private readonly status = inject(ExecutionStatusStore);
 
     readonly result = signal<QueryResult | null>(null);
     readonly error = signal<string | null>(null);
@@ -47,14 +50,19 @@ export class TableTab extends TabComponentBase implements OnInit {
         if (!descriptor.sourceId || !descriptor.target) {
             return;
         }
+        this.status.running(`Loading ${descriptor.target}…`);
         try {
             const result = await this.dataSource.execute(
                 descriptor.sourceId,
                 `SELECT * FROM ${descriptor.target} LIMIT 500`,
             );
             this.result.set(result);
+            this.status.success(
+                `${result.stats.rowCount} rows in ${result.stats.elapsedMs} ms`,
+            );
         } catch (error) {
             this.error.set(String(error));
+            this.status.error(String(error));
         }
     }
 

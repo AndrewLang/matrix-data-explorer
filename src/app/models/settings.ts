@@ -30,3 +30,28 @@ export interface Settings {
     workspace: WorkspaceSettings;
     data: DataSettings;
 }
+
+export const DEFAULT_SETTINGS: Settings = {
+    general: {
+        language: 'English',
+        onStart: 'openLastWorkspace',
+        showWelcomePage: false,
+        checkForUpdates: true,
+        startMinimized: false,
+    },
+    appearance: {
+        theme: 'Dark',
+        density: 'Comfortable',
+        showTrayIcon: false,
+    },
+    workspace: {
+        directory: '',
+        restoreTabs: true,
+        rememberLastSource: true,
+    },
+    data: {
+        queryResultsLimit: 100000,
+        maxCellSizeMb: 10,
+        useSmartViewers: true,
+    },
+};
