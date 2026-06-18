@@ -37,6 +37,10 @@ pub use ssh::SshProvider;
 pub trait DataSourceConnection: Send + Sync {
     async fn tree(&self, node_path: &[String]) -> Result<Vec<TreeNode>>;
     async fn execute(&self, script: &str, database: Option<&str>) -> Result<QueryResult>;
+    async fn preview(&self, target: &str, database: Option<&str>, limit: u32) -> Result<QueryResult> {
+        self.execute(&format!("SELECT * FROM {target} LIMIT {limit}"), database)
+            .await
+    }
     async fn close(&self);
 }
 

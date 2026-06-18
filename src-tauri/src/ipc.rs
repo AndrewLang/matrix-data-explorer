@@ -156,6 +156,20 @@ pub async fn execute_script(
 }
 
 #[tauri::command]
+pub async fn preview_table(
+    manager: State<'_, DataSourceManager>,
+    source_id: String,
+    target: String,
+    database: Option<String>,
+    limit: u32,
+) -> Result<QueryResult, String> {
+    manager
+        .preview(&source_id, &target, database.as_deref(), limit)
+        .await
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
 pub fn get_settings(store: State<'_, SettingsStore>) -> Result<Settings, String> {
     store.load().map_err(|error| error.to_string())
 }

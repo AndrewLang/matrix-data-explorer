@@ -76,4 +76,13 @@ export class DataSourceService {
     execute(sourceId: string, script: string, database?: string): Promise<QueryResult> {
         return this.ipc.call<QueryResult>('execute_script', { sourceId, script, database });
     }
+
+    previewTable(
+        sourceId: string,
+        target: string,
+        limit: number,
+        database?: string,
+    ): Promise<QueryResult> {
+        return this.ipc.call<QueryResult>('preview_table', { sourceId, target, database, limit });
+    }
 }

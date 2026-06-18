@@ -99,6 +99,7 @@ impl SecretVault {
         self.set_key(Some(key))
     }
 
+    #[allow(dead_code)]
     pub fn lock(&self) -> Result<()> {
         self.set_key(None)
     }

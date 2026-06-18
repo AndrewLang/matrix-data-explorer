@@ -446,6 +446,16 @@ impl DataSourceConnection for SqlServerConnection {
         Ok(QueryResult::new(columns, data, elapsed))
     }
 
+    async fn preview(&self, target: &str, database: Option<&str>, limit: u32) -> Result<QueryResult> {
+        let qualified = target
+            .splitn(2, '.')
+            .map(Self::quote_ident)
+            .collect::<Vec<_>>()
+            .join(".");
+        self.execute(&format!("SELECT TOP {limit} * FROM {qualified}"), database)
+            .await
+    }
+
     async fn close(&self) {
         let _ = &self.client;
     }

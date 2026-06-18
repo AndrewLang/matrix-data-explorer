@@ -300,6 +300,14 @@ impl PostgresConnection {
             _ => Cell::display(row.try_get::<Option<String>, _>(index).ok().flatten()),
         }
     }
+
+    fn quote_qualified(target: &str) -> String {
+        target
+            .splitn(2, '.')
+            .map(|part| format!("\"{}\"", part.replace('"', "\"\"")))
+            .collect::<Vec<_>>()
+            .join(".")
+    }
 }
 
 #[async_trait]
@@ -342,6 +350,12 @@ impl DataSourceConnection for PostgresConnection {
             data.push(record);
         }
         Ok(QueryResult::new(columns, data, elapsed))
+    }
+
+    async fn preview(&self, target: &str, database: Option<&str>, limit: u32) -> Result<QueryResult> {
+        let qualified = Self::quote_qualified(target);
+        self.execute(&format!("SELECT * FROM {qualified} LIMIT {limit}"), database)
+            .await
     }
 
     async fn close(&self) {

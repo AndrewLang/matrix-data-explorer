@@ -26,6 +26,7 @@ use stores::{DataSourceStore, SavedQueryStore, SettingsStore};
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_window_state::Builder::default().build())
         .setup(|app| {
             if cfg!(debug_assertions) {
                 app.handle().plugin(
@@ -88,6 +89,7 @@ pub fn run() {
             ipc::disconnect_data_source,
             ipc::get_tree,
             ipc::execute_script,
+            ipc::preview_table,
             ipc::get_settings,
             ipc::update_settings,
             ipc::list_saved_queries,

@@ -178,6 +178,17 @@ impl DataSourceManager {
         connection.execute(script, database).await
     }
 
+    pub async fn preview(
+        &self,
+        source_id: &str,
+        target: &str,
+        database: Option<&str>,
+        limit: u32,
+    ) -> Result<QueryResult> {
+        let connection = self.connection(source_id).await?;
+        connection.preview(target, database, limit).await
+    }
+
     pub async fn disconnect(&self, source_id: &str) -> Result<()> {
         let connection = self.connections.lock().await.remove(source_id);
         if let Some(connection) = connection {

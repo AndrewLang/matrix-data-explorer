@@ -17,6 +17,7 @@ impl AppDb {
         Self::prepare(connection)
     }
 
+    #[allow(dead_code)]
     pub fn open_in_memory() -> Result<Self> {
         let connection = Connection::open_in_memory()?;
         Self::prepare(connection)

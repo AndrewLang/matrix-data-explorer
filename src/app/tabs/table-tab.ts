@@ -45,9 +45,10 @@ export class TableTab extends TabComponentBase implements OnInit {
         }
         this.status.running(`Loading ${descriptor.target}…`);
         try {
-            const result = await this.dataSource.execute(
+            const result = await this.dataSource.previewTable(
                 descriptor.sourceId,
-                `SELECT * FROM ${descriptor.target} LIMIT 500`,
+                descriptor.target,
+                500,
                 descriptor.database,
             );
             this.result.set(result);
