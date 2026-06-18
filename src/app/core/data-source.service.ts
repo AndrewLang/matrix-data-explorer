@@ -73,7 +73,7 @@ export class DataSourceService {
         return this.ipc.call<TreeNode[]>('get_tree', { sourceId, nodePath });
     }
 
-    execute(sourceId: string, script: string): Promise<QueryResult> {
-        return this.ipc.call<QueryResult>('execute_script', { sourceId, script });
+    execute(sourceId: string, script: string, database?: string): Promise<QueryResult> {
+        return this.ipc.call<QueryResult>('execute_script', { sourceId, script, database });
     }
 }

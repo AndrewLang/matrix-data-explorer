@@ -95,16 +95,16 @@ type TestState = 'idle' | 'testing' | 'success' | 'error';
       <div footer class="flex items-center gap-2 w-full">
         <button
           type="button"
-          class="btn btn-ghost"
+          class="btn btn-ghost shrink-0 whitespace-nowrap"
           [disabled]="!selected() || testState() === 'testing'"
           (click)="test()"
         >
           Test Connection
         </button>
         @if (testState() !== 'idle') {
-          <span class="inline-flex items-center gap-2 text-xs text-muted">
+          <span class="inline-flex items-center gap-2 min-w-0 text-xs text-muted">
             <mtx-status-dot [state]="testDotState()" />
-            <span>{{ testMessage() }}</span>
+            <span class="truncate" [title]="testMessage()">{{ testMessage() }}</span>
           </span>
         }
         <span class="flex-1"></span>

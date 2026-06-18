@@ -330,7 +330,7 @@ impl DataSourceConnection for AzureBlobConnection {
         }
     }
 
-    async fn execute(&self, script: &str) -> Result<QueryResult> {
+    async fn execute(&self, script: &str, _database: Option<&str>) -> Result<QueryResult> {
         let tokens: Vec<&str> = script.split_whitespace().collect();
         match tokens.as_slice() {
             [] | ["containers"] => self.container_rows().await,

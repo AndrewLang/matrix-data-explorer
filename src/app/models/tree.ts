@@ -7,4 +7,5 @@ export interface TreeNode {
     glyph?: string;
     expandable: boolean;
     children?: TreeNode[];
+    database?: string;
 }

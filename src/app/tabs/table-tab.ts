@@ -48,6 +48,7 @@ export class TableTab extends TabComponentBase implements OnInit {
             const result = await this.dataSource.execute(
                 descriptor.sourceId,
                 `SELECT * FROM ${descriptor.target} LIMIT 500`,
+                descriptor.database,
             );
             this.result.set(result);
             this.status.success(

@@ -9,6 +9,7 @@ export interface TabDescriptor {
     glyph: string;
     sourceId?: string;
     target?: string;
+    database?: string;
     script?: string;
     savedQueryId?: string;
 }

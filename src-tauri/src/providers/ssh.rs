@@ -182,7 +182,7 @@ impl DataSourceConnection for SshConnection {
         self.list_dir(path).await
     }
 
-    async fn execute(&self, script: &str) -> Result<QueryResult> {
+    async fn execute(&self, script: &str, _database: Option<&str>) -> Result<QueryResult> {
         let command = script.trim();
         if command.is_empty() {
             return Ok(QueryResult::new(Vec::new(), Vec::new(), 0));

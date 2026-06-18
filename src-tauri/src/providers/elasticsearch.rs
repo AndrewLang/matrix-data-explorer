@@ -236,7 +236,7 @@ impl DataSourceConnection for ElasticsearchConnection {
         }
     }
 
-    async fn execute(&self, script: &str) -> Result<QueryResult> {
+    async fn execute(&self, script: &str, _database: Option<&str>) -> Result<QueryResult> {
         if script.trim().is_empty() {
             return Ok(QueryResult::new(Vec::new(), Vec::new(), 0));
         }

@@ -40,6 +40,9 @@ pub fn run() {
             let db = Arc::new(AppDb::open(data_dir.join("matrix.db"))?);
 
             let vault = Arc::new(SecretVault::new(db.clone()));
+            if let Err(error) = vault.unlock_auto() {
+                log::warn!("vault auto-unlock unavailable: {error}");
+            }
             let data_source_store = DataSourceStore::new(db.clone());
             let settings_store = SettingsStore::new(db.clone());
             let saved_query_store = SavedQueryStore::new(db.clone());

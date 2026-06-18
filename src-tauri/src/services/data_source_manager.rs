@@ -168,9 +168,14 @@ impl DataSourceManager {
         connection.tree(node_path).await
     }
 
-    pub async fn execute(&self, source_id: &str, script: &str) -> Result<QueryResult> {
+    pub async fn execute(
+        &self,
+        source_id: &str,
+        script: &str,
+        database: Option<&str>,
+    ) -> Result<QueryResult> {
         let connection = self.connection(source_id).await?;
-        connection.execute(script).await
+        connection.execute(script, database).await
     }
 
     pub async fn disconnect(&self, source_id: &str) -> Result<()> {

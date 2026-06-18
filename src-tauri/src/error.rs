@@ -32,6 +32,9 @@ pub enum Error {
     #[error("http error: {0}")]
     Http(#[from] reqwest::Error),
 
+    #[error("os credential store error: {0}")]
+    Keyring(#[from] keyring::Error),
+
     #[error("vault is locked")]
     VaultLocked,
 

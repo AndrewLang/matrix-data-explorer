@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
 use async_trait::async_trait;
@@ -5,6 +6,7 @@ use chrono::{DateTime, NaiveDate, NaiveDateTime, NaiveTime, Utc};
 use serde_json::Value;
 use sqlx::postgres::{PgConnectOptions, PgPool, PgPoolOptions, PgRow, PgSslMode};
 use sqlx::{Column, Row, TypeInfo};
+use tokio::sync::Mutex;
 
 use crate::core::data_source::ConnectionConfig;
 use crate::core::field::{FieldDef, FieldOption};
@@ -28,11 +30,9 @@ impl PostgresProvider {
             .host(&params.text_or("host", "localhost"))
             .port(params.integer_or("port", 5432) as u16)
             .username(&params.text_or("username", "postgres"))
+            .database(&params.text_or("database", "postgres"))
             .application_name(&params.text_or("applicationName", "Matrix Data Explorer"))
             .ssl_mode(Self::ssl_mode(&params.text_or("sslmode", "prefer")));
-        if let Some(database) = params.text("database") {
-            options = options.database(&database);
-        }
         if let Some(password) = params.text("password") {
             options = options.password(&password);
         }
@@ -50,12 +50,20 @@ impl PostgresProvider {
     }
 
     async fn pool(config: &ConnectionConfig) -> Result<PgPool> {
+        Self::build_pool(config, None).await
+    }
+
+    async fn build_pool(config: &ConnectionConfig, database: Option<&str>) -> Result<PgPool> {
         let params = ConnectionParams::new(config);
         let timeout = params.integer_or("connectTimeout", 10).max(1) as u64;
+        let mut options = Self::connect_options(config);
+        if let Some(database) = database {
+            options = options.database(database);
+        }
         let pool = PgPoolOptions::new()
             .max_connections(5)
             .acquire_timeout(Duration::from_secs(timeout))
-            .connect_with(Self::connect_options(config))
+            .connect_with(options)
             .await?;
         Ok(pool)
     }
@@ -86,7 +94,7 @@ impl DataSourceProvider for PostgresProvider {
                 .with_default(Value::from(5432)),
             FieldDef::text("database", "Database")
                 .in_group("Connection")
-                .required(),
+                .with_helper("Leave blank to browse all databases on the host"),
             FieldDef::text("username", "Username")
                 .in_group("Connection")
                 .required(),
@@ -130,7 +138,7 @@ impl DataSourceProvider for PostgresProvider {
 
     async fn connect(&self, config: &ConnectionConfig) -> Result<Box<dyn DataSourceConnection>> {
         let pool = Self::pool(config).await?;
-        Ok(Box::new(PostgresConnection::new(pool)))
+        Ok(Box::new(PostgresConnection::new(config.clone(), pool)))
     }
 
     async fn test_connection(&self, config: &ConnectionConfig) -> Result<()> {
@@ -148,21 +156,58 @@ impl Default for PostgresProvider {
 }
 
 pub struct PostgresConnection {
-    pool: PgPool,
+    config: ConnectionConfig,
+    default_pool: PgPool,
+    pools: Mutex<HashMap<String, PgPool>>,
 }
 
 impl PostgresConnection {
-    fn new(pool: PgPool) -> Self {
-        Self { pool }
+    fn new(config: ConnectionConfig, pool: PgPool) -> Self {
+        Self {
+            config,
+            default_pool: pool,
+            pools: Mutex::new(HashMap::new()),
+        }
     }
 
-    async fn schemas(&self) -> Result<Vec<TreeNode>> {
+    async fn database_pool(&self, database: &str) -> Result<PgPool> {
+        {
+            let pools = self.pools.lock().await;
+            if let Some(pool) = pools.get(database) {
+                return Ok(pool.clone());
+            }
+        }
+        let pool = PostgresProvider::build_pool(&self.config, Some(database)).await?;
+        self.pools
+            .lock()
+            .await
+            .insert(database.to_owned(), pool.clone());
+        Ok(pool)
+    }
+
+    async fn databases(&self) -> Result<Vec<TreeNode>> {
+        let rows = sqlx::query(
+            "SELECT datname FROM pg_database \
+             WHERE datistemplate = false AND datallowconn ORDER BY datname",
+        )
+        .fetch_all(&self.default_pool)
+        .await?;
+        let mut nodes = Vec::new();
+        for row in rows {
+            let name: String = row.try_get(0)?;
+            nodes.push(TreeNode::branch(&name, TreeNodeKind::Database, &name));
+        }
+        Ok(nodes)
+    }
+
+    async fn schemas(&self, database: &str) -> Result<Vec<TreeNode>> {
+        let pool = self.database_pool(database).await?;
         let rows = sqlx::query(
             "SELECT schema_name FROM information_schema.schemata \
              WHERE schema_name NOT IN ('pg_catalog', 'information_schema') \
              AND schema_name NOT LIKE 'pg_%' ORDER BY schema_name",
         )
-        .fetch_all(&self.pool)
+        .fetch_all(&pool)
         .await?;
         let mut nodes = Vec::new();
         for row in rows {
@@ -172,13 +217,14 @@ impl PostgresConnection {
         Ok(nodes)
     }
 
-    async fn tables(&self, schema: &str) -> Result<Vec<TreeNode>> {
+    async fn tables(&self, database: &str, schema: &str) -> Result<Vec<TreeNode>> {
+        let pool = self.database_pool(database).await?;
         let rows = sqlx::query(
             "SELECT table_name, table_type FROM information_schema.tables \
              WHERE table_schema = $1 ORDER BY table_name",
         )
         .bind(schema)
-        .fetch_all(&self.pool)
+        .fetch_all(&pool)
         .await?;
         let mut nodes = Vec::new();
         for row in rows {
@@ -190,7 +236,7 @@ impl PostgresConnection {
                 TreeNodeKind::Table
             };
             let id = format!("{schema}.{name}");
-            nodes.push(TreeNode::leaf(&id, kind, &name));
+            nodes.push(TreeNode::leaf(&id, kind, &name).with_database(database));
         }
         Ok(nodes)
     }
@@ -260,15 +306,20 @@ impl PostgresConnection {
 impl DataSourceConnection for PostgresConnection {
     async fn tree(&self, node_path: &[String]) -> Result<Vec<TreeNode>> {
         match node_path {
-            [] => self.schemas().await,
-            [schema] => self.tables(schema).await,
+            [] => self.databases().await,
+            [database] => self.schemas(database).await,
+            [database, schema] => self.tables(database, schema).await,
             _ => Ok(Vec::new()),
         }
     }
 
-    async fn execute(&self, script: &str) -> Result<QueryResult> {
+    async fn execute(&self, script: &str, database: Option<&str>) -> Result<QueryResult> {
+        let pool = match database {
+            Some(database) => self.database_pool(database).await?,
+            None => self.default_pool.clone(),
+        };
         let started = Instant::now();
-        let rows = sqlx::query(script).fetch_all(&self.pool).await?;
+        let rows = sqlx::query(script).fetch_all(&pool).await?;
         let elapsed = started.elapsed().as_millis();
         let columns = rows
             .first()
@@ -294,6 +345,10 @@ impl DataSourceConnection for PostgresConnection {
     }
 
     async fn close(&self) {
-        self.pool.close().await;
+        self.default_pool.close().await;
+        let pools = self.pools.lock().await;
+        for pool in pools.values() {
+            pool.close().await;
+        }
     }
 }

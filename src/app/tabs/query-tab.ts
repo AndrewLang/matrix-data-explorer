@@ -176,7 +176,7 @@ export class QueryTab extends TabComponentBase implements OnInit {
         try {
             for (const section of this.sections()) {
                 const bound = QueryScript.bind(section.sql, this.variableValues());
-                const result = await this.dataSource.execute(descriptor.sourceId, bound);
+                const result = await this.dataSource.execute(descriptor.sourceId, bound, descriptor.database);
                 this.result.set(result);
                 log.push(`${section.name}: ${result.stats.rowCount} rows in ${result.stats.elapsedMs} ms`);
             }
@@ -248,7 +248,7 @@ export class QueryTab extends TabComponentBase implements OnInit {
         this.running.set(true);
         this.status.running('Executing query…');
         try {
-            const result = await this.dataSource.execute(descriptor.sourceId, script);
+            const result = await this.dataSource.execute(descriptor.sourceId, script, descriptor.database);
             this.result.set(result);
             this.stats.set(`${result.stats.rowCount} rows in ${result.stats.elapsedMs} ms`);
             this.message.set(`Query completed in ${result.stats.elapsedMs} ms.`);

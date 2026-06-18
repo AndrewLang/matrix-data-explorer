@@ -157,7 +157,7 @@ impl DataSourceConnection for SqliteConnection {
         }
     }
 
-    async fn execute(&self, script: &str) -> Result<QueryResult> {
+    async fn execute(&self, script: &str, _database: Option<&str>) -> Result<QueryResult> {
         let started = Instant::now();
         let rows = sqlx::query(script).fetch_all(&self.pool).await?;
         let elapsed = started.elapsed().as_millis();

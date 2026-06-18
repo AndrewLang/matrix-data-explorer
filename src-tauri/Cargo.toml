@@ -51,6 +51,7 @@ tiberius = { version = "0.12", default-features = false, features = [
     "rustls",
     "chrono",
     "rust_decimal",
+    "sql-browser-tokio",
 ] }
 mongodb = "3"
 redis = { version = "0.27", features = ["tokio-comp"] }
@@ -66,3 +67,9 @@ quick-xml = { version = "0.36", features = ["serialize"] }
 hmac = "0.12"
 sha2 = "0.10"
 base64 = "0.22"
+keyring = { version = "3", features = ["windows-native"] }
+
+[target.'cfg(windows)'.dependencies]
+tiberius = { version = "0.12", default-features = false, features = [
+    "winauth",
+] }

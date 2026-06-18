@@ -83,6 +83,8 @@ export class TreeView {
 
     glyphFor(node: RuntimeNode): string {
         switch (node.model.kind) {
+            case 'database':
+                return 'database';
             case 'schema':
                 return 'diagram-2';
             case 'folder':

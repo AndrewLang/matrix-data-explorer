@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "camelCase")]
 pub enum TreeNodeKind {
     DataSource,
+    Database,
     Schema,
     Folder,
     Table,
@@ -24,6 +25,8 @@ pub struct TreeNode {
     pub expandable: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub children: Vec<TreeNode>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub database: Option<String>,
 }
 
 impl TreeNode {
@@ -35,6 +38,7 @@ impl TreeNode {
             glyph: None,
             expandable: false,
             children: Vec::new(),
+            database: None,
         }
     }
 
@@ -46,6 +50,12 @@ impl TreeNode {
             glyph: None,
             expandable: true,
             children: Vec::new(),
+            database: None,
         }
+    }
+
+    pub fn with_database(mut self, database: &str) -> Self {
+        self.database = Some(database.to_owned());
+        self
     }
 }

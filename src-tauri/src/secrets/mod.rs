@@ -3,6 +3,8 @@ use std::sync::{Arc, Mutex};
 use aes_gcm::aead::{Aead, KeyInit};
 use aes_gcm::{Aes256Gcm, Key, Nonce};
 use argon2::Argon2;
+use base64::engine::general_purpose::STANDARD as BASE64;
+use base64::Engine;
 use rand::rngs::OsRng;
 use rand::RngCore;
 use rusqlite::OptionalExtension;
@@ -15,6 +17,8 @@ const VERIFIER_TOKEN: &[u8] = b"matrix-data-explorer-vault";
 const SALT_LEN: usize = 16;
 const NONCE_LEN: usize = 12;
 const KEY_LEN: usize = 32;
+const OS_KEY_SERVICE: &str = "matrix-data-explorer";
+const OS_KEY_ACCOUNT: &str = "vault-key";
 
 #[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -74,6 +78,24 @@ impl SecretVault {
         if decrypted != VERIFIER_TOKEN {
             return Err(Error::InvalidMasterPassword);
         }
+        self.set_key(Some(key))
+    }
+
+    pub fn unlock_auto(&self) -> Result<()> {
+        if self.is_unlocked()? {
+            return Ok(());
+        }
+        let entry = keyring::Entry::new(OS_KEY_SERVICE, OS_KEY_ACCOUNT)?;
+        let key = match entry.get_password() {
+            Ok(encoded) => Self::decode_key(&encoded)?,
+            Err(keyring::Error::NoEntry) => {
+                let mut key = [0u8; KEY_LEN];
+                OsRng.fill_bytes(&mut key);
+                entry.set_password(&BASE64.encode(key))?;
+                key
+            }
+            Err(error) => return Err(Error::from(error)),
+        };
         self.set_key(Some(key))
     }
 
@@ -142,6 +164,11 @@ impl SecretVault {
             .hash_password_into(password.as_bytes(), salt, &mut key)
             .map_err(|_| Error::Crypto)?;
         Ok(key)
+    }
+
+    fn decode_key(encoded: &str) -> Result<[u8; KEY_LEN]> {
+        let bytes = BASE64.decode(encoded).map_err(|_| Error::Crypto)?;
+        bytes.try_into().map_err(|_| Error::Crypto)
     }
 
     fn encrypt_with(key: &[u8; KEY_LEN], plaintext: &[u8]) -> Result<([u8; NONCE_LEN], Vec<u8>)> {

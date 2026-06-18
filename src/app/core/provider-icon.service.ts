@@ -5,7 +5,7 @@ export class ProviderIconService {
     glyphFor(kind: string): string {
         switch (kind) {
             case 'postgres':
-                return 'database';
+                return 'elephant';
             case 'sqlserver':
                 return 'database-fill';
             case 'mysql':

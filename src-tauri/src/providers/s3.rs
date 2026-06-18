@@ -412,7 +412,7 @@ impl DataSourceConnection for S3Connection {
         }
     }
 
-    async fn execute(&self, script: &str) -> Result<QueryResult> {
+    async fn execute(&self, script: &str, _database: Option<&str>) -> Result<QueryResult> {
         let tokens: Vec<&str> = script.split_whitespace().collect();
         match tokens.as_slice() {
             [] | ["buckets"] | ["ls"] => self.bucket_rows().await,

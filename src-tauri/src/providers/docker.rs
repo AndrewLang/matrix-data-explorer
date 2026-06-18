@@ -321,7 +321,7 @@ impl DataSourceConnection for DockerConnection {
         }
     }
 
-    async fn execute(&self, script: &str) -> Result<QueryResult> {
+    async fn execute(&self, script: &str, _database: Option<&str>) -> Result<QueryResult> {
         let tokens: Vec<&str> = script.split_whitespace().collect();
         let command = tokens.first().copied().unwrap_or_default().to_lowercase();
         let argument = tokens.get(1).copied();

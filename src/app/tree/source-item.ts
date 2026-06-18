@@ -257,7 +257,7 @@ export class SourceItem {
 
     onActivate(node: TreeNodeModel): void {
         if (node.kind === 'table' || node.kind === 'view') {
-            this.workspace.openTable(this.source().id, node.id, node.label);
+            this.workspace.openTable(this.source().id, node.id, node.label, node.database);
             return;
         }
         if (node.kind === 'container') {

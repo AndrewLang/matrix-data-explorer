@@ -36,7 +36,7 @@ pub use ssh::SshProvider;
 #[async_trait]
 pub trait DataSourceConnection: Send + Sync {
     async fn tree(&self, node_path: &[String]) -> Result<Vec<TreeNode>>;
-    async fn execute(&self, script: &str) -> Result<QueryResult>;
+    async fn execute(&self, script: &str, database: Option<&str>) -> Result<QueryResult>;
     async fn close(&self);
 }
 

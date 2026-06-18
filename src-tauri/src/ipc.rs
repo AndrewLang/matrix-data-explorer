@@ -147,9 +147,10 @@ pub async fn execute_script(
     manager: State<'_, DataSourceManager>,
     source_id: String,
     script: String,
+    database: Option<String>,
 ) -> Result<QueryResult, String> {
     manager
-        .execute(&source_id, &script)
+        .execute(&source_id, &script, database.as_deref())
         .await
         .map_err(|error| error.to_string())
 }

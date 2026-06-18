@@ -19,7 +19,7 @@ export class WorkspaceStore {
         this.tabState().find((tab) => tab.id === this.activeState()) ?? null,
     );
 
-    openTable(sourceId: string, target: string, title: string): void {
+    openTable(sourceId: string, target: string, title: string, database?: string): void {
         const existing = this.tabState().find(
             (tab) => tab.kind === 'table' && tab.sourceId === sourceId && tab.target === target,
         );
@@ -34,6 +34,7 @@ export class WorkspaceStore {
             glyph: 'table',
             sourceId,
             target,
+            database,
         });
     }
 

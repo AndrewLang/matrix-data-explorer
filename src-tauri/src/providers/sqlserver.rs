@@ -3,7 +3,7 @@ use std::time::Instant;
 use async_trait::async_trait;
 use chrono::{DateTime, NaiveDate, NaiveDateTime, NaiveTime, Utc};
 use serde_json::Value;
-use tiberius::{AuthMethod, Client, ColumnType, Config, EncryptionLevel, Row};
+use tiberius::{AuthMethod, Client, ColumnType, Config, EncryptionLevel, Row, SqlBrowser};
 use tokio::net::TcpStream;
 use tokio::sync::Mutex;
 use tokio_util::compat::{Compat, TokioAsyncWriteCompatExt};
@@ -12,7 +12,7 @@ use crate::core::data_source::ConnectionConfig;
 use crate::core::field::{FieldDef, FieldOption};
 use crate::core::query::{Column as ResultColumn, QueryResult};
 use crate::core::tree::{TreeNode, TreeNodeKind};
-use crate::error::Result;
+use crate::error::{Error, Result};
 use crate::providers::cell::Cell;
 use crate::providers::config::ConnectionParams;
 use crate::providers::{DataSourceConnection, DataSourceProvider};
@@ -29,15 +29,16 @@ impl SqlServerProvider {
     fn build_config(config: &ConnectionConfig) -> Config {
         let params = ConnectionParams::new(config);
         let mut builder = Config::new();
-        builder.host(params.text_or("host", "localhost"));
+        let (host, instance) = Self::parse_server(&params.text_or("host", "(local)"));
+        builder.host(host);
         builder.port(params.integer_or("port", 1433) as u16);
+        if let Some(instance) = instance {
+            builder.instance_name(instance);
+        }
         if let Some(database) = params.text("database") {
             builder.database(database);
         }
-        builder.authentication(AuthMethod::sql_server(
-            params.text_or("username", "sa"),
-            params.text_or("password", ""),
-        ));
+        builder.authentication(Self::authentication(&params));
         builder.encryption(Self::encryption(&params.text_or("encrypt", "required")));
         if params.flag("trustCertificate") {
             builder.trust_cert();
@@ -53,12 +54,78 @@ impl SqlServerProvider {
         }
     }
 
+    fn resolve_host(value: &str) -> String {
+        match value.trim().to_ascii_lowercase().as_str() {
+            "" | "(local)" | "." => "localhost".to_owned(),
+            _ => value.trim().to_owned(),
+        }
+    }
+
+    fn parse_server(value: &str) -> (String, Option<String>) {
+        let (server, instance) = match value.trim().split_once('\\') {
+            Some((server, instance)) => (server, Some(instance.trim().to_owned())),
+            None => (value.trim(), None),
+        };
+        let host = Self::resolve_host(server);
+        let instance = instance.filter(|name| !name.is_empty());
+        (host, instance)
+    }
+
+    fn authentication(params: &ConnectionParams) -> AuthMethod {
+        if params.text_or("auth", "windows") == "windows" {
+            return Self::windows_auth(params);
+        }
+        AuthMethod::sql_server(
+            params.text_or("username", "sa"),
+            params.text_or("password", ""),
+        )
+    }
+
+    #[cfg(windows)]
+    fn windows_auth(params: &ConnectionParams) -> AuthMethod {
+        match params.text("username") {
+            Some(username) if !username.is_empty() => {
+                AuthMethod::windows(username, params.text_or("password", ""))
+            }
+            _ => AuthMethod::Integrated,
+        }
+    }
+
+    #[cfg(not(windows))]
+    fn windows_auth(params: &ConnectionParams) -> AuthMethod {
+        AuthMethod::sql_server(
+            params.text_or("username", "sa"),
+            params.text_or("password", ""),
+        )
+    }
+
     async fn open(config: &ConnectionConfig) -> Result<SqlClient> {
+        let params = ConnectionParams::new(config);
+        let (host, instance) = Self::parse_server(&params.text_or("host", "(local)"));
+        let port = params.integer_or("port", 1433);
         let settings = Self::build_config(config);
-        let tcp = TcpStream::connect(settings.get_addr()).await?;
+        let tcp = if instance.is_some() {
+            TcpStream::connect_named(&settings)
+                .await
+                .map_err(|error| Self::connect_error(&host, port, instance.as_deref(), error.to_string()))?
+        } else {
+            TcpStream::connect(settings.get_addr())
+                .await
+                .map_err(|error| Self::connect_error(&host, port, instance.as_deref(), error.to_string()))?
+        };
         tcp.set_nodelay(true)?;
         let client = Client::connect(settings, tcp.compat_write()).await?;
         Ok(client)
+    }
+
+    fn connect_error(host: &str, port: i64, instance: Option<&str>, detail: String) -> Error {
+        let target = match instance {
+            Some(instance) => format!("{host}\\{instance}"),
+            None => format!("{host}:{port}"),
+        };
+        Error::Message(format!(
+            "Could not reach SQL Server at {target} ({detail}). Make sure the SQL Server service is running and the TCP/IP protocol is enabled in SQL Server Configuration Manager (SSMS can use Shared Memory, but this client requires TCP/IP). For a named instance, set the server as (local)\\INSTANCE so the port can be resolved automatically."
+        ))
     }
 }
 
@@ -81,14 +148,30 @@ impl DataSourceProvider for SqlServerProvider {
             FieldDef::text("host", "Host")
                 .in_group("Connection")
                 .required()
-                .with_default(Value::String("localhost".to_owned())),
+                .with_default(Value::String("(local)".to_owned()))
+                .with_helper("Use (local), . or host\\INSTANCE (e.g. (local)\\SQLEXPRESS)"),
             FieldDef::number("port", "Port")
                 .in_group("Connection")
                 .with_default(Value::from(1433)),
             FieldDef::text("database", "Database").in_group("Connection"),
-            FieldDef::text("username", "Username")
-                .in_group("Connection")
-                .required(),
+            FieldDef::select(
+                "auth",
+                "Authentication",
+                vec![
+                    FieldOption {
+                        label: "Windows Authentication".to_owned(),
+                        value: "windows".to_owned(),
+                    },
+                    FieldOption {
+                        label: "SQL Server Authentication".to_owned(),
+                        value: "sql".to_owned(),
+                    },
+                ],
+            )
+            .in_group("Connection")
+            .with_default(Value::String("windows".to_owned()))
+            .with_helper("Windows Authentication signs in as the current Windows user"),
+            FieldDef::text("username", "Username").in_group("Connection"),
             FieldDef::password("password", "Password").in_group("Connection"),
             FieldDef::select(
                 "encrypt",
@@ -145,19 +228,33 @@ impl SqlServerConnection {
         }
     }
 
-    async fn schemas(&self) -> Result<Vec<TreeNode>> {
+    async fn databases(&self) -> Result<Vec<TreeNode>> {
         let mut client = self.client.lock().await;
         let rows = client
-            .simple_query(
-                "SELECT name FROM sys.schemas \
-                 WHERE name NOT IN ('sys', 'INFORMATION_SCHEMA', 'guest', 'db_owner', \
-                 'db_accessadmin', 'db_securityadmin', 'db_ddladmin', 'db_backupoperator', \
-                 'db_datareader', 'db_datawriter', 'db_denydatareader', 'db_denydatawriter') \
-                 ORDER BY name",
-            )
+            .simple_query("SELECT name FROM sys.databases WHERE state = 0 ORDER BY name")
             .await?
             .into_first_result()
             .await?;
+        let mut nodes = Vec::new();
+        for row in rows {
+            if let Some(name) = row.get::<&str, _>(0) {
+                nodes.push(TreeNode::branch(name, TreeNodeKind::Database, name));
+            }
+        }
+        Ok(nodes)
+    }
+
+    async fn schemas(&self, database: &str) -> Result<Vec<TreeNode>> {
+        let mut client = self.client.lock().await;
+        let query = format!(
+            "SELECT name FROM {}.sys.schemas \
+             WHERE name NOT IN ('sys', 'INFORMATION_SCHEMA', 'guest', 'db_owner', \
+             'db_accessadmin', 'db_securityadmin', 'db_ddladmin', 'db_backupoperator', \
+             'db_datareader', 'db_datawriter', 'db_denydatareader', 'db_denydatawriter') \
+             ORDER BY name",
+            Self::quote_ident(database)
+        );
+        let rows = client.simple_query(query).await?.into_first_result().await?;
         let mut nodes = Vec::new();
         for row in rows {
             if let Some(name) = row.get::<&str, _>(0) {
@@ -167,14 +264,15 @@ impl SqlServerConnection {
         Ok(nodes)
     }
 
-    async fn tables(&self, schema: &str) -> Result<Vec<TreeNode>> {
+    async fn tables(&self, database: &str, schema: &str) -> Result<Vec<TreeNode>> {
         let mut client = self.client.lock().await;
+        let query = format!(
+            "SELECT table_name, table_type FROM {}.information_schema.tables \
+             WHERE table_schema = @P1 ORDER BY table_name",
+            Self::quote_ident(database)
+        );
         let rows = client
-            .query(
-                "SELECT table_name, table_type FROM information_schema.tables \
-                 WHERE table_schema = @P1 ORDER BY table_name",
-                &[&schema],
-            )
+            .query(query, &[&schema])
             .await?
             .into_first_result()
             .await?;
@@ -188,9 +286,13 @@ impl SqlServerConnection {
                 TreeNodeKind::Table
             };
             let id = format!("{schema}.{name}");
-            nodes.push(TreeNode::leaf(&id, kind, name));
+            nodes.push(TreeNode::leaf(&id, kind, name).with_database(database));
         }
         Ok(nodes)
+    }
+
+    fn quote_ident(name: &str) -> String {
+        format!("[{}]", name.replace(']', "]]"))
     }
 
     fn any_integer(row: &Row, index: usize) -> Value {
@@ -310,15 +412,23 @@ impl SqlServerConnection {
 impl DataSourceConnection for SqlServerConnection {
     async fn tree(&self, node_path: &[String]) -> Result<Vec<TreeNode>> {
         match node_path {
-            [] => self.schemas().await,
-            [schema] => self.tables(schema).await,
+            [] => self.databases().await,
+            [database] => self.schemas(database).await,
+            [database, schema] => self.tables(database, schema).await,
             _ => Ok(Vec::new()),
         }
     }
 
-    async fn execute(&self, script: &str) -> Result<QueryResult> {
+    async fn execute(&self, script: &str, database: Option<&str>) -> Result<QueryResult> {
         let started = Instant::now();
         let mut client = self.client.lock().await;
+        if let Some(database) = database {
+            client
+                .simple_query(format!("USE {}", Self::quote_ident(database)))
+                .await?
+                .into_first_result()
+                .await?;
+        }
         let rows = client.simple_query(script).await?.into_first_result().await?;
         let elapsed = started.elapsed().as_millis();
         let columns = rows

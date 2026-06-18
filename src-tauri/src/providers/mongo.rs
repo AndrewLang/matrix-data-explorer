@@ -234,7 +234,7 @@ impl DataSourceConnection for MongoConnection {
         }
     }
 
-    async fn execute(&self, script: &str) -> Result<QueryResult> {
+    async fn execute(&self, script: &str, _database: Option<&str>) -> Result<QueryResult> {
         let command = Self::command(script)?;
         let started = Instant::now();
         let result = self.client.database(&self.database).run_command(command).await?;

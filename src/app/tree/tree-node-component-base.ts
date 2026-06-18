@@ -2,6 +2,7 @@ import { Directive, input, output } from '@angular/core';
 
 export type TreeNodeKind =
     | 'dataSource'
+    | 'database'
     | 'schema'
     | 'folder'
     | 'table'
@@ -17,6 +18,7 @@ export interface TreeNodeModel {
     glyph?: string;
     expandable?: boolean;
     children?: TreeNodeModel[];
+    database?: string;
 }
 
 @Directive()

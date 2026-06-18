@@ -217,7 +217,7 @@ impl DataSourceConnection for RedisConnection {
         }
     }
 
-    async fn execute(&self, script: &str) -> Result<QueryResult> {
+    async fn execute(&self, script: &str, _database: Option<&str>) -> Result<QueryResult> {
         let tokens: Vec<&str> = script.split_whitespace().collect();
         if tokens.is_empty() {
             return Ok(QueryResult::new(Vec::new(), Vec::new(), 0));

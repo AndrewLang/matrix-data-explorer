@@ -8,7 +8,7 @@ import { Icon } from '../icon/icon';
     imports: [Icon],
     host: { class: 'fixed inset-0 z-[100] flex items-center justify-center' },
     template: `
-    <div class="absolute inset-0 bg-[rgba(1,4,9,0.6)]" (click)="dismissed.emit()"></div>
+    <div class="absolute inset-0 bg-[rgba(1,4,9,0.6)]"></div>
     <div
       class="relative flex flex-col w-[760px] max-w-[calc(100vw-48px)] max-h-[calc(100vh-80px)] bg-panel border border-border rounded-lg shadow-[0_16px_48px_rgba(1,4,9,0.5)]"
       role="dialog"
