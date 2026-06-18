@@ -11,7 +11,7 @@ import { Splitter } from '../../ui/splitter/splitter';
 import { RightPane } from '../right-pane/right-pane';
 
 @Component({
-    selector: 'app-center',
+    selector: 'mtx-center',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [EmptyState, TableTab, QueryTab, Icon, Splitter, RightPane],
     host: { class: 'flex flex-1 min-w-0 min-h-0' },
@@ -28,14 +28,14 @@ import { RightPane } from '../right-pane/right-pane';
             [class.text-ink]="tab.id === activeId()"
             (click)="activate(tab.id)"
           >
-            <app-icon class="text-muted" [name]="tab.glyph" />
+            <mtx-icon class="text-muted" [name]="tab.glyph" />
             <span>{{ tab.title }}</span>
             <button
               class="border-none bg-transparent text-faint cursor-pointer text-[11px] hover:text-ink"
               title="Close"
               (click)="close(tab.id, $event)"
             >
-              <app-icon name="x" />
+              <mtx-icon name="x" />
             </button>
           </div>
         }
@@ -45,7 +45,7 @@ import { RightPane } from '../right-pane/right-pane';
             title="New query"
             (click)="newQuery()"
           >
-            <app-icon name="plus-lg" />
+            <mtx-icon name="plus-lg" />
           </button>
           <span class="flex-1"></span>
           <button
@@ -55,7 +55,7 @@ import { RightPane } from '../right-pane/right-pane';
             [title]="ui.rightPaneCollapsed() ? 'Show row details' : 'Hide row details'"
             (click)="ui.toggleRightPane()"
           >
-            <app-icon name="layout-sidebar-inset-reverse" />
+            <mtx-icon name="layout-sidebar-inset-reverse" />
           </button>
         } @else {
           <span class="self-center px-3 text-faint text-xs">No open tabs</span>
@@ -64,7 +64,7 @@ import { RightPane } from '../right-pane/right-pane';
       <div class="flex flex-1 min-h-0">
         <div class="relative flex flex-1 min-w-0 min-h-0">
           @if (!tabs().length) {
-            <app-empty-state
+            <mtx-empty-state
               glyph="lightning-charge"
               title="Nothing open"
               hint="Open a table or start a query to begin."
@@ -74,18 +74,18 @@ import { RightPane } from '../right-pane/right-pane';
             <div class="flex-1 min-h-0 min-w-0" [hidden]="tab.id !== activeId()">
               @switch (tab.kind) {
                 @case ('table') {
-                  <app-table-tab [tab]="tab" />
+                  <mtx-table-tab [tab]="tab" />
                 }
                 @case ('query') {
-                  <app-query-tab [tab]="tab" />
+                  <mtx-query-tab [tab]="tab" />
                 }
               }
             </div>
           }
         </div>
         @if (tabs().length && !ui.rightPaneCollapsed()) {
-          <app-splitter (resize)="ui.resizeRight(-$event)" />
-          <app-right-pane [style.flexBasis.px]="ui.rightPaneWidth()" />
+          <mtx-splitter (resize)="ui.resizeRight(-$event)" />
+          <mtx-right-pane [style.flexBasis.px]="ui.rightPaneWidth()" />
         }
       </div>
     </main>

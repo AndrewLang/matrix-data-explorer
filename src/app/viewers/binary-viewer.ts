@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 import { ValueViewerBase, ViewerKind } from './value-viewer-base';
 
 @Component({
-    selector: 'app-binary-viewer',
+    selector: 'mtx-binary-viewer',
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <div class="flex flex-col gap-1">

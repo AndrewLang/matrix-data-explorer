@@ -22,11 +22,11 @@ import { StatusDot } from '../ui/status-dot/status-dot';
 type TestState = 'idle' | 'testing' | 'success' | 'error';
 
 @Component({
-    selector: 'app-connection-dialog',
+    selector: 'mtx-connection-dialog',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DialogShell, DynamicForm, StatusDot, Icon],
     template: `
-    <app-dialog-shell
+    <mtx-dialog-shell
       [title]="isEdit() ? 'Edit Data Source' : 'Add New Data Source'"
       [subtitle]="
         isEdit()
@@ -47,7 +47,7 @@ type TestState = 'idle' | 'testing' | 'success' | 'error';
               [class.pointer-events-none]="isEdit() && provider.kind !== selectedKind()"
               (click)="selectProvider(provider)"
             >
-              <app-icon class="text-base" [name]="icons.glyphFor(provider.kind)" />
+              <mtx-icon class="text-base" [name]="icons.glyphFor(provider.kind)" />
               <span>{{ provider.displayName }}</span>
             </li>
           }
@@ -71,7 +71,7 @@ type TestState = 'idle' | 'testing' | 'success' | 'error';
               <small class="text-[11px] text-faint">A friendly name shown in the data source list.</small>
             </div>
 
-            <app-dynamic-form [fields]="schema()" [(values)]="values" />
+            <mtx-dynamic-form [fields]="schema()" [(values)]="values" />
 
             @if (needsMaster()) {
               <div class="flex flex-col gap-1 mb-3 mt-3">
@@ -106,7 +106,7 @@ type TestState = 'idle' | 'testing' | 'success' | 'error';
         </button>
         @if (testState() !== 'idle') {
           <span class="inline-flex items-center gap-2 text-xs text-muted">
-            <app-status-dot [state]="testDotState()" />
+            <mtx-status-dot [state]="testDotState()" />
             <span>{{ testMessage() }}</span>
           </span>
         }
@@ -116,7 +116,7 @@ type TestState = 'idle' | 'testing' | 'success' | 'error';
           Save
         </button>
       </div>
-    </app-dialog-shell>
+    </mtx-dialog-shell>
   `,
 })
 export class ConnectionDialog implements OnInit {

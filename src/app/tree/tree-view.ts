@@ -25,7 +25,7 @@ interface VisibleRow {
 }
 
 @Component({
-    selector: 'app-tree-view',
+    selector: 'mtx-tree-view',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [Icon],
     template: `
@@ -38,13 +38,13 @@ interface VisibleRow {
         >
           <span class="w-3 text-center text-[10px] text-faint">
             @if (row.node.model.expandable) {
-              <app-icon [name]="row.node.expanded ? 'caret-down-fill' : 'caret-right-fill'" />
+              <mtx-icon [name]="row.node.expanded ? 'caret-down-fill' : 'caret-right-fill'" />
             }
           </span>
-          <app-icon class="w-4 text-center mr-1" [name]="glyphFor(row.node)" />
+          <mtx-icon class="w-4 text-center mr-1" [name]="glyphFor(row.node)" />
           <span class="truncate min-w-0">{{ row.node.model.label }}</span>
           @if (row.node.loading) {
-            <span class="text-faint"><app-icon name="arrow-repeat" /></span>
+            <span class="text-faint"><mtx-icon name="arrow-repeat" /></span>
           }
         </li>
       }

@@ -14,11 +14,11 @@ interface SettingsSection {
 }
 
 @Component({
-    selector: 'app-settings-dialog',
+    selector: 'mtx-settings-dialog',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DialogShell, DynamicForm],
     template: `
-    <app-dialog-shell title="Settings" subtitle="Preferences" (dismissed)="close()">
+    <mtx-dialog-shell title="Settings" subtitle="Preferences" (dismissed)="close()">
       <div class="flex min-w-[640px] min-h-[360px] max-h-[60vh]">
         <nav class="flex flex-col w-[180px] border-r border-border pr-2 overflow-auto">
           @for (section of sections; track section.id) {
@@ -35,7 +35,7 @@ interface SettingsSection {
         </nav>
         <div class="flex-1 px-3 overflow-auto">
           @if (activeFields().length) {
-            <app-dynamic-form [fields]="activeFields()" [(values)]="values" />
+            <mtx-dynamic-form [fields]="activeFields()" [(values)]="values" />
           } @else {
             <div class="text-faint">
               <h3 class="my-2 text-muted">{{ activeSection()?.label }}</h3>
@@ -50,7 +50,7 @@ interface SettingsSection {
         <button class="btn btn-ghost" (click)="close()">Cancel</button>
         <button class="btn btn-primary" (click)="save()">Save</button>
       </div>
-    </app-dialog-shell>
+    </mtx-dialog-shell>
   `,
 })
 export class SettingsDialog implements OnInit {

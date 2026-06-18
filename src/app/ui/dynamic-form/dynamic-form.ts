@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input, model } from '@ang
 import { FieldDef, FieldValue, FieldValues, FormSchema } from './field-def';
 
 @Component({
-    selector: 'app-dynamic-form',
+    selector: 'mtx-dynamic-form',
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <div class="flex flex-col gap-6">

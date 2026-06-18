@@ -17,7 +17,7 @@ export interface ContextMenuItem {
 }
 
 @Component({
-    selector: 'app-context-menu',
+    selector: 'mtx-context-menu',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [Icon, NgClass],
     template: `
@@ -33,7 +33,7 @@ export interface ContextMenuItem {
           [ngClass]="item.danger ? 'text-danger hover:bg-danger hover:text-white' : 'text-ink hover:bg-hover'"
           (click)="select(item)"
         >
-          <app-icon class="w-4 text-muted group-hover:text-inherit" [name]="item.icon" />
+          <mtx-icon class="w-4 text-muted group-hover:text-inherit" [name]="item.icon" />
           <span>{{ item.label }}</span>
         </li>
       }

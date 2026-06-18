@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 export type ConnectionState = 'connected' | 'disconnected' | 'connecting' | 'error';
 
 @Component({
-    selector: 'app-status-dot',
+    selector: 'mtx-status-dot',
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: ` <span class="inline-block w-2 h-2 rounded-full shrink-0" [style.background]="color()" [attr.title]="state()"></span> `,
 })

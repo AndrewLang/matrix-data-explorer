@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { Icon } from '../icon/icon';
 
 @Component({
-    selector: 'app-icon-button',
+    selector: 'mtx-icon-button',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [Icon],
     template: `
@@ -16,7 +16,7 @@ import { Icon } from '../icon/icon';
       [disabled]="disabled()"
       (click)="pressed.emit()"
     >
-      <app-icon class="text-[14px] leading-none" [name]="glyph()" />
+      <mtx-icon class="text-[14px] leading-none" [name]="glyph()" />
       @if (label()) {
         <span>{{ label() }}</span>
       }

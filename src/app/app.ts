@@ -3,9 +3,9 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { AppShell } from './shell/app-shell/app-shell';
 
 @Component({
-  selector: 'app-root',
+  selector: 'mtx-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AppShell],
-  template: `<app-shell />`,
+  template: `<mtx-shell />`,
 })
 export class App { }

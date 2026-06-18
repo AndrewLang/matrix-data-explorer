@@ -15,7 +15,7 @@ import { Icon } from '../ui/icon/icon';
 import { ExportFormat, ExportService } from './export.service';
 
 @Component({
-    selector: 'app-data-grid',
+    selector: 'mtx-data-grid',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [Icon],
     template: `
@@ -23,10 +23,10 @@ import { ExportFormat, ExportService } from './export.service';
       <span class="text-xs text-muted">{{ filteredRows().length }} rows</span>
       <span class="flex-1"></span>
       <button class="inline-flex items-center gap-1 h-[26px] px-2 bg-field border border-border rounded-md text-muted cursor-pointer text-xs hover:text-ink hover:border-border-strong" title="Export CSV" (click)="export('csv')">
-        <app-icon name="filetype-csv" /> CSV
+        <mtx-icon name="filetype-csv" /> CSV
       </button>
       <button class="inline-flex items-center gap-1 h-[26px] px-2 bg-field border border-border rounded-md text-muted cursor-pointer text-xs hover:text-ink hover:border-border-strong" title="Export JSON" (click)="export('json')">
-        <app-icon name="filetype-json" /> JSON
+        <mtx-icon name="filetype-json" /> JSON
       </button>
       <input
         class="h-[26px] w-[220px] px-2 bg-field border border-border rounded-md text-ink outline-none"
@@ -73,11 +73,11 @@ import { ExportFormat, ExportService } from './export.service';
 
     <div class="flex items-center gap-3 py-2 px-3 border-t border-border">
       <div class="flex items-center gap-1">
-        <button class="h-6 min-w-6 border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="page() === 0" (click)="goTo(0)"><app-icon name="chevron-bar-left" /></button>
-        <button class="h-6 min-w-6 border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="page() === 0" (click)="goTo(page() - 1)"><app-icon name="chevron-left" /></button>
+        <button class="h-6 min-w-6 border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="page() === 0" (click)="goTo(0)"><mtx-icon name="chevron-bar-left" /></button>
+        <button class="h-6 min-w-6 border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="page() === 0" (click)="goTo(page() - 1)"><mtx-icon name="chevron-left" /></button>
         <span class="text-xs text-muted px-2">Page {{ page() + 1 }} of {{ totalPages() }}</span>
-        <button class="h-6 min-w-6 border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="page() >= totalPages() - 1" (click)="goTo(page() + 1)"><app-icon name="chevron-right" /></button>
-        <button class="h-6 min-w-6 border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="page() >= totalPages() - 1" (click)="goTo(totalPages() - 1)"><app-icon name="chevron-bar-right" /></button>
+        <button class="h-6 min-w-6 border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="page() >= totalPages() - 1" (click)="goTo(page() + 1)"><mtx-icon name="chevron-right" /></button>
+        <button class="h-6 min-w-6 border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="page() >= totalPages() - 1" (click)="goTo(totalPages() - 1)"><mtx-icon name="chevron-bar-right" /></button>
       </div>
       <select class="h-6 bg-field border border-border rounded-md text-ink" [value]="pageSize()" (change)="setPageSize($event)">
         @for (size of pageSizes; track size) {

@@ -5,7 +5,7 @@ import { ExecutionStatusStore } from '../../core/execution-status.store';
 import { WorkspaceStore } from '../../core/workspace.store';
 
 @Component({
-    selector: 'app-status-bar',
+    selector: 'mtx-status-bar',
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     <footer class="flex items-center gap-3 h-[var(--statusbar-height)] px-3 border-t border-border bg-surface text-xs text-muted">

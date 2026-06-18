@@ -18,21 +18,21 @@ import { TabComponentBase, TabKind } from './tab-component-base';
 type ResultPanel = 'results' | 'messages';
 
 @Component({
-    selector: 'app-query-tab',
+    selector: 'mtx-query-tab',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [SqlEditor, DataGrid, EmptyState, SaveQueryDialog, Icon],
     template: `
     <div class="flex flex-col h-full min-h-0">
       <div class="flex items-center gap-2 py-2 px-3 border-b border-border">
         <button class="inline-flex items-center gap-1 h-[26px] px-3 border border-accent bg-accent text-white rounded-md cursor-pointer disabled:opacity-50 disabled:cursor-default" [disabled]="running()" (click)="run()">
-          <app-icon name="play-fill" /> Run
+          <mtx-icon name="play-fill" /> Run
         </button>
         <button class="inline-flex items-center gap-1 h-[26px] px-2 border border-border bg-field text-ink rounded-md cursor-pointer text-xs enabled:hover:border-border-strong disabled:opacity-50 disabled:cursor-default" [disabled]="running()" (click)="runAll()">
-          <app-icon name="fast-forward-fill" /> Run All
+          <mtx-icon name="fast-forward-fill" /> Run All
         </button>
-        <button class="inline-flex items-center gap-1 h-[26px] px-2 border border-border bg-field text-ink rounded-md cursor-pointer text-xs enabled:hover:border-border-strong disabled:opacity-50 disabled:cursor-default" (click)="format()"><app-icon name="text-indent-left" /> Format</button>
-        <button class="inline-flex items-center gap-1 h-[26px] px-2 border border-border bg-field text-ink rounded-md cursor-pointer text-xs enabled:hover:border-border-strong disabled:opacity-50 disabled:cursor-default" [disabled]="running()" (click)="explain()"><app-icon name="diagram-3" /> Explain</button>
-        <button class="inline-flex items-center gap-1 h-[26px] px-2 border border-border bg-field text-ink rounded-md cursor-pointer text-xs enabled:hover:border-border-strong disabled:opacity-50 disabled:cursor-default" (click)="openSave()"><app-icon name="save" /> Save</button>
+        <button class="inline-flex items-center gap-1 h-[26px] px-2 border border-border bg-field text-ink rounded-md cursor-pointer text-xs enabled:hover:border-border-strong disabled:opacity-50 disabled:cursor-default" (click)="format()"><mtx-icon name="text-indent-left" /> Format</button>
+        <button class="inline-flex items-center gap-1 h-[26px] px-2 border border-border bg-field text-ink rounded-md cursor-pointer text-xs enabled:hover:border-border-strong disabled:opacity-50 disabled:cursor-default" [disabled]="running()" (click)="explain()"><mtx-icon name="diagram-3" /> Explain</button>
+        <button class="inline-flex items-center gap-1 h-[26px] px-2 border border-border bg-field text-ink rounded-md cursor-pointer text-xs enabled:hover:border-border-strong disabled:opacity-50 disabled:cursor-default" (click)="openSave()"><mtx-icon name="save" /> Save</button>
         <span class="flex-1"></span>
         <span class="text-xs text-faint">Active: {{ activeSection().name }}</span>
         @if (stats()) {
@@ -57,7 +57,7 @@ type ResultPanel = 'results' | 'messages';
       }
 
       <div class="h-2/5 min-h-[140px] border-b border-border">
-        <app-sql-editor [(value)]="sql" (cursorLine)="cursorLine.set($event)" />
+        <mtx-sql-editor [(value)]="sql" (cursorLine)="cursorLine.set($event)" />
       </div>
 
       <div class="flex-1 flex flex-col min-h-0">
@@ -86,14 +86,14 @@ type ResultPanel = 'results' | 'messages';
         <div class="flex-1 min-h-0 overflow-auto">
           @if (panel() === 'results') {
             @if (result()) {
-              <app-data-grid
+              <mtx-data-grid
                 [columns]="result()!.columns"
                 [rows]="result()!.rows"
                 [name]="tab().title"
                 (rowSelected)="onRowSelected($event)"
               />
             } @else {
-              <app-empty-state glyph="play-circle" title="No results" hint="Run a query to see rows." />
+              <mtx-empty-state glyph="play-circle" title="No results" hint="Run a query to see rows." />
             }
           } @else {
             <pre class="m-0 p-3 font-mono text-xs text-muted whitespace-pre-wrap">{{ message() }}</pre>
@@ -103,7 +103,7 @@ type ResultPanel = 'results' | 'messages';
     </div>
 
     @if (showSave()) {
-      <app-save-query-dialog
+      <mtx-save-query-dialog
         [defaultName]="tab().title"
         (saved)="saveQuery($event)"
         (closed)="showSave.set(false)"

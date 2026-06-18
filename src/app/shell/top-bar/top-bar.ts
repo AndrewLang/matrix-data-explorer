@@ -5,7 +5,7 @@ import { IconButton } from '../../ui/icon-button/icon-button';
 import { Icon } from '../../ui/icon/icon';
 
 @Component({
-    selector: 'app-top-bar',
+    selector: 'mtx-top-bar',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [IconButton, Icon],
     template: `
@@ -14,32 +14,32 @@ import { Icon } from '../../ui/icon/icon';
       data-tauri-drag-region
     >
       <div class="flex items-center gap-2" data-tauri-drag-region>
-        <app-icon class="text-accent text-base" name="grid-3x3-gap-fill" />
+        <mtx-icon class="text-accent text-base" name="grid-3x3-gap-fill" />
         <span class="font-semibold text-ink">Matrix Data Explorer</span>
       </div>
       <div class="flex items-center gap-2 h-full">
-        <app-icon-button glyph="gear" title="Settings" (pressed)="openSettings.emit()" />
+        <mtx-icon-button glyph="gear" title="Settings" (pressed)="openSettings.emit()" />
         <div class="flex items-stretch h-full">
           <button
             class="flex items-center justify-center w-[46px] h-full border-none bg-transparent text-muted cursor-pointer hover:bg-hover hover:text-ink"
             title="Minimize"
             (click)="minimize()"
           >
-            <app-icon name="dash-lg" />
+            <mtx-icon name="dash-lg" />
           </button>
           <button
             class="flex items-center justify-center w-[46px] h-full border-none bg-transparent text-muted cursor-pointer hover:bg-hover hover:text-ink"
             [title]="maximized() ? 'Restore' : 'Maximize'"
             (click)="toggleMaximize()"
           >
-            <app-icon [name]="maximized() ? 'window-stack' : 'square'" />
+            <mtx-icon [name]="maximized() ? 'window-stack' : 'square'" />
           </button>
           <button
             class="flex items-center justify-center w-[46px] h-full border-none bg-transparent text-muted cursor-pointer hover:bg-danger hover:text-white"
             title="Close"
             (click)="close()"
           >
-            <app-icon name="x-lg" />
+            <mtx-icon name="x-lg" />
           </button>
         </div>
       </div>

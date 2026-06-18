@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 import { ValueViewerBase, ViewerKind } from './value-viewer-base';
 
 @Component({
-    selector: 'app-image-viewer',
+    selector: 'mtx-image-viewer',
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
     @if (src()) {

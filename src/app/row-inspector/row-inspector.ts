@@ -19,7 +19,7 @@ interface InspectorField {
 type FieldMode = 'formatted' | 'raw';
 
 @Component({
-    selector: 'app-row-inspector',
+    selector: 'mtx-row-inspector',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [EmptyState, ValueViewer, Icon],
     host: { class: 'block h-full overflow-auto' },
@@ -28,8 +28,8 @@ type FieldMode = 'formatted' | 'raw';
       <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-border">
         <span class="text-xs text-muted">Row {{ position() }} of {{ total() }}</span>
         <div class="flex items-center gap-2">
-          <button class="h-7 min-w-7 flex items-center justify-center border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="!canPrev()" (click)="prev()"><app-icon name="chevron-left" /></button>
-          <button class="h-7 min-w-7 flex items-center justify-center border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="!canNext()" (click)="next()"><app-icon name="chevron-right" /></button>
+          <button class="h-7 min-w-7 flex items-center justify-center border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="!canPrev()" (click)="prev()"><mtx-icon name="chevron-left" /></button>
+          <button class="h-7 min-w-7 flex items-center justify-center border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="!canNext()" (click)="next()"><mtx-icon name="chevron-right" /></button>
         </div>
       </div>
       <div class="px-4">
@@ -59,12 +59,12 @@ type FieldMode = 'formatted' | 'raw';
                     >Raw</button>
                   </div>
                   <button class="h-7 min-w-7 flex items-center justify-center border-none bg-transparent text-muted cursor-pointer hover:text-ink" title="Copy value" (click)="copy(field.display)">
-                    <app-icon name="copy" />
+                    <mtx-icon name="copy" />
                   </button>
                 </div>
               </div>
               @if (modeOf(field.name) === 'formatted') {
-                <app-value-viewer
+                <mtx-value-viewer
                   [value]="field.value"
                   [dataType]="field.dataType"
                   [forced]="field.kind"
@@ -85,7 +85,7 @@ type FieldMode = 'formatted' | 'raw';
                   [class.text-ink]="field.value !== null"
                 >{{ field.display }}</div>
                 <button class="h-6 min-w-6 flex items-center justify-center border-none bg-transparent text-muted cursor-pointer hover:text-ink shrink-0" title="Copy value" (click)="copy(field.display)">
-                  <app-icon name="copy" />
+                  <mtx-icon name="copy" />
                 </button>
               </div>
             }
@@ -93,7 +93,7 @@ type FieldMode = 'formatted' | 'raw';
         }
       </div>
     } @else {
-      <app-empty-state glyph="table" title="No row selected" hint="Select a row to inspect it." />
+      <mtx-empty-state glyph="table" title="No row selected" hint="Select a row to inspect it." />
     }
   `,
 })

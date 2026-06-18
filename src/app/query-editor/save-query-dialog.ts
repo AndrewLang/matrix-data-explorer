@@ -9,11 +9,11 @@ export interface SaveQueryRequest {
 }
 
 @Component({
-    selector: 'app-save-query-dialog',
+    selector: 'mtx-save-query-dialog',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DialogShell],
     template: `
-    <app-dialog-shell title="Save Query" subtitle="Store this script under the data source" (dismissed)="closed.emit()">
+    <mtx-dialog-shell title="Save Query" subtitle="Store this script under the data source" (dismissed)="closed.emit()">
       <div class="flex flex-col gap-3 min-w-[360px]">
         <label class="flex flex-col gap-1">
           <span class="text-xs text-muted">Name</span>
@@ -32,7 +32,7 @@ export interface SaveQueryRequest {
         <button class="btn btn-ghost" (click)="closed.emit()">Cancel</button>
         <button class="btn btn-primary" [disabled]="!name().trim()" (click)="confirm()">Save</button>
       </div>
-    </app-dialog-shell>
+    </mtx-dialog-shell>
   `,
 })
 export class SaveQueryDialog {

@@ -9,22 +9,22 @@ import { EmptyState } from '../ui/empty-state/empty-state';
 import { TabComponentBase, TabKind } from './tab-component-base';
 
 @Component({
-    selector: 'app-table-tab',
+    selector: 'mtx-table-tab',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DataGrid, EmptyState],
     host: { class: 'block h-full' },
     template: `
     @if (error()) {
-      <app-empty-state glyph="exclamation-triangle" title="Query failed" [hint]="error()!" />
+      <mtx-empty-state glyph="exclamation-triangle" title="Query failed" [hint]="error()!" />
     } @else if (result()) {
-      <app-data-grid
+      <mtx-data-grid
         [columns]="result()!.columns"
         [rows]="result()!.rows"
         [name]="tab().title"
         (rowSelected)="onRowSelected($event)"
       />
     } @else {
-      <app-empty-state glyph="hourglass-split" title="Loading…" hint="Fetching rows." />
+      <mtx-empty-state glyph="hourglass-split" title="Loading…" hint="Fetching rows." />
     }
   `,
 })

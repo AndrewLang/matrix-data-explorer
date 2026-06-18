@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { Icon } from '../icon/icon';
 
 @Component({
-    selector: 'app-dialog-shell',
+    selector: 'mtx-dialog-shell',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [Icon],
     host: { class: 'fixed inset-0 z-[100] flex items-center justify-center' },
@@ -25,7 +25,7 @@ import { Icon } from '../icon/icon';
           class="border-none bg-transparent text-muted text-[14px] cursor-pointer hover:text-ink"
           (click)="dismissed.emit()"
         >
-          <app-icon name="x-lg" />
+          <mtx-icon name="x-lg" />
         </button>
       </header>
       <div class="flex-1 min-h-0 overflow-auto p-4">

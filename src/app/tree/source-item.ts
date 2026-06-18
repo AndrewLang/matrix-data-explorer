@@ -18,17 +18,17 @@ import { TreeView } from './tree-view';
 type UnlockNeed = 'locked' | 'uninitialized' | null;
 
 @Component({
-    selector: 'app-source-item',
+    selector: 'mtx-source-item',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [StatusDot, TreeView, Icon, ContextMenu, ConnectionDialog, DialogShell],
     template: `
     <div class="border-b border-border">
       <div class="group flex items-center gap-2 h-[30px] px-2 cursor-pointer text-ink hover:bg-hover" (click)="toggle()" (contextmenu)="openMenu($event)">
-        <app-icon class="w-3 text-center text-[10px] text-faint" [name]="expanded() ? 'caret-down-fill' : 'caret-right-fill'" />
-        <app-status-dot [state]="connState()" />
+        <mtx-icon class="w-3 text-center text-[10px] text-faint" [name]="expanded() ? 'caret-down-fill' : 'caret-right-fill'" />
+        <mtx-status-dot [state]="connState()" />
         <span class="flex-1 truncate text-[13px]">{{ source().name }}</span>
         <button class="border-none bg-transparent text-muted cursor-pointer invisible group-hover:visible hover:text-accent" title="New query" (click)="openQuery($event)">
-          <app-icon name="lightning-charge-fill" />
+          <mtx-icon name="lightning-charge-fill" />
         </button>
       </div>
 
@@ -49,7 +49,7 @@ type UnlockNeed = 'locked' | 'uninitialized' | null;
         } @else if (error()) {
           <p class="m-0 p-2 text-xs text-danger">{{ error() }}</p>
         } @else if (connState() === 'connected') {
-          <app-tree-view
+          <mtx-tree-view
             [roots]="roots()"
             [loadChildren]="loadChildren"
             (activated)="onActivate($event)"
@@ -61,7 +61,7 @@ type UnlockNeed = 'locked' | 'uninitialized' | null;
                 <div class="py-0.5 px-3 text-[11px] text-muted">{{ group.folder }}</div>
                 @for (query of group.queries; track query.id) {
                   <div class="py-0.5 pl-6 pr-3 text-xs text-ink cursor-pointer hover:bg-hover" (click)="openSaved(query)">
-                    <app-icon name="bookmark" /> {{ query.name }}
+                    <mtx-icon name="bookmark" /> {{ query.name }}
                   </div>
                 }
               }
@@ -72,7 +72,7 @@ type UnlockNeed = 'locked' | 'uninitialized' | null;
     </div>
 
     @if (menuOpen()) {
-      <app-context-menu
+      <mtx-context-menu
         [x]="menuX()"
         [y]="menuY()"
         [items]="menuItems()"
@@ -82,7 +82,7 @@ type UnlockNeed = 'locked' | 'uninitialized' | null;
     }
 
     @if (showEdit() && editDetail()) {
-      <app-connection-dialog
+      <mtx-connection-dialog
         [editSource]="editDetail()"
         (saved)="onEdited()"
         (closed)="showEdit.set(false)"
@@ -90,7 +90,7 @@ type UnlockNeed = 'locked' | 'uninitialized' | null;
     }
 
     @if (showConfirm()) {
-      <app-dialog-shell
+      <mtx-dialog-shell
         title="Remove data source"
         [subtitle]="'Remove ' + source().name + '?'"
         (dismissed)="showConfirm.set(false)"
@@ -102,7 +102,7 @@ type UnlockNeed = 'locked' | 'uninitialized' | null;
           <button type="button" class="btn btn-ghost" (click)="showConfirm.set(false)">Cancel</button>
           <button type="button" class="btn btn-danger" (click)="confirmRemove()">Remove</button>
         </div>
-      </app-dialog-shell>
+      </mtx-dialog-shell>
     }
   `,
 })

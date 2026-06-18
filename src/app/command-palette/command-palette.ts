@@ -15,7 +15,7 @@ import { UiStore } from '../core/ui.store';
 import { Command } from '../models/command';
 
 @Component({
-    selector: 'app-command-palette',
+    selector: 'mtx-command-palette',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'fixed inset-0 z-[100]' },
     template: `

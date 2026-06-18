@@ -16,7 +16,7 @@ import type * as Monaco from 'monaco-editor';
 import { MonacoLoaderService } from './monaco-loader.service';
 
 @Component({
-    selector: 'app-sql-editor',
+    selector: 'mtx-sql-editor',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'block h-full' },
     template: `<div #host class="h-full w-full"></div>`,

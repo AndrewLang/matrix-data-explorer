@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, output } from '@angular/core';
 
 @Component({
-    selector: 'app-splitter',
+    selector: 'mtx-splitter',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         class: 'shrink-0 self-stretch w-1 cursor-col-resize bg-border/0 hover:bg-accent transition-colors',

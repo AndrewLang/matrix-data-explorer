@@ -9,25 +9,25 @@ import { ViewerKindResolver } from './viewer-kind';
 import { XmlViewer } from './xml-viewer';
 
 @Component({
-    selector: 'app-value-viewer',
+    selector: 'mtx-value-viewer',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [JsonViewer, XmlViewer, TextViewer, ImageViewer, BinaryViewer],
     template: `
     @switch (kind()) {
       @case ('json') {
-        <app-json-viewer [value]="value()" />
+        <mtx-json-viewer [value]="value()" />
       }
       @case ('xml') {
-        <app-xml-viewer [value]="value()" />
+        <mtx-xml-viewer [value]="value()" />
       }
       @case ('image') {
-        <app-image-viewer [value]="value()" />
+        <mtx-image-viewer [value]="value()" />
       }
       @case ('binary') {
-        <app-binary-viewer [value]="value()" />
+        <mtx-binary-viewer [value]="value()" />
       }
       @default {
-        <app-text-viewer [value]="value()" />
+        <mtx-text-viewer [value]="value()" />
       }
     }
   `,
