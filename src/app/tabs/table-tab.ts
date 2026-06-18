@@ -60,6 +60,6 @@ export class TableTab extends TabComponentBase implements OnInit {
     }
 
     onRowSelected(selection: RowSelection): void {
-        this.selection.select(selection.columns, selection.rows, selection.index);
+        this.selection.select(this.tab().id, selection.columns, selection.rows, selection.index);
     }
 }

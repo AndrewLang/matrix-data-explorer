@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 
 import { DataSourceService } from '../core/data-source.service';
 import { ExecutionStatusStore } from '../core/execution-status.store';
 import { SavedQueryService } from '../core/saved-query.service';
 import { RowSelection, SelectionStore } from '../core/selection.store';
+import { WorkspaceStore } from '../core/workspace.store';
 import { DataGrid } from '../data-grid/data-grid';
 import { QueryResult } from '../models/query';
 import { QueryScript } from '../query-editor/query-script';
@@ -118,6 +119,7 @@ export class QueryTab extends TabComponentBase implements OnInit {
     private readonly formatter = inject(SqlFormatterService);
     private readonly status = inject(ExecutionStatusStore);
     private readonly savedQueries = inject(SavedQueryService);
+    private readonly workspace = inject(WorkspaceStore);
 
     readonly sql = signal('SELECT 1;');
     readonly cursorLine = signal(0);
@@ -147,6 +149,20 @@ export class QueryTab extends TabComponentBase implements OnInit {
 
     run(): void {
         void this.execute(this.boundActive());
+    }
+
+    @HostListener('document:keydown', ['$event'])
+    onKeydown(event: KeyboardEvent): void {
+        if (event.key !== 'F5') {
+            return;
+        }
+        if (this.workspace.activeTabId() !== this.tab().id) {
+            return;
+        }
+        event.preventDefault();
+        if (!this.running()) {
+            this.run();
+        }
     }
 
     async runAll(): Promise<void> {
@@ -217,7 +233,7 @@ export class QueryTab extends TabComponentBase implements OnInit {
     }
 
     onRowSelected(selection: RowSelection): void {
-        this.selection.select(selection.columns, selection.rows, selection.index);
+        this.selection.select(this.tab().id, selection.columns, selection.rows, selection.index);
     }
 
     private boundActive(): string {

@@ -1,23 +1,23 @@
 @import "tailwindcss";
 
 @theme {
-    --color-canvas: #0d1117;
-    --color-surface: #11161d;
-    --color-panel: #0f141a;
-    --color-hover: #1b2230;
-    --color-active: #1f6feb22;
-    --color-field: #0b0f14;
-    --color-border: #1f2630;
-    --color-border-strong: #2a3340;
-    --color-ink: #c9d1d9;
-    --color-muted: #8b949e;
-    --color-faint: #6e7681;
-    --color-accent: #2f81f7;
-    --color-accent-hover: #4b96ff;
-    --color-success: #3fb950;
-    --color-warning: #d29922;
-    --color-danger: #f85149;
-    --color-null: #6e7681;
+    --color-canvas: #0b1220;
+    --color-surface: #1a2333;
+    --color-panel: #111827;
+    --color-hover: #202c3f;
+    --color-active: #1e3a5f;
+    --color-field: #0b1220;
+    --color-border: #243244;
+    --color-border-strong: #2a3a4f;
+    --color-ink: #f3f4f6;
+    --color-muted: #9ca3af;
+    --color-faint: #6b7280;
+    --color-accent: #3b82f6;
+    --color-accent-hover: #60a5fa;
+    --color-success: #22c55e;
+    --color-warning: #f59e0b;
+    --color-danger: #ef4444;
+    --color-null: #6b7280;
 
     --font-ui: "Segoe UI", system-ui, -apple-system, sans-serif;
     --font-mono: "Cascadia Code", "Consolas", "Courier New", monospace;
@@ -105,6 +105,7 @@
 
     .control:focus {
         @apply border-accent;
+        box-shadow: 0 0 0 1px var(--color-accent);
     }
 
     .control::placeholder {
@@ -139,6 +140,18 @@
 
     .btn-danger {
         @apply bg-danger border border-danger text-white;
+    }
+
+    .grid-row:nth-child(even) {
+        background-color: color-mix(in srgb, var(--color-ink) 2%, transparent);
+    }
+
+    .grid-row:hover {
+        background-color: var(--color-hover);
+    }
+
+    .grid-row.is-selected {
+        background-color: var(--color-active);
     }
 }
 

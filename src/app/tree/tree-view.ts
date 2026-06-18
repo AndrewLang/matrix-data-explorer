@@ -33,7 +33,7 @@ interface VisibleRow {
       @for (row of rows(); track row.node.model.id) {
         <li
           class="flex items-center gap-1 h-[26px] pr-2 cursor-pointer text-muted text-[13px] whitespace-nowrap hover:bg-hover hover:text-ink"
-          [style.paddingLeft.px]="8 + row.node.depth * 14"
+          [style.paddingLeft.px]="16 + row.node.depth * 16"
           (click)="onRow(row.node)"
         >
           <span class="w-3 text-center text-[10px] text-faint">
@@ -41,7 +41,7 @@ interface VisibleRow {
               <app-icon [name]="row.node.expanded ? 'caret-down-fill' : 'caret-right-fill'" />
             }
           </span>
-          <app-icon class="w-4 text-center" [name]="glyphFor(row.node)" />
+          <app-icon class="w-4 text-center mr-1" [name]="glyphFor(row.node)" />
           <span class="truncate min-w-0">{{ row.node.model.label }}</span>
           @if (row.node.loading) {
             <span class="text-faint"><app-icon name="arrow-repeat" /></span>

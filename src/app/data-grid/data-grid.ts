@@ -53,8 +53,8 @@ import { ExportFormat, ExportService } from './export.service';
         <tbody>
           @for (row of pageRows(); track $index) {
             <tr
-              class="hover:bg-hover"
-              [class.bg-active]="absoluteIndex($index) === selectedIndex()"
+              class="grid-row cursor-pointer"
+              [class.is-selected]="absoluteIndex($index) === selectedIndex()"
               (click)="selectRow($index)"
             >
               <td class="py-1 px-2 border-b border-border border-r border-border text-faint text-right bg-surface select-none">{{ rowOffset() + $index + 1 }}</td>

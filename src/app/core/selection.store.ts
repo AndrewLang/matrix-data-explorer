@@ -1,6 +1,7 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 
 import { ResultColumn } from '../models/query';
+import { WorkspaceStore } from './workspace.store';
 
 export interface RowSelection {
     columns: ResultColumn[];
@@ -10,20 +11,28 @@ export interface RowSelection {
 
 @Injectable({ providedIn: 'root' })
 export class SelectionStore {
-    private readonly state = signal<RowSelection | null>(null);
+    private readonly workspace = inject(WorkspaceStore);
+    private readonly state = signal<Record<string, RowSelection>>({});
 
-    readonly selection = this.state.asReadonly();
+    readonly selection = computed(() => {
+        const tabId = this.workspace.activeTabId();
+        return tabId ? this.state()[tabId] ?? null : null;
+    });
     readonly current = computed(() => {
-        const selection = this.state();
+        const selection = this.selection();
         return selection ? selection.rows[selection.index] ?? null : null;
     });
 
-    select(columns: ResultColumn[], rows: unknown[][], index: number): void {
-        this.state.set({ columns, rows, index });
+    select(tabId: string, columns: ResultColumn[], rows: unknown[][], index: number): void {
+        this.state.update((map) => ({ ...map, [tabId]: { columns, rows, index } }));
     }
 
     move(delta: number): void {
-        const selection = this.state();
+        const tabId = this.workspace.activeTabId();
+        if (!tabId) {
+            return;
+        }
+        const selection = this.state()[tabId];
         if (!selection) {
             return;
         }
@@ -31,10 +40,14 @@ export class SelectionStore {
         if (index < 0 || index >= selection.rows.length) {
             return;
         }
-        this.state.set({ ...selection, index });
+        this.state.update((map) => ({ ...map, [tabId]: { ...selection, index } }));
     }
 
-    clear(): void {
-        this.state.set(null);
+    clearTab(tabId: string): void {
+        this.state.update((map) => {
+            const next = { ...map };
+            delete next[tabId];
+            return next;
+        });
     }
 }

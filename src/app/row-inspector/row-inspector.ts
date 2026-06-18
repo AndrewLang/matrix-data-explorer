@@ -25,15 +25,17 @@ type FieldMode = 'formatted' | 'raw';
     host: { class: 'block h-full overflow-auto' },
     template: `
     @if (fields()) {
-      <div class="flex items-center justify-center gap-2 p-2 border-b border-border">
-        <button class="h-6 min-w-6 border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="!canPrev()" (click)="prev()"><app-icon name="chevron-left" /></button>
+      <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-border">
         <span class="text-xs text-muted">Row {{ position() }} of {{ total() }}</span>
-        <button class="h-6 min-w-6 border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="!canNext()" (click)="next()"><app-icon name="chevron-right" /></button>
+        <div class="flex items-center gap-2">
+          <button class="h-6 min-w-6 border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="!canPrev()" (click)="prev()"><app-icon name="chevron-left" /></button>
+          <button class="h-6 min-w-6 border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="!canNext()" (click)="next()"><app-icon name="chevron-right" /></button>
+        </div>
       </div>
-      <div class="p-2">
+      <div class="px-4 py-2">
         @for (field of fields()!; track field.name) {
-          <div class="py-2 border-b border-border">
-            <div class="flex items-center gap-2 mb-1">
+          <div class="py-3 border-b border-border">
+            <div class="flex items-center gap-2 mb-2">
               <span class="font-semibold text-ink text-xs">{{ field.name }}</span>
               <span class="text-faint text-[11px] mr-auto">{{ field.dataType }}</span>
               @if (field.rich) {

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, HostListener, OnInit, inject } from
 
 import { CommandPalette } from '../../command-palette/command-palette';
 import { AppHealthService } from '../../core/app-health.service';
+import { SelectionStore } from '../../core/selection.store';
 import { SettingsService } from '../../core/settings.service';
 import { UiStore } from '../../core/ui.store';
 import { WorkspaceStore } from '../../core/workspace.store';
@@ -9,14 +10,13 @@ import { SettingsDialog } from '../../settings/settings-dialog';
 import { Splitter } from '../../ui/splitter/splitter';
 import { Center } from '../center/center';
 import { LeftPane } from '../left-pane/left-pane';
-import { RightPane } from '../right-pane/right-pane';
 import { StatusBar } from '../status-bar/status-bar';
 import { TopBar } from '../top-bar/top-bar';
 
 @Component({
     selector: 'app-shell',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [TopBar, LeftPane, Center, RightPane, StatusBar, SettingsDialog, CommandPalette, Splitter],
+    imports: [TopBar, LeftPane, Center, StatusBar, SettingsDialog, CommandPalette, Splitter],
     template: `
     <div class="flex flex-col h-screen">
       <app-top-bar (openSettings)="ui.openSettings()" />
@@ -24,8 +24,6 @@ import { TopBar } from '../top-bar/top-bar';
         <app-left-pane [style.flexBasis.px]="ui.leftPaneWidth()" />
         <app-splitter (resize)="ui.resizeLeft($event)" />
         <app-center />
-        <app-splitter (resize)="ui.resizeRight(-$event)" />
-        <app-right-pane [style.flexBasis.px]="ui.rightPaneWidth()" />
       </div>
       <app-status-bar />
     </div>
@@ -42,6 +40,7 @@ export class AppShell implements OnInit {
     private readonly health = inject(AppHealthService);
     private readonly settings = inject(SettingsService);
     private readonly workspace = inject(WorkspaceStore);
+    private readonly selection = inject(SelectionStore);
     readonly ui = inject(UiStore);
 
     ngOnInit(): void {
@@ -61,6 +60,25 @@ export class AppShell implements OnInit {
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'p') {
             event.preventDefault();
             this.ui.togglePalette();
+            return;
         }
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'w') {
+            event.preventDefault();
+            this.closeActiveTab();
+        }
+    }
+
+    private closeActiveTab(): void {
+        const activeId = this.workspace.activeTabId();
+        if (!activeId) {
+            return;
+        }
+        this.workspace.closeTab(activeId);
+        this.selection.clearTab(activeId);
+    }
+
+    @HostListener('document:contextmenu', ['$event'])
+    onContextMenu(event: MouseEvent): void {
+        event.preventDefault();
     }
 }

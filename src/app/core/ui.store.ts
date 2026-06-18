@@ -11,6 +11,7 @@ export class UiStore {
     readonly paletteOpen = signal(false);
     readonly leftPaneWidth = signal(280);
     readonly rightPaneWidth = signal(360);
+    readonly rightPaneCollapsed = signal(false);
 
     resizeLeft(delta: number): void {
         this.leftPaneWidth.update((width) =>
@@ -22,6 +23,10 @@ export class UiStore {
         this.rightPaneWidth.update((width) =>
             this.clamp(width + delta, UiStore.RIGHT_MIN, UiStore.RIGHT_MAX),
         );
+    }
+
+    toggleRightPane(): void {
+        this.rightPaneCollapsed.update((collapsed) => !collapsed);
     }
 
     private clamp(value: number, min: number, max: number): number {

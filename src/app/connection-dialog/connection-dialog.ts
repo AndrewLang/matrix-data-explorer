@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 
 import { DataSourceService } from '../core/data-source.service';
+import { ProviderIconService } from '../core/provider-icon.service';
 import { VaultService } from '../core/vault.service';
 import { DataSourceDetail, ProviderInfo } from '../models/data-source';
 import { DialogShell } from '../ui/dialog-shell/dialog-shell';
@@ -46,7 +47,7 @@ type TestState = 'idle' | 'testing' | 'success' | 'error';
               [class.pointer-events-none]="isEdit() && provider.kind !== selectedKind()"
               (click)="selectProvider(provider)"
             >
-              <app-icon class="text-base" [name]="glyphFor(provider.kind)" />
+              <app-icon class="text-base" [name]="icons.glyphFor(provider.kind)" />
               <span>{{ provider.displayName }}</span>
             </li>
           }
@@ -121,6 +122,7 @@ type TestState = 'idle' | 'testing' | 'success' | 'error';
 export class ConnectionDialog implements OnInit {
     private readonly dataSource = inject(DataSourceService);
     private readonly vault = inject(VaultService);
+    readonly icons = inject(ProviderIconService);
 
     readonly saved = output<void>();
     readonly closed = output<void>();
@@ -248,35 +250,6 @@ export class ConnectionDialog implements OnInit {
         } catch (error) {
             this.testState.set('error');
             this.testMessage.set(String(error));
-        }
-    }
-
-    glyphFor(kind: string): string {
-        switch (kind) {
-            case 'postgres':
-                return 'database';
-            case 'sqlserver':
-                return 'database-fill';
-            case 'mysql':
-                return 'database-gear';
-            case 'sqlite':
-                return 'file-earmark-binary';
-            case 'mongodb':
-                return 'tree';
-            case 'redis':
-                return 'hdd-stack';
-            case 'docker':
-                return 'box-seam';
-            case 'ssh':
-                return 'terminal';
-            case 'azureblob':
-                return 'cloud';
-            case 's3':
-                return 'bucket';
-            case 'elasticsearch':
-                return 'search';
-            default:
-                return 'hdd-network';
         }
     }
 }
