@@ -13,6 +13,7 @@ import { SqlEditor } from '../query-editor/sql-editor';
 import { SqlFormatterService } from '../query-editor/sql-formatter.service';
 import { EmptyState } from '../ui/empty-state/empty-state';
 import { Icon } from '../ui/icon/icon';
+import { Splitter } from '../ui/splitter/splitter';
 import { TabComponentBase, TabKind } from './tab-component-base';
 
 type ResultPanel = 'results' | 'messages';
@@ -20,7 +21,7 @@ type ResultPanel = 'results' | 'messages';
 @Component({
     selector: 'mtx-query-tab',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [SqlEditor, DataGrid, EmptyState, SaveQueryDialog, Icon],
+    imports: [SqlEditor, DataGrid, EmptyState, SaveQueryDialog, Icon, Splitter],
     template: `
     <div class="flex flex-col h-full min-h-0">
       <div class="flex items-center gap-2 py-2 px-3 border-b border-border">
@@ -56,9 +57,11 @@ type ResultPanel = 'results' | 'messages';
         </div>
       }
 
-      <div class="h-2/5 min-h-[140px] border-b border-border">
+      <div class="shrink-0 min-h-[120px] border-b border-border" [style.flexBasis.px]="editorHeight()">
         <mtx-sql-editor [(value)]="sql" (cursorLine)="cursorLine.set($event)" />
       </div>
+
+      <mtx-splitter orientation="horizontal" (resize)="resizeEditor($event)" />
 
       <div class="flex-1 flex flex-col min-h-0">
         <div class="flex border-b border-border">
@@ -130,6 +133,7 @@ export class QueryTab extends TabComponentBase implements OnInit {
     readonly running = signal(false);
     readonly showSave = signal(false);
     readonly variableValues = signal<Record<string, string>>({});
+    readonly editorHeight = signal(240);
 
     readonly sections = computed(() => QueryScript.sections(this.sql()));
     readonly activeSection = computed(() => QueryScript.sectionAt(this.sql(), this.cursorLine()));
@@ -149,6 +153,10 @@ export class QueryTab extends TabComponentBase implements OnInit {
 
     run(): void {
         void this.execute(this.boundActive());
+    }
+
+    resizeEditor(delta: number): void {
+        this.editorHeight.update((height) => Math.min(900, Math.max(120, height + delta)));
     }
 
     @HostListener('document:keydown', ['$event'])

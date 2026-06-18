@@ -1,10 +1,12 @@
-import { ChangeDetectionStrategy, Component, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+
+export type SplitterOrientation = 'vertical' | 'horizontal';
 
 @Component({
     selector: 'mtx-splitter',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
-        class: 'shrink-0 self-stretch w-1 cursor-col-resize bg-border/0 hover:bg-accent transition-colors',
+        '[class]': 'hostClass()',
         '(pointerdown)': 'onPointerDown($event)',
         '(pointermove)': 'onPointerMove($event)',
         '(pointerup)': 'onPointerUp($event)',
@@ -13,14 +15,21 @@ import { ChangeDetectionStrategy, Component, output } from '@angular/core';
     template: '',
 })
 export class Splitter {
+    readonly orientation = input<SplitterOrientation>('vertical');
     readonly resize = output<number>();
 
+    readonly hostClass = computed(() =>
+        this.orientation() === 'horizontal'
+            ? 'shrink-0 self-stretch h-1 cursor-row-resize bg-border/0 hover:bg-accent transition-colors'
+            : 'shrink-0 self-stretch w-1 cursor-col-resize bg-border/0 hover:bg-accent transition-colors',
+    );
+
     private dragging = false;
-    private lastX = 0;
+    private last = 0;
 
     onPointerDown(event: PointerEvent): void {
         this.dragging = true;
-        this.lastX = event.clientX;
+        this.last = this.position(event);
         (event.target as HTMLElement).setPointerCapture(event.pointerId);
         event.preventDefault();
     }
@@ -29,8 +38,9 @@ export class Splitter {
         if (!this.dragging) {
             return;
         }
-        const delta = event.clientX - this.lastX;
-        this.lastX = event.clientX;
+        const current = this.position(event);
+        const delta = current - this.last;
+        this.last = current;
         if (delta !== 0) {
             this.resize.emit(delta);
         }
@@ -45,5 +55,9 @@ export class Splitter {
         if (target.hasPointerCapture(event.pointerId)) {
             target.releasePointerCapture(event.pointerId);
         }
+    }
+
+    private position(event: PointerEvent): number {
+        return this.orientation() === 'horizontal' ? event.clientY : event.clientX;
     }
 }

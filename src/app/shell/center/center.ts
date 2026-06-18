@@ -17,6 +17,7 @@ import { RightPane } from '../right-pane/right-pane';
     host: { class: 'flex flex-1 min-w-0 min-h-0' },
     template: `
     <main class="flex flex-col flex-1 min-w-0 bg-canvas">
+    @if (tabs().length) {
       <div class="flex items-stretch h-9 border-b border-border bg-surface overflow-x-auto">
         @for (tab of tabs(); track tab.id) {
           <div
@@ -39,28 +40,28 @@ import { RightPane } from '../right-pane/right-pane';
             </button>
           </div>
         }
-        @if (tabs().length) {
-          <button
+
+        <button
             class="self-center ml-1 h-6 min-w-6 border-none bg-transparent text-muted cursor-pointer rounded-md hover:bg-hover hover:text-ink"
             title="New query"
             (click)="newQuery()"
-          >
+            >
             <mtx-icon name="plus-lg" />
-          </button>
-          <span class="flex-1"></span>
-          <button
+        </button>
+        <span class="flex-1"></span>
+        <button
             class="self-center mr-1 h-6 min-w-6 border-none bg-transparent cursor-pointer rounded-md hover:bg-hover hover:text-ink"
             [class.text-accent]="!ui.rightPaneCollapsed()"
             [class.text-muted]="ui.rightPaneCollapsed()"
             [title]="ui.rightPaneCollapsed() ? 'Show row details' : 'Hide row details'"
             (click)="ui.toggleRightPane()"
-          >
+            >
             <mtx-icon name="layout-sidebar-inset-reverse" />
-          </button>
-        } @else {
-          <span class="self-center px-3 text-faint text-xs">No open tabs</span>
-        }
+        </button>
+
       </div>
+    }
+
       <div class="flex flex-1 min-h-0">
         <div class="relative flex flex-1 min-w-0 min-h-0">
           @if (!tabs().length) {
