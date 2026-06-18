@@ -120,10 +120,74 @@ impl RedisConnection {
 
     fn root() -> Vec<TreeNode> {
         vec![
-            TreeNode::branch(KEYS_FOLDER, TreeNodeKind::Folder, "Keys"),
+            TreeNode::leaf(KEYS_FOLDER, TreeNodeKind::Table, "Keys"),
             TreeNode::branch(STREAMS_FOLDER, TreeNodeKind::Folder, "Streams"),
             TreeNode::branch(PUBSUB_FOLDER, TreeNodeKind::Folder, "Pub/Sub"),
         ]
+    }
+
+    async fn all_keys(&self, limit: u32) -> Result<QueryResult> {
+        let mut connection = self.connection.clone();
+        let started = Instant::now();
+        let mut cursor: u64 = 0;
+        let mut rows: Vec<Vec<Value>> = Vec::new();
+        loop {
+            let (next, keys): (u64, Vec<String>) = redis::cmd("SCAN")
+                .arg(cursor)
+                .arg("MATCH")
+                .arg("*")
+                .arg("COUNT")
+                .arg(SCAN_LIMIT)
+                .query_async(&mut connection)
+                .await?;
+            for key in keys {
+                rows.push(vec![Value::String(key)]);
+                if rows.len() as u32 >= limit {
+                    break;
+                }
+            }
+            cursor = next;
+            if cursor == 0 || rows.len() as u32 >= limit {
+                break;
+            }
+        }
+        let elapsed = started.elapsed().as_millis();
+        let columns = vec![ResultColumn {
+            name: "key".to_owned(),
+            data_type: "string".to_owned(),
+        }];
+        Ok(QueryResult::new(columns, rows, elapsed))
+    }
+
+    async fn key_value(&self, key: &str) -> Result<QueryResult> {
+        let mut connection = self.connection.clone();
+        let started = Instant::now();
+        let kind: String = redis::cmd("TYPE").arg(key).query_async(&mut connection).await?;
+        let value: RedisValue = match kind.as_str() {
+            "list" => {
+                redis::cmd("LRANGE")
+                    .arg(key)
+                    .arg(0)
+                    .arg(-1)
+                    .query_async(&mut connection)
+                    .await?
+            }
+            "set" => redis::cmd("SMEMBERS").arg(key).query_async(&mut connection).await?,
+            "zset" => {
+                redis::cmd("ZRANGE")
+                    .arg(key)
+                    .arg(0)
+                    .arg(-1)
+                    .arg("WITHSCORES")
+                    .query_async(&mut connection)
+                    .await?
+            }
+            "hash" => redis::cmd("HGETALL").arg(key).query_async(&mut connection).await?,
+            _ => redis::cmd("GET").arg(key).query_async(&mut connection).await?,
+        };
+        let elapsed = started.elapsed().as_millis();
+        let (columns, rows) = Self::render(value);
+        Ok(QueryResult::new(columns, rows, elapsed))
     }
 
     async fn scan_keys(&self, type_filter: Option<&str>) -> Result<Vec<TreeNode>> {
@@ -210,11 +274,20 @@ impl DataSourceConnection for RedisConnection {
     async fn tree(&self, node_path: &[String]) -> Result<Vec<TreeNode>> {
         match node_path {
             [] => Ok(Self::root()),
-            [folder] if folder == KEYS_FOLDER => self.scan_keys(None).await,
             [folder] if folder == STREAMS_FOLDER => self.scan_keys(Some("stream")).await,
             [folder] if folder == PUBSUB_FOLDER => self.channels().await,
             _ => Ok(Vec::new()),
         }
+    }
+
+    async fn preview(&self, target: &str, _database: Option<&str>, limit: u32) -> Result<QueryResult> {
+        if target == KEYS_FOLDER {
+            return self.all_keys(limit).await;
+        }
+        if let Some(key) = target.strip_prefix("key:") {
+            return self.key_value(key).await;
+        }
+        self.all_keys(limit).await
     }
 
     async fn execute(&self, script: &str, _database: Option<&str>) -> Result<QueryResult> {
