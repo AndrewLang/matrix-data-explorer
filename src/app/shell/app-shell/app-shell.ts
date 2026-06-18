@@ -64,7 +64,11 @@ export class AppShell implements OnInit {
         }
         if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'w') {
             event.preventDefault();
-            this.closeActiveTab();
+            if (event.shiftKey) {
+                this.closeAllTabs();
+            } else {
+                this.closeActiveTab();
+            }
         }
     }
 
@@ -75,6 +79,11 @@ export class AppShell implements OnInit {
         }
         this.workspace.closeTab(activeId);
         this.selection.clearTab(activeId);
+    }
+
+    private closeAllTabs(): void {
+        this.workspace.closeAll();
+        this.selection.clearAll();
     }
 
     @HostListener('document:contextmenu', ['$event'])

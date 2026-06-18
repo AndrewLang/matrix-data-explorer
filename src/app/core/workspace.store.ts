@@ -59,6 +59,12 @@ export class WorkspaceStore {
         this.persist();
     }
 
+    closeAll(): void {
+        this.tabState.set([]);
+        this.activeState.set(null);
+        this.persist();
+    }
+
     setActive(id: string): void {
         this.activeState.set(id);
         this.persist();

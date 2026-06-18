@@ -50,4 +50,8 @@ export class SelectionStore {
             return next;
         });
     }
+
+    clearAll(): void {
+        this.state.set({});
+    }
 }
