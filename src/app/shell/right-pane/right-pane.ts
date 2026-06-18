@@ -11,9 +11,9 @@ import { IconButton } from '../../ui/icon-button/icon-button';
     host: { class: 'flex flex-[0_0_auto] min-h-0' },
     template: `
     <aside class="flex flex-col flex-1 min-w-0 border-l border-border bg-panel">
-      <div class="flex items-center justify-between h-9 px-3 border-b border-border">
-        <span class="font-semibold text-ink">Row Details</span>
-        <app-icon-button glyph="layout-sidebar-inset-reverse" title="Collapse panel" (pressed)="ui.toggleRightPane()" />
+      <div class="flex items-center justify-between h-11 px-4 border-b border-border">
+        <span class="font-semibold text-ink text-sm">Row Details</span>
+        <app-icon-button glyph="x" title="Collapse panel" (pressed)="ui.toggleRightPane()" />
       </div>
       <div class="flex-1 overflow-auto">
         <app-row-inspector />

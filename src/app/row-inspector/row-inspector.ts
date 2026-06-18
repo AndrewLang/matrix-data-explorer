@@ -28,37 +28,66 @@ type FieldMode = 'formatted' | 'raw';
       <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-border">
         <span class="text-xs text-muted">Row {{ position() }} of {{ total() }}</span>
         <div class="flex items-center gap-2">
-          <button class="h-6 min-w-6 border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="!canPrev()" (click)="prev()"><app-icon name="chevron-left" /></button>
-          <button class="h-6 min-w-6 border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="!canNext()" (click)="next()"><app-icon name="chevron-right" /></button>
+          <button class="h-7 min-w-7 flex items-center justify-center border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="!canPrev()" (click)="prev()"><app-icon name="chevron-left" /></button>
+          <button class="h-7 min-w-7 flex items-center justify-center border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="!canNext()" (click)="next()"><app-icon name="chevron-right" /></button>
         </div>
       </div>
-      <div class="px-4 py-2">
+      <div class="px-4">
         @for (field of fields()!; track field.name) {
           <div class="py-3 border-b border-border">
-            <div class="flex items-center gap-2 mb-2">
-              <span class="font-semibold text-ink text-xs">{{ field.name }}</span>
-              <span class="text-faint text-[11px] mr-auto">{{ field.dataType }}</span>
-              @if (field.rich) {
-                <button
-                  class="border border-border bg-field text-muted rounded-md text-[10px] py-px px-1.5 cursor-pointer hover:text-ink hover:border-border-strong"
-                  (click)="toggleMode(field.name)"
-                  [title]="modeOf(field.name) === 'formatted' ? 'Show raw' : 'Show formatted'"
-                >
-                  {{ modeOf(field.name) === 'formatted' ? 'Raw' : 'Formatted' }}
-                </button>
+            @if (field.rich) {
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div class="min-w-0 break-words leading-snug">
+                  <span class="block font-semibold text-muted text-[13px]">{{ field.name }}</span>
+                  <span class="block text-faint text-[11px]">({{ field.dataType }})</span>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <div class="flex items-center rounded-md border border-border overflow-hidden">
+                    <button
+                      class="px-2.5 py-1 text-[11px] cursor-pointer"
+                      [class.bg-active]="modeOf(field.name) === 'formatted'"
+                      [class.text-accent]="modeOf(field.name) === 'formatted'"
+                      [class.text-muted]="modeOf(field.name) !== 'formatted'"
+                      (click)="setMode(field.name, 'formatted')"
+                    >Formatted</button>
+                    <button
+                      class="px-2.5 py-1 text-[11px] cursor-pointer"
+                      [class.bg-active]="modeOf(field.name) === 'raw'"
+                      [class.text-accent]="modeOf(field.name) === 'raw'"
+                      [class.text-muted]="modeOf(field.name) !== 'raw'"
+                      (click)="setMode(field.name, 'raw')"
+                    >Raw</button>
+                  </div>
+                  <button class="h-7 min-w-7 flex items-center justify-center border-none bg-transparent text-muted cursor-pointer hover:text-ink" title="Copy value" (click)="copy(field.display)">
+                    <app-icon name="copy" />
+                  </button>
+                </div>
+              </div>
+              @if (modeOf(field.name) === 'formatted') {
+                <app-value-viewer
+                  [value]="field.value"
+                  [dataType]="field.dataType"
+                  [forced]="field.kind"
+                />
+              } @else {
+                <div class="font-mono text-xs break-words text-ink">{{ field.display }}</div>
               }
-              <button class="border-none bg-transparent text-muted cursor-pointer hover:text-ink" title="Copy value" (click)="copy(field.display)">
-                <app-icon name="clipboard" />
-              </button>
-            </div>
-            @if (field.rich && modeOf(field.name) === 'formatted') {
-              <app-value-viewer
-                [value]="field.value"
-                [dataType]="field.dataType"
-                [forced]="field.kind"
-              />
             } @else {
-              <div class="font-mono text-xs break-words" [class.text-null]="field.value === null" [class.italic]="field.value === null" [class.text-ink]="field.value !== null">{{ field.display }}</div>
+              <div class="flex items-start justify-between gap-3">
+                <div class="w-28 shrink-0 break-words leading-snug">
+                  <span class="block font-semibold text-muted text-[13px]">{{ field.name }}</span>
+                  <span class="block text-faint text-[11px]">({{ field.dataType }})</span>
+                </div>
+                <div
+                  class="flex-1 min-w-0 text-[13px] break-words"
+                  [class.text-null]="field.value === null"
+                  [class.italic]="field.value === null"
+                  [class.text-ink]="field.value !== null"
+                >{{ field.display }}</div>
+                <button class="h-6 min-w-6 flex items-center justify-center border-none bg-transparent text-muted cursor-pointer hover:text-ink shrink-0" title="Copy value" (click)="copy(field.display)">
+                  <app-icon name="copy" />
+                </button>
+              </div>
             }
           </div>
         }
@@ -116,9 +145,8 @@ export class RowInspector {
         return this.modes()[field] ?? 'formatted';
     }
 
-    toggleMode(field: string): void {
-        const next = this.modeOf(field) === 'formatted' ? 'raw' : 'formatted';
-        this.modes.update((map) => ({ ...map, [field]: next }));
+    setMode(field: string, mode: FieldMode): void {
+        this.modes.update((map) => ({ ...map, [field]: mode }));
     }
 
     private format(value: unknown): string {
