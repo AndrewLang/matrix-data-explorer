@@ -41,9 +41,9 @@ import { ExportFormat, ExportService } from './export.service';
       <table class="border-collapse w-full text-xs">
         <thead>
           <tr>
-            <th class="sticky top-0 z-[1] w-16 max-w-16 py-1 px-2 bg-surface border-b border-border-strong border-r border-border text-faint text-right select-none">#</th>
+            <th class="sticky top-0 z-[1] w-16 max-w-16 py-1.5 px-2.5 bg-surface border-b border-border-strong border-r border-border text-faint text-right select-none">#</th>
             @for (column of columns(); track column.name) {
-              <th class="sticky top-0 z-[1] text-left py-1 px-2 bg-surface border-b border-border-strong border-r border-border whitespace-nowrap">
+              <th class="sticky top-0 z-[1] text-left py-1.5 px-2.5 bg-surface border-b border-border-strong border-r border-border whitespace-nowrap">
                 <span class="block text-ink font-semibold">{{ column.name }}</span>
                 <span class="block text-faint text-[10px]">{{ column.dataType }}</span>
               </th>
@@ -57,10 +57,10 @@ import { ExportFormat, ExportService } from './export.service';
               [class.is-selected]="absoluteIndex($index) === selectedIndex()"
               (click)="selectRow($index)"
             >
-              <td class="w-16 max-w-16 py-1 px-2 border-b border-border border-r border-border text-faint text-right bg-surface select-none whitespace-nowrap overflow-hidden text-ellipsis">{{ rowOffset() + $index + 1 }}</td>
+              <td class="w-16 max-w-16 py-1.5 px-2.5 border-b border-border border-r border-border text-faint text-right bg-surface select-none whitespace-nowrap overflow-hidden text-ellipsis">{{ rowOffset() + $index + 1 }}</td>
               @for (cell of row; track $index) {
                 <td
-                  class="py-1 px-2 border-b border-border border-r border-border whitespace-nowrap max-w-[360px] overflow-hidden text-ellipsis font-mono"
+                  class="py-1.5 px-2.5 border-b border-border border-r border-border whitespace-nowrap max-w-[360px] overflow-hidden text-ellipsis font-mono"
                   [class.text-null]="cell === null"
                   [class.italic]="cell === null"
                 >{{ format(cell) }}</td>

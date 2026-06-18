@@ -34,14 +34,7 @@ interface SettingsSection {
           }
         </nav>
         <div class="flex-1 px-3 overflow-auto">
-          @if (activeFields().length) {
-            <mtx-dynamic-form [fields]="activeFields()" [(values)]="values" />
-          } @else {
-            <div class="text-faint">
-              <h3 class="my-2 text-muted">{{ activeSection()?.label }}</h3>
-              <p>This section is coming soon.</p>
-            </div>
-          }
+          <mtx-dynamic-form [fields]="activeFields()" [(values)]="values" />
         </div>
       </div>
       <div footer class="flex items-center gap-2 w-full">
@@ -61,16 +54,7 @@ export class SettingsDialog implements OnInit {
         { id: 'general', label: 'General', key: 'general' },
         { id: 'appearance', label: 'Appearance', key: 'appearance' },
         { id: 'workspace', label: 'Workspace', key: 'workspace' },
-        { id: 'editor', label: 'Editor' },
-        { id: 'query', label: 'Query' },
         { id: 'dataGrid', label: 'Data Grid', key: 'data' },
-        { id: 'dataSources', label: 'Data Sources' },
-        { id: 'ssh', label: 'SSH' },
-        { id: 'docker', label: 'Docker' },
-        { id: 'shortcuts', label: 'Keyboard Shortcuts' },
-        { id: 'extensions', label: 'Extensions' },
-        { id: 'privacy', label: 'Privacy' },
-        { id: 'about', label: 'About' },
     ];
 
     readonly draft = signal<Settings>(structuredClone(DEFAULT_SETTINGS));

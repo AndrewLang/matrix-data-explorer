@@ -23,9 +23,9 @@ type UnlockNeed = 'locked' | 'uninitialized' | null;
     imports: [StatusDot, TreeView, Icon, ContextMenu, ConnectionDialog, DialogShell],
     template: `
     <div class="border-b border-border">
-      <div class="group flex items-center gap-2 h-[30px] px-2 cursor-pointer text-ink hover:bg-hover" (click)="toggle()" (contextmenu)="openMenu($event)">
+      <div class="group flex items-center gap-2 h-[34px] px-2.5 cursor-pointer text-ink hover:bg-hover" (click)="toggle()" (contextmenu)="openMenu($event)">
         <mtx-icon class="w-3 text-center text-[10px] text-faint" [name]="expanded() ? 'caret-down-fill' : 'caret-right-fill'" />
-        <mtx-status-dot [state]="connState()" />
+        <span class="w-3 flex justify-center"><mtx-status-dot [state]="connState()" /></span>
         <span class="flex-1 truncate text-[13px]">{{ source().name }}</span>
         <button class="border-none bg-transparent text-muted cursor-pointer invisible group-hover:visible hover:text-accent" title="New query" (click)="openQuery($event)">
           <mtx-icon name="lightning-charge-fill" />

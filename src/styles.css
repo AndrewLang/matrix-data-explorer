@@ -103,7 +103,7 @@
 
 @layer components {
     .control {
-        @apply h-8 w-full px-2 rounded-md border border-border bg-panel text-ink font-ui outline-none;
+        @apply h-9 w-full px-3 rounded-md border border-border bg-panel text-ink font-ui outline-none;
         font-size: 13px;
     }
 
@@ -117,8 +117,8 @@
     }
 
     .btn {
-        @apply inline-flex items-center justify-center gap-2 px-3 rounded-md cursor-pointer font-ui;
-        height: 30px;
+        @apply inline-flex items-center justify-center gap-2 px-3.5 rounded-md cursor-pointer font-ui;
+        height: 34px;
         font-size: 13px;
     }
 
