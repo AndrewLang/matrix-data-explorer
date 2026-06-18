@@ -20,6 +20,13 @@ pub struct FieldOption {
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct FieldCondition {
+    pub field: String,
+    pub equals: Vec<String>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct FieldDef {
     pub key: String,
     pub label: String,
@@ -35,6 +42,8 @@ pub struct FieldDef {
     pub default_value: Option<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub options: Option<Vec<FieldOption>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub visible_when: Option<FieldCondition>,
 }
 
 impl FieldDef {
@@ -49,6 +58,7 @@ impl FieldDef {
             required: false,
             default_value: None,
             options: None,
+            visible_when: None,
         }
     }
 
@@ -96,6 +106,14 @@ impl FieldDef {
 
     pub fn with_default(mut self, value: Value) -> Self {
         self.default_value = Some(value);
+        self
+    }
+
+    pub fn visible_when(mut self, field: &str, equals: &[&str]) -> Self {
+        self.visible_when = Some(FieldCondition {
+            field: field.to_owned(),
+            equals: equals.iter().map(|value| (*value).to_owned()).collect(),
+        });
         self
     }
 

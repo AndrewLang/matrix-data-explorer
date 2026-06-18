@@ -88,10 +88,24 @@ export class DynamicForm {
     readonly fields = input.required<FieldDef[]>();
     readonly values = model.required<FieldValues>();
 
-    private readonly schema = computed(() => new FormSchema(this.fields()));
+    private readonly visibleFields = computed(() =>
+        this.fields().filter((field) => this.isVisible(field)),
+    );
+    private readonly schema = computed(() => new FormSchema(this.visibleFields()));
 
     groups() {
         return this.schema().groups();
+    }
+
+    private isVisible(field: FieldDef): boolean {
+        const condition = field.visibleWhen;
+        if (!condition) {
+            return true;
+        }
+        const actual = this.values()[condition.field];
+        return condition.equals.includes(
+            actual === undefined || actual === null ? '' : String(actual),
+        );
     }
 
     stringValue(key: string): string {

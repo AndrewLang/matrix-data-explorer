@@ -35,8 +35,8 @@ type TestState = 'idle' | 'testing' | 'success' | 'error';
       "
       (dismissed)="closed.emit()"
     >
-      <div class="grid grid-cols-[220px_1fr] gap-4 min-h-[360px]">
-        <ul class="list-none m-0 p-0 pr-3 space-y-1 border-r border-border">
+      <div class="grid grid-cols-[220px_1fr] gap-4 h-[420px]">
+        <ul class="list-none m-0 p-0 pr-3 space-y-1 border-r border-border overflow-y-auto">
           @for (provider of providers(); track provider.kind) {
             <li
               class="flex items-center gap-2 py-2 px-3 rounded-md cursor-pointer text-[13px] hover:bg-hover hover:text-ink"
@@ -53,7 +53,7 @@ type TestState = 'idle' | 'testing' | 'success' | 'error';
           }
         </ul>
 
-        <div>
+        <div class="overflow-y-auto pr-1">
           @if (selected()) {
             <div class="flex flex-col gap-1 mb-3">
               <label class="text-xs text-muted" for="connection-name">Connection Name</label>

@@ -7,6 +7,11 @@ export interface FieldOption {
     value: string;
 }
 
+export interface FieldCondition {
+    field: string;
+    equals: string[];
+}
+
 export interface FieldDef {
     key: string;
     label: string;
@@ -17,6 +22,7 @@ export interface FieldDef {
     required?: boolean;
     defaultValue?: FieldValue;
     options?: FieldOption[];
+    visibleWhen?: FieldCondition;
 }
 
 export type FieldValues = Record<string, FieldValue>;

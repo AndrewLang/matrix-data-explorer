@@ -171,8 +171,12 @@ impl DataSourceProvider for SqlServerProvider {
             .in_group("Connection")
             .with_default(Value::String("windows".to_owned()))
             .with_helper("Windows Authentication signs in as the current Windows user"),
-            FieldDef::text("username", "Username").in_group("Connection"),
-            FieldDef::password("password", "Password").in_group("Connection"),
+            FieldDef::text("username", "Username")
+                .in_group("Connection")
+                .visible_when("auth", &["sql"]),
+            FieldDef::password("password", "Password")
+                .in_group("Connection")
+                .visible_when("auth", &["sql"]),
             FieldDef::select(
                 "encrypt",
                 "Encryption",

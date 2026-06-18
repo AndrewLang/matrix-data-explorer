@@ -71,6 +71,10 @@ pub fn run() {
             app.manage(settings_store);
             app.manage(saved_query_store);
 
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.show();
+            }
+
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

@@ -67,7 +67,7 @@ import { RightPane } from '../right-pane/right-pane';
           @if (!tabs().length) {
             <mtx-empty-state
               glyph="lightning-charge"
-              title="Nothing open"
+              title="Matrix Data Explorer"
               hint="Open a table or start a query to begin."
             />
           }
