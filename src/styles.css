@@ -9,7 +9,7 @@
     --color-field: #0b1220;
     --color-border: #243244;
     --color-border-strong: #2a3a4f;
-    --color-ink: #f3f4f6;
+    --color-ink: #cdd3dc;
     --color-muted: #9ca3af;
     --color-faint: #6b7280;
     --color-accent: #3b82f6;
@@ -94,6 +94,10 @@
 
     ::-webkit-scrollbar-track {
         background: transparent;
+    }
+
+    ::-webkit-scrollbar-corner {
+        background: var(--color-canvas);
     }
 }
 

@@ -63,7 +63,7 @@ type ResultPanel = 'results' | 'messages';
       <div class="flex-1 flex flex-col min-h-0">
         <div class="flex border-b border-border">
           <button
-            class="h-7 px-3 bg-transparent text-[11px] tracking-[0.5px] cursor-pointer"
+            class="h-10 px-4 bg-transparent text-[11px] tracking-[0.5px] cursor-pointer"
             [class.text-accent]="panel() === 'results'"
             [class.border-b-2]="panel() === 'results'"
             [class.border-accent]="panel() === 'results'"
@@ -73,7 +73,7 @@ type ResultPanel = 'results' | 'messages';
             RESULTS
           </button>
           <button
-            class="h-7 px-3 bg-transparent text-[11px] tracking-[0.5px] cursor-pointer"
+            class="h-10 px-4 bg-transparent text-[11px] tracking-[0.5px] cursor-pointer"
             [class.text-accent]="panel() === 'messages'"
             [class.border-b-2]="panel() === 'messages'"
             [class.border-accent]="panel() === 'messages'"
@@ -121,7 +121,7 @@ export class QueryTab extends TabComponentBase implements OnInit {
     private readonly savedQueries = inject(SavedQueryService);
     private readonly workspace = inject(WorkspaceStore);
 
-    readonly sql = signal('SELECT 1;');
+    readonly sql = signal('SELECT * FROM table_name;');
     readonly cursorLine = signal(0);
     readonly result = signal<QueryResult | null>(null);
     readonly message = signal('Ready.');

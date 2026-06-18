@@ -29,6 +29,7 @@ export class SqlEditor implements AfterViewInit, OnDestroy {
     readonly cursorLine = output<number>();
 
     private editor?: Monaco.editor.IStandaloneCodeEditor;
+    private themeObserver?: MutationObserver;
 
     constructor() {
         effect(() => {
@@ -41,10 +42,11 @@ export class SqlEditor implements AfterViewInit, OnDestroy {
 
     async ngAfterViewInit(): Promise<void> {
         const monaco = await this.loader.load();
+        this.applyTheme(monaco);
         this.editor = monaco.editor.create(this.host().nativeElement, {
             value: this.value(),
             language: 'sql',
-            theme: 'vs-dark',
+            theme: 'matrix',
             automaticLayout: true,
             minimap: { enabled: false },
             fontFamily: 'Cascadia Code, Consolas, monospace',
@@ -58,9 +60,41 @@ export class SqlEditor implements AfterViewInit, OnDestroy {
         this.editor.onDidChangeCursorPosition((event) => {
             this.cursorLine.emit(event.position.lineNumber - 1);
         });
+        this.themeObserver = new MutationObserver(() => this.applyTheme(monaco));
+        this.themeObserver.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ['data-theme'],
+        });
     }
 
     ngOnDestroy(): void {
+        this.themeObserver?.disconnect();
         this.editor?.dispose();
+    }
+
+    private applyTheme(monaco: typeof Monaco): void {
+        const styles = getComputedStyle(document.documentElement);
+        const read = (token: string): string => styles.getPropertyValue(token).trim();
+        const isLight = document.documentElement.dataset['theme'] === 'light';
+        monaco.editor.defineTheme('matrix', {
+            base: isLight ? 'vs' : 'vs-dark',
+            inherit: true,
+            rules: [],
+            colors: {
+                'editor.background': read('--color-field'),
+                'editor.foreground': read('--color-ink'),
+                'editorGutter.background': read('--color-field'),
+                'editorLineNumber.foreground': read('--color-faint'),
+                'editorLineNumber.activeForeground': read('--color-muted'),
+                'editorCursor.foreground': read('--color-accent'),
+                'editor.lineHighlightBackground': read('--color-hover'),
+                'editor.selectionBackground': read('--color-active'),
+                'editorWidget.background': read('--color-panel'),
+                'editorWidget.border': read('--color-border'),
+                'input.background': read('--color-field'),
+                'dropdown.background': read('--color-panel'),
+            },
+        });
+        monaco.editor.setTheme('matrix');
     }
 }
