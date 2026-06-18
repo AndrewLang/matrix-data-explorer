@@ -20,7 +20,7 @@ interface SettingsSection {
     template: `
     <mtx-dialog-shell title="Settings" subtitle="Preferences" (dismissed)="close()">
       <div class="flex min-w-[640px] min-h-[360px] max-h-[60vh]">
-        <nav class="flex flex-col w-[180px] border-r border-border pr-2 overflow-auto">
+        <nav class="flex flex-col w-[180px] border-r border-border pr-3 overflow-auto">
           @for (section of sections; track section.id) {
             <button
               class="text-left p-2 border-none bg-transparent rounded-md cursor-pointer text-[13px] hover:bg-hover"

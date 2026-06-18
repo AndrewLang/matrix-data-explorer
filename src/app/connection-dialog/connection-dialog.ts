@@ -36,7 +36,7 @@ type TestState = 'idle' | 'testing' | 'success' | 'error';
       (dismissed)="closed.emit()"
     >
       <div class="grid grid-cols-[220px_1fr] gap-4 min-h-[360px]">
-        <ul class="list-none m-0 p-0 border-r border-border">
+        <ul class="list-none m-0 p-0 pr-3 space-y-1 border-r border-border">
           @for (provider of providers(); track provider.kind) {
             <li
               class="flex items-center gap-2 py-2 px-3 rounded-md cursor-pointer text-[13px] hover:bg-hover hover:text-ink"
@@ -50,9 +50,6 @@ type TestState = 'idle' | 'testing' | 'success' | 'error';
               <mtx-icon class="text-base" [name]="icons.glyphFor(provider.kind)" />
               <span>{{ provider.displayName }}</span>
             </li>
-          }
-          @if (!isEdit()) {
-            <li class="flex items-center gap-2 py-2 px-3 text-faint italic cursor-default">More coming soon…</li>
           }
         </ul>
 

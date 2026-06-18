@@ -24,7 +24,7 @@ import { SearchBox } from '../../ui/search-box/search-box';
     host: { class: 'flex flex-[0_0_auto] min-h-0' },
     template: `
     <aside class="flex flex-col flex-1 min-w-0 border-r border-border bg-panel">
-      <div class="flex items-center justify-between h-9 px-3 border-b border-border">
+      <div class="flex items-center justify-between h-10 px-3 border-b border-border">
         <span class="text-[11px] font-semibold tracking-[0.06em] text-muted">DATA SOURCES</span>
         <mtx-icon-button glyph="plus-lg" title="Add data source" (pressed)="openDialog()" />
       </div>
