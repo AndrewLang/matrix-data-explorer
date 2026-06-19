@@ -68,6 +68,9 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "port": 7810
+          },
           "configurations": {
             "production": {
               "buildTarget": "matrix-data-explorer:build:production"

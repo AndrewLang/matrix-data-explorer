@@ -5,7 +5,7 @@
   "identifier": "com.matrixdata.explorer",
   "build": {
     "frontendDist": "../dist/matrix-data-explorer/browser",
-    "devUrl": "http://localhost:4200",
+    "devUrl": "http://localhost:7810",
     "beforeDevCommand": "pnpm start",
     "beforeBuildCommand": "pnpm build"
   },
