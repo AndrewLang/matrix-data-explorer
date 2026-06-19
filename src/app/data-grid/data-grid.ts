@@ -33,6 +33,7 @@ export class DataGrid {
     readonly rows = input.required<unknown[][]>();
     readonly name = input('result');
     readonly rowSelected = output<RowSelection>();
+    readonly refresh = output<void>();
 
     private readonly exporter = inject(ExportService);
     private readonly ui = inject(UiStore);

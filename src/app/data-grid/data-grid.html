@@ -2,6 +2,11 @@
   <span class="text-[13px] text-ink">{{ filteredRows().length }} rows</span>
   <span class="flex-1"></span>
   <button
+    class="inline-flex items-center justify-center h-8 min-w-8 bg-field border border-border rounded-md text-muted cursor-pointer text-[13px] hover:text-ink hover:border-border-strong hover:bg-hover"
+    title="Refresh" (click)="refresh.emit()">
+    <mtx-icon name="arrow-clockwise" />
+  </button>
+  <button
     class="inline-flex items-center gap-2 h-8 px-3 bg-field border border-border rounded-md text-muted cursor-pointer text-[13px] hover:text-ink hover:border-border-strong hover:bg-hover"
     title="Export CSV" (click)="export('csv')">
     <mtx-icon name="filetype-csv" /> CSV
@@ -15,9 +20,7 @@
     placeholder="Filter rows..." [value]="filter()" (input)="setFilter($event)" />
   <button
     class="inline-flex items-center justify-center h-8 min-w-8 bg-field border border-border rounded-md text-muted cursor-pointer text-[13px] hover:text-ink hover:border-border-strong hover:bg-hover"
-    title="Grid options"
-    (click)="openMenu($event)"
-  >
+    title="Grid options" (click)="openMenu($event)">
     <mtx-icon name="three-dots-vertical" />
   </button>
 </div>
@@ -39,32 +42,25 @@
     </thead>
     <tbody>
       @for (entry of pageEntries(); track $index) {
-        @if (entry.kind === 'group') {
-          <tr>
-            <td
-              class="py-1.5 px-3 border-b border-border border-r border-border bg-panel text-muted text-[12px] font-ui"
-              [attr.colspan]="columns().length + 1"
-            >
-              <span class="font-semibold text-ink">{{ entry.label }}</span>
-              <span class="ml-2 text-faint">{{ entry.count }} rows</span>
-            </td>
-          </tr>
-        } @else {
-          <tr
-            class="grid-row cursor-pointer"
-            [class.is-selected]="entry.index === selectedIndex()"
-            (click)="selectRow(entry.index)"
-            (dblclick)="toggleInspector(entry.index)"
-          >
-            <td
-              class="w-12 max-w-12 py-2 px-3 border-b border-border border-r border-border text-muted text-right bg-surface/80 select-none whitespace-nowrap overflow-hidden text-ellipsis">
-              {{ entry.index + 1 }}</td>
-            @for (cell of entry.row; track $index) {
-            <td class="py-2 px-3 border-b border-border border-r border-border whitespace-nowrap max-w-[360px] overflow-hidden text-ellipsis font-mono"
-              [class.text-null]="cell === null" [class.italic]="cell === null">{{ format(cell) }}</td>
-            }
-          </tr>
+      @if (entry.kind === 'group') {
+      <tr>
+        <td class="py-1.5 px-3 border-b border-border border-r border-border bg-panel text-muted text-[12px] font-ui" [attr.colspan]="columns().length + 1">
+          <span class="font-semibold text-ink">{{ entry.label }}</span>
+          <span class="ml-2 text-faint">{{ entry.count }} rows</span>
+        </td>
+      </tr>
+      } @else {
+      <tr class="grid-row cursor-pointer" [class.is-selected]="entry.index === selectedIndex()" (click)="selectRow(entry.index)"
+        (dblclick)="toggleInspector(entry.index)">
+        <td
+          class="w-12 max-w-12 py-2 px-3 border-b border-border border-r border-border text-muted text-right bg-surface/80 select-none whitespace-nowrap overflow-hidden text-ellipsis">
+          {{ entry.index + 1 }}</td>
+        @for (cell of entry.row; track $index) {
+        <td class="py-2 px-3 border-b border-border border-r border-border whitespace-nowrap max-w-[360px] overflow-hidden text-ellipsis font-mono"
+          [class.text-null]="cell === null" [class.italic]="cell === null">{{ format(cell) }}</td>
         }
+      </tr>
+      }
       }
     </tbody>
   </table>
@@ -89,11 +85,5 @@
 </div>
 
 @if (menuOpen()) {
-  <mtx-context-menu
-    [x]="menuX()"
-    [y]="menuY()"
-    [items]="menuItems()"
-    (chosen)="chooseMenu($event)"
-    (dismissed)="menuOpen.set(false)"
-  />
+<mtx-context-menu [x]="menuX()" [y]="menuY()" [items]="menuItems()" (chosen)="chooseMenu($event)" (dismissed)="menuOpen.set(false)" />
 }

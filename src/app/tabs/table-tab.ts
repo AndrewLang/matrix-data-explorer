@@ -26,10 +26,15 @@ export class TableTab extends TabComponentBase implements OnInit {
     readonly error = signal<string | null>(null);
 
     async ngOnInit(): Promise<void> {
+        await this.load();
+    }
+
+    async load(): Promise<void> {
         const descriptor = this.tab();
         if (!descriptor.sourceId || !descriptor.target) {
             return;
         }
+        this.error.set(null);
         this.status.running(`Loading ${descriptor.target}...`);
         try {
             const result = await this.dataSource.previewTable(
