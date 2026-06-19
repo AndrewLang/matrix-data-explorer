@@ -1,0 +1,29 @@
+    <aside class="glass-surface chrome-shadow flex flex-col flex-1 min-w-0 border-r border-border">
+      <div class="flex items-center justify-between h-[51px] px-4 border-b border-border">
+        <span class="text-[13px] font-semibold text-ink">DATA SOURCES</span>
+        <mtx-icon-button glyph="plus-lg" title="Add data source" (pressed)="openDialog()" />
+      </div>
+      <div class="px-4 py-3">
+        <mtx-search-box placeholder="Search data sources..." [(value)]="filter" />
+      </div>
+      <div class="flex-1 overflow-auto">
+        @if (groups().length) {
+          @for (group of groups(); track group.kind) {
+            <mtx-source-group [label]="group.label" [glyph]="group.glyph" [sources]="group.sources" />
+          }
+        } @else {
+          <mtx-empty-state
+            glyph="database"
+            title="No data sources yet"
+            hint="Add a connection to get started."
+          />
+        }
+      </div>
+      <div class="border-t border-border py-2.5 px-3">
+        <mtx-icon-button glyph="gear" label="Settings" (pressed)="ui.openSettings()" />
+      </div>
+    </aside>
+
+    @if (showDialog()) {
+      <mtx-connection-dialog (saved)="onSaved()" (closed)="showDialog.set(false)" />
+    }

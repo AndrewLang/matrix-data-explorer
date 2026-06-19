@@ -7,15 +7,7 @@ import { Icon } from '../icon/icon';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [Icon],
     host: { class: 'flex flex-1 min-w-0 min-h-0' },
-    template: `
-    <div class="flex flex-1 flex-col items-center justify-center gap-2 h-full p-6 text-faint text-center">
-      <mtx-icon class="text-[32px] opacity-60" [name]="glyph()" />
-      <div class="text-muted text-sm">{{ title() }}</div>
-      @if (hint()) {
-        <div class="text-xs">{{ hint() }}</div>
-      }
-    </div>
-  `,
+    templateUrl: './empty-state.html',
 })
 export class EmptyState {
     readonly glyph = input<string>('grid-3x3');

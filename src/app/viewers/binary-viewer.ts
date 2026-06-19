@@ -5,12 +5,7 @@ import { ValueViewerBase, ViewerKind } from './value-viewer-base';
 @Component({
     selector: 'mtx-binary-viewer',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    template: `
-    <div class="flex flex-col gap-1">
-      <span class="text-[11px] text-faint">{{ byteCount() }} bytes</span>
-      <pre class="m-0 p-2 bg-field border border-border rounded-md font-mono text-xs text-ink whitespace-pre-wrap break-all max-h-[240px] overflow-auto">{{ preview() }}</pre>
-    </div>
-  `,
+    templateUrl: './binary-viewer.html',
 })
 export class BinaryViewer extends ValueViewerBase {
     readonly kind: ViewerKind = 'binary';

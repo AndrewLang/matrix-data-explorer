@@ -12,25 +12,7 @@ import { XmlViewer } from './xml-viewer';
     selector: 'mtx-value-viewer',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [JsonViewer, XmlViewer, TextViewer, ImageViewer, BinaryViewer],
-    template: `
-    @switch (kind()) {
-      @case ('json') {
-        <mtx-json-viewer [value]="value()" />
-      }
-      @case ('xml') {
-        <mtx-xml-viewer [value]="value()" />
-      }
-      @case ('image') {
-        <mtx-image-viewer [value]="value()" />
-      }
-      @case ('binary') {
-        <mtx-binary-viewer [value]="value()" />
-      }
-      @default {
-        <mtx-text-viewer [value]="value()" />
-      }
-    }
-  `,
+    templateUrl: './value-viewer.html',
 })
 export class ValueViewer {
     readonly value = input.required<unknown>();

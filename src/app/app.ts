@@ -6,6 +6,6 @@ import { AppShell } from './shell/app-shell/app-shell';
   selector: 'mtx-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AppShell],
-  template: `<mtx-shell />`,
+  templateUrl: './app.html',
 })
 export class App { }

@@ -1,0 +1,17 @@
+    @switch (kind()) {
+      @case ('json') {
+        <mtx-json-viewer [value]="value()" />
+      }
+      @case ('xml') {
+        <mtx-xml-viewer [value]="value()" />
+      }
+      @case ('image') {
+        <mtx-image-viewer [value]="value()" />
+      }
+      @case ('binary') {
+        <mtx-binary-viewer [value]="value()" />
+      }
+      @default {
+        <mtx-text-viewer [value]="value()" />
+      }
+    }

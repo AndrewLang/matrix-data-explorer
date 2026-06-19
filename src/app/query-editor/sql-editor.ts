@@ -19,7 +19,7 @@ import { MonacoLoaderService } from './monaco-loader.service';
     selector: 'mtx-sql-editor',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'block h-full' },
-    template: `<div #host class="h-full w-full"></div>`,
+    templateUrl: './sql-editor.html',
 })
 export class SqlEditor implements AfterViewInit, OnDestroy {
     private readonly loader = inject(MonacoLoaderService);

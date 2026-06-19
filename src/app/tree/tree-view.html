@@ -1,0 +1,20 @@
+    <ul class="list-none m-0 p-0">
+      @for (row of rows(); track row.node.model.id) {
+        <li
+          class="flex items-center gap-1.5 h-[28px] pr-2 cursor-pointer text-muted text-[13px] whitespace-nowrap rounded-[3px] hover:bg-hover hover:text-ink"
+          [style.paddingLeft.px]="16 + row.node.depth * 16"
+          (click)="onRow(row.node)"
+        >
+          <span class="w-3 text-center text-[10px] text-faint">
+            @if (row.node.model.expandable) {
+              <mtx-icon [name]="row.node.expanded ? 'caret-down-fill' : 'caret-right-fill'" />
+            }
+          </span>
+          <mtx-icon class="w-4 text-center mr-1" [name]="glyphFor(row.node)" />
+          <span class="truncate min-w-0">{{ row.node.model.label }}</span>
+          @if (row.node.loading) {
+            <span class="text-faint"><mtx-icon name="arrow-repeat" /></span>
+          }
+        </li>
+      }
+    </ul>

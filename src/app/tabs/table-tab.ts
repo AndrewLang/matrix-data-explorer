@@ -13,20 +13,7 @@ import { TabComponentBase, TabKind } from './tab-component-base';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DataGrid, EmptyState],
     host: { class: 'block h-full' },
-    template: `
-    @if (error()) {
-      <mtx-empty-state glyph="exclamation-triangle" title="Query failed" [hint]="error()!" />
-    } @else if (result()) {
-      <mtx-data-grid
-        [columns]="result()!.columns"
-        [rows]="result()!.rows"
-        [name]="tab().title"
-        (rowSelected)="onRowSelected($event)"
-      />
-    } @else {
-      <mtx-empty-state glyph="hourglass-split" title="Loading..." hint="Fetching rows." />
-    }
-  `,
+    templateUrl: './table-tab.html',
 })
 export class TableTab extends TabComponentBase implements OnInit {
     readonly kind: TabKind = 'table';

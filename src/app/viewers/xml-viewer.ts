@@ -5,7 +5,7 @@ import { ValueViewerBase, ViewerKind } from './value-viewer-base';
 @Component({
     selector: 'mtx-xml-viewer',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    template: `<pre class="m-0 p-2 bg-field border border-border rounded-md font-mono text-xs text-ink whitespace-pre-wrap break-words max-h-[320px] overflow-auto">{{ formatted() }}</pre>`,
+    templateUrl: './xml-viewer.html',
 })
 export class XmlViewer extends ValueViewerBase {
     readonly kind: ViewerKind = 'xml';

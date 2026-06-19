@@ -17,34 +17,7 @@ interface SettingsSection {
     selector: 'mtx-settings-dialog',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DialogShell, DynamicForm],
-    template: `
-    <mtx-dialog-shell title="Settings" subtitle="Preferences" (dismissed)="close()">
-      <div class="flex min-w-[640px] min-h-[360px] max-h-[60vh]">
-        <nav class="flex flex-col w-[180px] border-r border-border pr-3 overflow-auto">
-          @for (section of sections; track section.id) {
-            <button
-              class="text-left p-2 border-none bg-transparent rounded-md cursor-pointer text-[13px] hover:bg-hover"
-              [class.text-muted]="section.id !== activeId()"
-              [class.text-ink]="section.id === activeId()"
-              [class.bg-active]="section.id === activeId()"
-              (click)="select(section.id)"
-            >
-              {{ section.label }}
-            </button>
-          }
-        </nav>
-        <div class="flex-1 px-3 overflow-auto">
-          <mtx-dynamic-form [fields]="activeFields()" [(values)]="values" />
-        </div>
-      </div>
-      <div footer class="flex items-center gap-2 w-full">
-        <button class="btn btn-ghost" (click)="restoreDefaults()">Restore Defaults</button>
-        <span class="flex-1"></span>
-        <button class="btn btn-ghost" (click)="close()">Cancel</button>
-        <button class="btn btn-primary" (click)="save()">Save</button>
-      </div>
-    </mtx-dialog-shell>
-  `,
+    templateUrl: './settings-dialog.html',
 })
 export class SettingsDialog implements OnInit {
     private readonly settings = inject(SettingsService);

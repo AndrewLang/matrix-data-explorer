@@ -1,0 +1,16 @@
+    <div class="flex flex-col h-screen">
+      <mtx-top-bar (openSettings)="ui.openSettings()" />
+      <div class="flex flex-1 min-h-0">
+        <mtx-left-pane [style.flexBasis.px]="ui.leftPaneWidth()" />
+        <mtx-splitter (resize)="ui.resizeLeft($event)" />
+        <mtx-center />
+      </div>
+      <mtx-status-bar />
+    </div>
+
+    @if (ui.settingsOpen()) {
+      <mtx-settings-dialog />
+    }
+    @if (ui.paletteOpen()) {
+      <mtx-command-palette />
+    }
