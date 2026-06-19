@@ -1,74 +1,53 @@
-    <main class="flex flex-col flex-1 min-w-0 bg-canvas">
-    @if (tabs().length) {
-      <div class="glass-surface-soft chrome-shadow flex items-stretch h-9 border-b border-border overflow-x-auto">
-        @for (tab of tabs(); track tab.id) {
-          <div
-            class="group flex items-center gap-2 h-full px-3 border-t-2 border-r border-r-border text-xs cursor-pointer whitespace-nowrap hover:bg-hover"
-            [class.border-t-transparent]="tab.id !== activeId()"
-            [class.text-muted]="tab.id !== activeId()"
-            [class.border-t-accent]="tab.id === activeId()"
-            [class.bg-panel]="tab.id === activeId()"
-            [class.text-ink]="tab.id === activeId()"
-            (click)="activate(tab.id)"
-          >
-            <mtx-icon class="text-muted" [name]="tab.glyph" />
-            <span>{{ tab.title }}</span>
-            <button
-              class="border-none bg-transparent text-faint cursor-pointer text-[11px] hover:text-ink"
-              title="Close"
-              (click)="close(tab.id, $event)"
-            >
-              <mtx-icon name="x" />
-            </button>
-          </div>
-        }
-
-        <button
-            class="self-center ml-1 h-6 min-w-6 border-none bg-transparent text-muted cursor-pointer rounded-md hover:bg-hover hover:text-ink"
-            title="New query"
-            (click)="newQuery()"
-            >
-            <mtx-icon name="plus-lg" />
-        </button>
-        <span class="flex-1"></span>
-        <button
-            class="self-center mr-1 h-6 min-w-6 border-none bg-transparent cursor-pointer rounded-md hover:bg-hover hover:text-ink"
-            [class.text-accent]="!ui.rightPaneCollapsed()"
-            [class.text-muted]="ui.rightPaneCollapsed()"
-            [title]="ui.rightPaneCollapsed() ? 'Show row details' : 'Hide row details'"
-            (click)="ui.toggleRightPane()"
-            >
-            <mtx-icon name="layout-sidebar-inset-reverse" />
-        </button>
-
-      </div>
+<main class="flex flex-col flex-1 min-w-0 bg-canvas">
+  @if (tabs().length) {
+  <div class="glass-surface-soft chrome-shadow flex items-stretch h-10 border-b border-border overflow-x-auto">
+    @for (tab of tabs(); track tab.id) {
+    <div class="group flex items-center gap-2 h-full px-3 border-t-2 border-r border-r-border text-xs cursor-pointer whitespace-nowrap hover:bg-hover"
+      [class.border-t-transparent]="tab.id !== activeId()" [class.text-muted]="tab.id !== activeId()" [class.border-t-accent]="tab.id === activeId()"
+      [class.bg-panel]="tab.id === activeId()" [class.text-ink]="tab.id === activeId()" (click)="activate(tab.id)">
+      <mtx-icon class="text-muted" [name]="tab.glyph" />
+      <span>{{ tab.title }}</span>
+      <button class="border-none bg-transparent text-faint cursor-pointer text-[11px] hover:text-ink" title="Close" (click)="close(tab.id, $event)">
+        <mtx-icon name="x" />
+      </button>
+    </div>
     }
 
-      <div class="flex flex-1 min-h-0">
-        <div class="relative flex flex-1 min-w-0 min-h-0">
-          @if (!tabs().length) {
-            <mtx-empty-state
-              glyph="lightning-charge"
-              title="Matrix Data Explorer"
-              hint="Open a table or start a query to begin."
-            />
-          }
-          @for (tab of tabs(); track tab.id) {
-            <div class="flex-1 min-h-0 min-w-0" [hidden]="tab.id !== activeId()">
-              @switch (tab.kind) {
-                @case ('table') {
-                  <mtx-table-tab [tab]="tab" />
-                }
-                @case ('query') {
-                  <mtx-query-tab [tab]="tab" />
-                }
-              }
-            </div>
-          }
-        </div>
-        @if (tabs().length && !ui.rightPaneCollapsed()) {
-          <mtx-splitter (resize)="ui.resizeRight(-$event)" />
-          <mtx-right-pane [style.flexBasis.px]="ui.rightPaneWidth()" />
+    <button class="self-center ml-1 h-6 min-w-6 border-none bg-transparent text-muted cursor-pointer rounded-md hover:bg-hover hover:text-ink" title="New query"
+      (click)="newQuery()">
+      <mtx-icon name="plus-lg" />
+    </button>
+    <span class="flex-1"></span>
+    <button class="self-center mr-2 h-7 min-w-6 border-none bg-transparent cursor-pointer rounded-md hover:bg-hover hover:text-ink"
+      [class.text-accent]="!ui.rightPaneCollapsed()" [class.text-muted]="ui.rightPaneCollapsed()"
+      [title]="ui.rightPaneCollapsed() ? 'Show row details' : 'Hide row details'" (click)="ui.toggleRightPane()">
+      <mtx-icon name="layout-sidebar-inset-reverse" class="text-md" />
+    </button>
+
+  </div>
+  }
+
+  <div class="flex flex-1 min-h-0">
+    <div class="relative flex flex-1 min-w-0 min-h-0">
+      @if (!tabs().length) {
+      <mtx-empty-state glyph="lightning-charge" title="Matrix Data Explorer" hint="Open a table or start a query to begin." />
+      }
+      @for (tab of tabs(); track tab.id) {
+      <div class="flex-1 min-h-0 min-w-0" [hidden]="tab.id !== activeId()">
+        @switch (tab.kind) {
+        @case ('table') {
+        <mtx-table-tab [tab]="tab" />
+        }
+        @case ('query') {
+        <mtx-query-tab [tab]="tab" />
+        }
         }
       </div>
-    </main>
+      }
+    </div>
+    @if (tabs().length && !ui.rightPaneCollapsed()) {
+    <mtx-splitter (resize)="ui.resizeRight(-$event)" />
+    <mtx-right-pane [style.flexBasis.px]="ui.rightPaneWidth()" />
+    }
+  </div>
+</main>
