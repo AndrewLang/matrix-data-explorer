@@ -6,17 +6,19 @@ import { DEFAULT_SETTINGS, Settings } from '../models/settings';
 import { DialogShell } from '../ui/dialog-shell/dialog-shell';
 import { DynamicForm } from '../ui/dynamic-form/dynamic-form';
 import { FieldDef, FieldValues } from '../ui/dynamic-form/field-def';
+import { Icon } from '../ui/icon/icon';
 
 interface SettingsSection {
     id: string;
     label: string;
+    glyph: string;
     key?: keyof Settings;
 }
 
 @Component({
     selector: 'mtx-settings-dialog',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [DialogShell, DynamicForm],
+    imports: [DialogShell, DynamicForm, Icon],
     templateUrl: './settings-dialog.html',
 })
 export class SettingsDialog implements OnInit {
@@ -24,10 +26,10 @@ export class SettingsDialog implements OnInit {
     private readonly ui = inject(UiStore);
 
     readonly sections: SettingsSection[] = [
-        { id: 'general', label: 'General', key: 'general' },
-        { id: 'appearance', label: 'Appearance', key: 'appearance' },
-        { id: 'workspace', label: 'Workspace', key: 'workspace' },
-        { id: 'dataGrid', label: 'Data Grid', key: 'data' },
+        { id: 'general', label: 'General', glyph: 'sliders', key: 'general' },
+        { id: 'appearance', label: 'Appearance', glyph: 'palette', key: 'appearance' },
+        { id: 'workspace', label: 'Workspace', glyph: 'folder2-open', key: 'workspace' },
+        { id: 'dataGrid', label: 'Data Grid', glyph: 'table', key: 'data' },
     ];
 
     readonly draft = signal<Settings>(structuredClone(DEFAULT_SETTINGS));

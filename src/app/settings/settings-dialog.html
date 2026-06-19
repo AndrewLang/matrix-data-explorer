@@ -3,13 +3,18 @@
         <nav class="flex flex-col w-[180px] border-r border-border pr-3 overflow-auto">
           @for (section of sections; track section.id) {
             <button
-              class="text-left p-2 border-none bg-transparent rounded-md cursor-pointer text-[13px] hover:bg-hover"
+              class="flex items-center gap-2 text-left p-2 border-none bg-transparent rounded-md cursor-pointer text-[13px] hover:bg-hover"
               [class.text-muted]="section.id !== activeId()"
               [class.text-ink]="section.id === activeId()"
               [class.bg-active]="section.id === activeId()"
               (click)="select(section.id)"
             >
-              {{ section.label }}
+              <mtx-icon
+                class="w-4 text-center"
+                [class.text-accent]="section.id === activeId()"
+                [name]="section.glyph"
+              />
+              <span>{{ section.label }}</span>
             </button>
           }
         </nav>
