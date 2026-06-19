@@ -1,6 +1,6 @@
 <main class="flex flex-col flex-1 min-w-0 bg-canvas">
   @if (tabs().length) {
-  <div class="tab-strip-scroll glass-surface-soft chrome-shadow flex items-stretch h-10 border-b border-border overflow-x-auto overflow-y-hidden">
+  <div class="tab-strip-scroll glass-surface-soft chrome-shadow flex items-stretch h-8 border-b border-border overflow-x-auto overflow-y-hidden">
     @for (tab of tabs(); track tab.id) {
     <div class="group flex items-center gap-2 h-full px-3 border-t-2 border-r border-r-border text-xs cursor-pointer whitespace-nowrap hover:bg-hover"
       [class.border-t-transparent]="tab.id !== activeId()" [class.text-muted]="tab.id !== activeId()" [class.border-t-accent]="tab.id === activeId()"
