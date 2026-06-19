@@ -1,59 +1,74 @@
-# MatrixDataExplorer
+# Matrix Data Explorer
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.1.
+Matrix Data Explorer is a desktop workspace for browsing, querying, and inspecting data across multiple source types from one interface.
 
-## Development server
+It is built with Angular and Tauri. The frontend provides the shell, tabs, SQL/query editor, result grid, row inspector, saved queries, and settings. The Rust backend owns local app storage, encrypted secrets, provider connections, metadata trees, query execution, and previews.
 
-To start a local development server, run:
+## What It Does
 
-```bash
-ng serve
-```
+- Connects to data sources such as PostgreSQL, MySQL, SQL Server, SQLite, MongoDB, Redis, Elasticsearch, Docker, SSH, S3, and Azure Blob Storage.
+- Shows a left-side data source tree with provider or custom group organization.
+- Opens tables, collections, keys, files, containers, and query tabs in a central tab workspace.
+- Runs SQL or provider-specific commands and displays results in a filterable data grid.
+- Supports row inspection with formatted/raw value viewers for JSON, XML, images, text, and binary data.
+- Saves reusable queries by data source and folder.
+- Stores connection secrets through a local encrypted vault.
+- Persists workspace tabs, pane layout, settings, and data source metadata locally.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Tech Stack
 
-## Code scaffolding
+- Angular 22
+- Tauri 2
+- Rust
+- Tailwind CSS 4
+- Monaco Editor
+- SQLite app database via `rusqlite`
+- Provider libraries including `sqlx`, `mongodb`, `redis`, `tiberius`, `bollard`, `reqwest`, and `russh`
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Development
 
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Install dependencies:
 
 ```bash
-ng test
+pnpm install
 ```
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
+Run the Angular dev server:
 
 ```bash
-ng e2e
+pnpm start
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Run the Tauri desktop app in development:
 
-## Additional Resources
+```bash
+pnpm dev
+```
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Build the frontend:
+
+```bash
+pnpm build
+```
+
+Check the Rust backend:
+
+```bash
+cargo check --manifest-path src-tauri/Cargo.toml
+```
+
+## Project Layout
+
+- `src/app` - Angular application code
+- `src/app/shell` - main desktop shell, panes, tabs, status bar
+- `src/app/data-grid` - query/result grid and export support
+- `src/app/row-inspector` - selected row details panel
+- `src/app/query-editor` - Monaco query editor and query helpers
+- `src/app/ui` - reusable UI components
+- `src-tauri/src/providers` - backend provider implementations
+- `src-tauri/src/stores` - local SQLite-backed stores
+- `src-tauri/src/services` - data source manager and connection lifecycle
+
+## Status
+
+This project is under active development. The current focus is making the desktop data exploration workflow fast, consistent, and useful across heterogeneous data sources.
