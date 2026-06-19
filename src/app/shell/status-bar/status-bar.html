@@ -10,5 +10,5 @@
   <span [class.text-warning]="status().kind === 'running'" [class.text-success]="status().kind === 'success'" [class.text-danger]="status().kind === 'error'">{{
     status().message }}</span>
   <span class="px-2 py-0.5 rounded border border-border bg-field text-muted">UTF-8</span>
-  <span class="px-2 py-0.5 rounded border border-border bg-field text-muted">UTC</span>
+  <span class="px-2 py-0.5 rounded border border-border bg-field text-muted font-mono">UTC {{ utcTime() }}</span>
 </footer>
