@@ -122,7 +122,7 @@ export class ConnectionDialog implements OnInit {
             return;
         }
         this.testState.set('testing');
-        this.testMessage.set('Testing connection…');
+        this.testMessage.set('Testing connection...');
         try {
             await this.dataSource.test(kind, this.values());
             this.testState.set('success');

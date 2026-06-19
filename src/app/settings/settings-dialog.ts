@@ -59,6 +59,8 @@ export class SettingsDialog implements OnInit {
     async save(): Promise<void> {
         this.writeBack();
         await this.settings.save(this.draft());
+        this.draft.set(structuredClone(this.settings.settings() ?? DEFAULT_SETTINGS));
+        this.loadValues();
         this.ui.closeSettings();
     }
 

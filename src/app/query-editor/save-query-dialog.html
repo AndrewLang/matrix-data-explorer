@@ -14,7 +14,7 @@
         </label>
       </div>
       <div footer class="flex justify-end gap-2 w-full">
-        <button class="btn btn-ghost" (click)="closed.emit()">Cancel</button>
-        <button class="btn btn-primary" [disabled]="!name().trim()" (click)="confirm()">Save</button>
+        <button class="btn btn-ghost w-24" (click)="closed.emit()">Cancel</button>
+        <button class="btn btn-primary w-24" [disabled]="!name().trim()" (click)="confirm()">Save</button>
       </div>
     </mtx-dialog-shell>

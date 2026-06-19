@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 
+import { ProviderIconService } from '../core/provider-icon.service';
 import { DataSourceSummary } from '../models/data-source';
 import { Icon } from '../ui/icon/icon';
 import { SourceItem } from './source-item';
@@ -12,7 +13,13 @@ import { SourceItem } from './source-item';
     templateUrl: './source-group.html',
 })
 export class SourceGroup {
+    private readonly icons = inject(ProviderIconService);
+
     readonly label = input.required<string>();
     readonly glyph = input.required<string>();
     readonly sources = input.required<DataSourceSummary[]>();
+
+    color(): string {
+        return this.icons.colorFor(this.sources()[0]?.kind ?? '');
+    }
 }

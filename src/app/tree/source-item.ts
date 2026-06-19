@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 
 import { ConnectionDialog } from '../connection-dialog/connection-dialog';
 import { DataSourceService } from '../core/data-source.service';
+import { ProviderIconService } from '../core/provider-icon.service';
 import { SavedQueryService } from '../core/saved-query.service';
 import { VaultService } from '../core/vault.service';
 import { WorkspaceStore } from '../core/workspace.store';
@@ -25,6 +26,7 @@ type UnlockNeed = 'locked' | 'uninitialized' | null;
 })
 export class SourceItem {
     private readonly dataSource = inject(DataSourceService);
+    private readonly icons = inject(ProviderIconService);
     private readonly vault = inject(VaultService);
     private readonly workspace = inject(WorkspaceStore);
     private readonly savedQueries = inject(SavedQueryService);
@@ -44,6 +46,7 @@ export class SourceItem {
     readonly showEdit = signal(false);
     readonly editDetail = signal<DataSourceDetail | null>(null);
     readonly showConfirm = signal(false);
+    readonly active = computed(() => this.workspace.activeTab()?.sourceId === this.source().id);
 
     readonly savedGroups = computed(() => {
         const list = this.savedQueries.bySource()[this.source().id] ?? [];
@@ -59,6 +62,14 @@ export class SourceItem {
 
     readonly loadChildren = (path: string[]): Promise<TreeNode[]> =>
         this.dataSource.getTree(this.source().id, path);
+
+    sourceGlyph(): string {
+        return this.icons.sourceGlyphFor(this.source().kind);
+    }
+
+    sourceColor(): string {
+        return this.icons.colorFor(this.source().kind);
+    }
 
     toggle(): void {
         const next = !this.expanded();

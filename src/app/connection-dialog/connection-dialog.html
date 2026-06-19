@@ -19,7 +19,11 @@
               [class.pointer-events-none]="isEdit() && provider.kind !== selectedKind()"
               (click)="selectProvider(provider)"
             >
-              <mtx-icon class="text-base" [name]="icons.glyphFor(provider.kind)" />
+              <mtx-icon
+                class="w-5 text-center text-[16px]"
+                [style.color]="icons.colorFor(provider.kind)"
+                [name]="icons.glyphFor(provider.kind)"
+              />
               <span>{{ provider.displayName }}</span>
             </li>
           }
@@ -80,8 +84,8 @@
           </span>
         }
         <span class="flex-1"></span>
-        <button type="button" class="btn btn-ghost" (click)="closed.emit()">Cancel</button>
-        <button type="button" class="btn btn-primary" [disabled]="!canSave()" (click)="save()">
+        <button type="button" class="btn btn-ghost w-24" (click)="closed.emit()">Cancel</button>
+        <button type="button" class="btn btn-primary w-24" [disabled]="!canSave()" (click)="save()">
           Save
         </button>
       </div>

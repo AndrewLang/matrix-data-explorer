@@ -31,7 +31,7 @@
 :root {
     --font-size-base: 13px;
     --topbar-height: 44px;
-    --statusbar-height: 28px;
+    --statusbar-height: 32px;
     --row-height: 30px;
 }
 
@@ -107,7 +107,7 @@
 
 @layer components {
     .control {
-        @apply h-9 w-full px-3 rounded-md border border-border bg-field text-ink font-ui outline-none;
+        @apply h-10 w-full px-4 rounded-md border border-border bg-field text-ink font-ui outline-none;
         font-size: 13px;
     }
 

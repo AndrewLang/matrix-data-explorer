@@ -19,7 +19,9 @@
                     (change)="setFrom(field, $event)"
                   >
                     @for (option of field.options ?? []; track option.value) {
-                      <option [value]="option.value">{{ option.label }}</option>
+                      <option [value]="option.value" [selected]="option.value === stringValue(field.key)">
+                        {{ option.label }}
+                      </option>
                     }
                   </select>
                 }

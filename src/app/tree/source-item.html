@@ -1,8 +1,14 @@
     <div class="border-b border-border/70">
-      <div class="group flex items-center gap-2 h-8 px-2.5 cursor-pointer text-ink hover:bg-hover" (click)="toggle()" (contextmenu)="openMenu($event)">
+      <div
+        class="group flex items-center gap-2 h-8 px-2.5 cursor-pointer text-ink hover:bg-hover"
+        [class.bg-active]="active()"
+        (click)="toggle()"
+        (contextmenu)="openMenu($event)"
+      >
         <mtx-icon class="w-3 text-center text-[10px] text-faint" [name]="expanded() ? 'caret-down-fill' : 'caret-right-fill'" />
-        <span class="w-3 flex justify-center"><mtx-status-dot [state]="connState()" /></span>
+        <mtx-icon class="w-4 text-center text-[15px]" [style.color]="sourceColor()" [name]="sourceGlyph()" />
         <span class="flex-1 truncate text-[13px]">{{ source().name }}</span>
+        <span class="w-3 flex justify-center"><mtx-status-dot [state]="connState()" /></span>
         <button class="border-none bg-transparent text-muted cursor-pointer invisible group-hover:visible hover:text-accent" title="New query" (click)="openQuery($event)">
           <mtx-icon name="lightning-charge-fill" />
         </button>
@@ -13,7 +19,7 @@
           <form class="flex gap-2 p-2" (submit)="submitUnlock($event)">
             <input
               type="password"
-              class="flex-1 h-8 px-2 bg-field border border-border rounded-md text-ink outline-none"
+              class="flex-1 h-9 px-3 bg-field border border-border rounded-md text-ink outline-none"
               [value]="master()"
               (input)="setMaster($event)"
               [placeholder]="
