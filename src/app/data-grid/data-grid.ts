@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 
 import { RowSelection } from '../core/selection.store';
+import { UiStore } from '../core/ui.store';
 import { ResultColumn } from '../models/query';
 import { Icon } from '../ui/icon/icon';
 import { ExportFormat, ExportService } from './export.service';
@@ -28,6 +29,7 @@ export class DataGrid {
     readonly rowSelected = output<RowSelection>();
 
     private readonly exporter = inject(ExportService);
+    private readonly ui = inject(UiStore);
 
     readonly pageSizes = [50, 100, 200, 500];
     readonly filter = signal('');
@@ -100,6 +102,11 @@ export class DataGrid {
             rows: this.filteredRows(),
             index,
         });
+    }
+
+    toggleInspector(pageRowIndex: number): void {
+        this.selectRow(pageRowIndex);
+        this.ui.toggleRightPane();
     }
 
     format(value: unknown): string {

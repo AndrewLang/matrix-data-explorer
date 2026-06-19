@@ -174,5 +174,17 @@
     .chrome-shadow {
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
+
+    .tab-strip-scroll {
+        scrollbar-width: thin;
+    }
+
+    .tab-strip-scroll::-webkit-scrollbar {
+        height: 3px;
+    }
+
+    .tab-strip-scroll::-webkit-scrollbar-thumb {
+        border-radius: 2px;
+    }
 }
 

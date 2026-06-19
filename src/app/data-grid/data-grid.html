@@ -1,67 +1,68 @@
-    <div class="flex items-center gap-3 py-3 px-4 border-b border-border bg-surface/50">
-      <span class="text-[13px] text-ink">{{ filteredRows().length }} rows</span>
-      <span class="flex-1"></span>
-      <button class="inline-flex items-center gap-2 h-8 px-3 bg-field border border-border rounded-md text-muted cursor-pointer text-[13px] hover:text-ink hover:border-border-strong hover:bg-hover" title="Export CSV" (click)="export('csv')">
-        <mtx-icon name="filetype-csv" /> CSV
-      </button>
-      <button class="inline-flex items-center gap-2 h-8 px-3 bg-field border border-border rounded-md text-muted cursor-pointer text-[13px] hover:text-ink hover:border-border-strong hover:bg-hover" title="Export JSON" (click)="export('json')">
-        <mtx-icon name="filetype-json" /> JSON
-      </button>
-      <input
-        class="h-9 w-[220px] px-4 bg-field border border-border rounded-md text-ink outline-none placeholder:text-faint focus:border-accent"
-        type="text"
-        placeholder="Filter rows..."
-        [value]="filter()"
-        (input)="setFilter($event)"
-      />
-    </div>
+<div class="flex items-center gap-3 py-1.5 px-4 border-b border-border bg-surface/50">
+  <span class="text-[13px] text-ink">{{ filteredRows().length }} rows</span>
+  <span class="flex-1"></span>
+  <button
+    class="inline-flex items-center gap-2 h-8 px-3 bg-field border border-border rounded-md text-muted cursor-pointer text-[13px] hover:text-ink hover:border-border-strong hover:bg-hover"
+    title="Export CSV" (click)="export('csv')">
+    <mtx-icon name="filetype-csv" /> CSV
+  </button>
+  <button
+    class="inline-flex items-center gap-2 h-8 px-3 bg-field border border-border rounded-md text-muted cursor-pointer text-[13px] hover:text-ink hover:border-border-strong hover:bg-hover"
+    title="Export JSON" (click)="export('json')">
+    <mtx-icon name="filetype-json" /> JSON
+  </button>
+  <input class="h-9 w-[220px] px-4 bg-field border border-border rounded-md text-ink outline-none placeholder:text-faint focus:border-accent" type="text"
+    placeholder="Filter rows..." [value]="filter()" (input)="setFilter($event)" />
+</div>
 
-    <div class="flex-1 min-h-0 overflow-auto">
-      <table class="border-collapse w-full text-[13px]">
-        <thead>
-          <tr>
-            <th class="sticky top-0 z-[1] w-12 max-w-12 py-2 px-3 bg-surface border-b border-border-strong border-r border-border text-faint text-right select-none">#</th>
-            @for (column of columns(); track column.name) {
-              <th class="sticky top-0 z-[1] text-left py-2 px-3 bg-surface border-b border-border-strong border-r border-border whitespace-nowrap">
-                <span class="block text-ink font-medium">{{ column.name }}</span>
-                <span class="block text-muted text-[12px] font-normal">{{ column.dataType }}</span>
-              </th>
-            }
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of pageRows(); track $index) {
-            <tr
-              class="grid-row cursor-pointer"
-              [class.is-selected]="absoluteIndex($index) === selectedIndex()"
-              (click)="selectRow($index)"
-            >
-              <td class="w-12 max-w-12 py-2 px-3 border-b border-border border-r border-border text-muted text-right bg-surface/80 select-none whitespace-nowrap overflow-hidden text-ellipsis">{{ rowOffset() + $index + 1 }}</td>
-              @for (cell of row; track $index) {
-                <td
-                  class="py-2 px-3 border-b border-border border-r border-border whitespace-nowrap max-w-[360px] overflow-hidden text-ellipsis font-mono"
-                  [class.text-null]="cell === null"
-                  [class.italic]="cell === null"
-                >{{ format(cell) }}</td>
-              }
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-
-    <div class="flex items-center gap-4 py-3 px-4 border-t border-border bg-surface/50">
-      <div class="flex items-center gap-1">
-        <button class="h-8 min-w-8 border border-border bg-field text-ink rounded-md cursor-pointer hover:bg-hover disabled:opacity-40 disabled:cursor-default" [disabled]="page() === 0" (click)="goTo(0)"><mtx-icon name="chevron-bar-left" /></button>
-        <button class="h-8 min-w-8 border border-border bg-field text-ink rounded-md cursor-pointer hover:bg-hover disabled:opacity-40 disabled:cursor-default" [disabled]="page() === 0" (click)="goTo(page() - 1)"><mtx-icon name="chevron-left" /></button>
-        <span class="text-[13px] text-muted px-3">Page {{ page() + 1 }} of {{ totalPages() }}</span>
-        <button class="h-8 min-w-8 border border-border bg-field text-ink rounded-md cursor-pointer hover:bg-hover disabled:opacity-40 disabled:cursor-default" [disabled]="page() >= totalPages() - 1" (click)="goTo(page() + 1)"><mtx-icon name="chevron-right" /></button>
-        <button class="h-8 min-w-8 border border-border bg-field text-ink rounded-md cursor-pointer hover:bg-hover disabled:opacity-40 disabled:cursor-default" [disabled]="page() >= totalPages() - 1" (click)="goTo(totalPages() - 1)"><mtx-icon name="chevron-bar-right" /></button>
-      </div>
-      <select class="h-8 px-3 bg-field border border-border rounded-md text-ink" [value]="pageSize()" (change)="setPageSize($event)">
-        @for (size of pageSizes; track size) {
-          <option [value]="size">{{ size }} rows</option>
+<div class="flex-1 min-h-0 overflow-auto">
+  <table class="border-collapse w-full text-[13px]">
+    <thead>
+      <tr>
+        <th
+          class="sticky top-0 z-[1] w-12 max-w-12 py-2 px-3 bg-surface border-b border-border-strong border-r border-border text-faint text-right select-none">#
+        </th>
+        @for (column of columns(); track column.name) {
+        <th class="sticky top-0 z-[1] text-left py-2 px-3 bg-surface border-b border-border-strong border-r border-border whitespace-nowrap">
+          <span class="block text-ink font-medium">{{ column.name }}</span>
+          <span class="block text-muted text-[12px] font-normal">{{ column.dataType }}</span>
+        </th>
         }
-      </select>
-      <span class="ml-auto text-[13px] text-muted">{{ rangeLabel() }}</span>
-    </div>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of pageRows(); track $index) {
+      <tr class="grid-row cursor-pointer" [class.is-selected]="absoluteIndex($index) === selectedIndex()" (click)="selectRow($index)"
+        (dblclick)="toggleInspector($index)">
+        <td
+          class="w-12 max-w-12 py-2 px-3 border-b border-border border-r border-border text-muted text-right bg-surface/80 select-none whitespace-nowrap overflow-hidden text-ellipsis">
+          {{ rowOffset() + $index + 1 }}</td>
+        @for (cell of row; track $index) {
+        <td class="py-2 px-3 border-b border-border border-r border-border whitespace-nowrap max-w-[360px] overflow-hidden text-ellipsis font-mono"
+          [class.text-null]="cell === null" [class.italic]="cell === null">{{ format(cell) }}</td>
+        }
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<div class="flex items-center gap-4 py-3 px-4 border-t border-border bg-surface/50">
+  <div class="flex items-center gap-1">
+    <button class="h-8 min-w-8 border border-border bg-field text-ink rounded-md cursor-pointer hover:bg-hover disabled:opacity-40 disabled:cursor-default"
+      [disabled]="page() === 0" (click)="goTo(0)"><mtx-icon name="chevron-bar-left" /></button>
+    <button class="h-8 min-w-8 border border-border bg-field text-ink rounded-md cursor-pointer hover:bg-hover disabled:opacity-40 disabled:cursor-default"
+      [disabled]="page() === 0" (click)="goTo(page() - 1)"><mtx-icon name="chevron-left" /></button>
+    <span class="text-[13px] text-muted px-3">Page {{ page() + 1 }} of {{ totalPages() }}</span>
+    <button class="h-8 min-w-8 border border-border bg-field text-ink rounded-md cursor-pointer hover:bg-hover disabled:opacity-40 disabled:cursor-default"
+      [disabled]="page() >= totalPages() - 1" (click)="goTo(page() + 1)"><mtx-icon name="chevron-right" /></button>
+    <button class="h-8 min-w-8 border border-border bg-field text-ink rounded-md cursor-pointer hover:bg-hover disabled:opacity-40 disabled:cursor-default"
+      [disabled]="page() >= totalPages() - 1" (click)="goTo(totalPages() - 1)"><mtx-icon name="chevron-bar-right" /></button>
+  </div>
+  <select class="h-8 px-3 bg-field border border-border rounded-md text-ink" [value]="pageSize()" (change)="setPageSize($event)">
+    @for (size of pageSizes; track size) {
+    <option [value]="size">{{ size }} rows</option>
+    }
+  </select>
+  <span class="ml-auto text-[13px] text-muted">{{ rangeLabel() }}</span>
+</div>
