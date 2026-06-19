@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, output, signal } fr
 import { getCurrentWindow } from '@tauri-apps/api/window';
 
 import { IpcService } from '../../core/ipc.service';
+import { UiStore } from '../../core/ui.store';
 import { IconButton } from '../../ui/icon-button/icon-button';
 import { Icon } from '../../ui/icon/icon';
 
@@ -17,6 +18,7 @@ export class TopBar implements OnInit {
     private readonly sponsorUrl = 'https://github.com/sponsors/AndrewLang';
     private readonly appWindow = getCurrentWindow();
     private readonly ipc = inject(IpcService);
+    readonly ui = inject(UiStore);
 
     readonly maximized = signal(false);
 

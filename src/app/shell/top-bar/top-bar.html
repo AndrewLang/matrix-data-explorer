@@ -1,11 +1,20 @@
     <header
-      class="glass-surface-soft chrome-shadow flex items-center justify-between h-[var(--topbar-height)] pl-3 border-b border-border select-none"
+      class="glass-surface-soft chrome-shadow relative flex items-center justify-between h-[var(--topbar-height)] pl-3 border-b border-border select-none"
       data-tauri-drag-region
     >
       <div class="flex items-center gap-2.5" data-tauri-drag-region>
         <mtx-icon class="text-accent text-[18px]" name="database" />
         <span class="font-semibold text-ink text-[13px]">Matrix Data Explorer</span>
       </div>
+      <button
+        class="absolute left-1/2 -translate-x-1/2 flex items-center gap-2 h-7 w-[360px] max-w-[42vw] px-3 rounded-md border border-border bg-field/60 text-muted text-xs cursor-pointer hover:bg-hover hover:text-ink"
+        title="Command palette (Ctrl+P)"
+        (click)="ui.togglePalette()"
+      >
+        <mtx-icon name="search" />
+        <span class="flex-1 text-left truncate">Search or run a command…</span>
+        <mtx-icon class="text-faint" name="chevron-down" />
+      </button>
       <div class="flex items-center gap-2 h-full">
         <mtx-icon-button glyph="github" title="Sponsor on GitHub" (pressed)="openSponsors()" />
         <mtx-icon-button glyph="gear" title="Settings" (pressed)="openSettings.emit()" />
