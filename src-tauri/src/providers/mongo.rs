@@ -1,6 +1,7 @@
 use std::time::Instant;
 
 use async_trait::async_trait;
+use futures_util::TryStreamExt;
 use mongodb::bson::{doc, Bson, Document};
 use mongodb::options::ClientOptions;
 use mongodb::Client;
@@ -141,8 +142,7 @@ impl MongoConnection {
         Ok(names
             .iter()
             .map(|name| {
-                let id = format!("{database}.{name}");
-                TreeNode::branch(&id, TreeNodeKind::Table, name)
+                TreeNode::leaf(name, TreeNodeKind::Table, name).with_database(database)
             })
             .collect())
     }
@@ -234,12 +234,34 @@ impl DataSourceConnection for MongoConnection {
         }
     }
 
-    async fn execute(&self, script: &str, _database: Option<&str>) -> Result<QueryResult> {
+    async fn execute(&self, script: &str, database: Option<&str>) -> Result<QueryResult> {
         let command = Self::command(script)?;
         let started = Instant::now();
-        let result = self.client.database(&self.database).run_command(command).await?;
+        let result = self
+            .client
+            .database(database.unwrap_or(&self.database))
+            .run_command(command)
+            .await?;
         let elapsed = started.elapsed().as_millis();
         let (columns, rows) = Self::tabulate(result);
+        Ok(QueryResult::new(columns, rows, elapsed))
+    }
+
+    async fn preview(&self, target: &str, database: Option<&str>, limit: u32) -> Result<QueryResult> {
+        let started = Instant::now();
+        let collection = self
+            .client
+            .database(database.unwrap_or(&self.database))
+            .collection::<Document>(target);
+        let documents: Vec<Document> = collection
+            .find(doc! {})
+            .limit(i64::from(limit))
+            .await?
+            .try_collect()
+            .await?;
+        let batch: Vec<Bson> = documents.into_iter().map(Bson::Document).collect();
+        let elapsed = started.elapsed().as_millis();
+        let (columns, rows) = Self::from_documents(&batch);
         Ok(QueryResult::new(columns, rows, elapsed))
     }
 

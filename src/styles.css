@@ -30,7 +30,7 @@
 
 :root {
     --font-size-base: 13px;
-    --topbar-height: 44px;
+    --topbar-height: 36px;
     --statusbar-height: 32px;
     --row-height: 30px;
 }

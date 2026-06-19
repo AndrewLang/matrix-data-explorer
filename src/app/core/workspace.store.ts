@@ -21,7 +21,11 @@ export class WorkspaceStore {
 
     openTable(sourceId: string, target: string, title: string, database?: string): void {
         const existing = this.tabState().find(
-            (tab) => tab.kind === 'table' && tab.sourceId === sourceId && tab.target === target,
+            (tab) =>
+                tab.kind === 'table' &&
+                tab.sourceId === sourceId &&
+                tab.target === target &&
+                tab.database === database,
         );
         if (existing) {
             this.activeState.set(existing.id);
