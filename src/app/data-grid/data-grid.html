@@ -11,7 +11,7 @@
     title="Export JSON" (click)="export('json')">
     <mtx-icon name="filetype-json" /> JSON
   </button>
-  <input class="h-9 w-[220px] px-4 bg-field border border-border rounded-md text-ink outline-none placeholder:text-faint focus:border-accent" type="text"
+  <input class="h-9 w-[220px] px-3 bg-field border border-border rounded-md text-ink outline-none placeholder:text-faint focus:border-accent" type="text"
     placeholder="Filter rows..." [value]="filter()" (input)="setFilter($event)" />
 </div>
 
@@ -47,22 +47,26 @@
   </table>
 </div>
 
-<div class="flex items-center gap-4 py-3 px-4 border-t border-border bg-surface/50">
-  <div class="flex items-center gap-1">
+<div class="flex items-center gap-3 py-3 px-4 border-t border-border bg-surface/50 min-w-0">
+  <div class="flex items-center gap-1 shrink-0">
     <button class="h-8 min-w-8 border border-border bg-field text-ink rounded-md cursor-pointer hover:bg-hover disabled:opacity-40 disabled:cursor-default"
       [disabled]="page() === 0" (click)="goTo(0)"><mtx-icon name="chevron-bar-left" /></button>
     <button class="h-8 min-w-8 border border-border bg-field text-ink rounded-md cursor-pointer hover:bg-hover disabled:opacity-40 disabled:cursor-default"
       [disabled]="page() === 0" (click)="goTo(page() - 1)"><mtx-icon name="chevron-left" /></button>
-    <span class="text-[13px] text-muted px-3">Page {{ page() + 1 }} of {{ totalPages() }}</span>
+    <span class="text-[13px] text-muted px-3 whitespace-nowrap">Page {{ page() + 1 }} of {{ totalPages() }}</span>
     <button class="h-8 min-w-8 border border-border bg-field text-ink rounded-md cursor-pointer hover:bg-hover disabled:opacity-40 disabled:cursor-default"
       [disabled]="page() >= totalPages() - 1" (click)="goTo(page() + 1)"><mtx-icon name="chevron-right" /></button>
     <button class="h-8 min-w-8 border border-border bg-field text-ink rounded-md cursor-pointer hover:bg-hover disabled:opacity-40 disabled:cursor-default"
       [disabled]="page() >= totalPages() - 1" (click)="goTo(totalPages() - 1)"><mtx-icon name="chevron-bar-right" /></button>
   </div>
-  <select class="h-8 px-3 bg-field border border-border rounded-md text-ink" [value]="pageSize()" (change)="setPageSize($event)">
-    @for (size of pageSizes; track size) {
-    <option [value]="size">{{ size }} rows</option>
-    }
-  </select>
-  <span class="ml-auto text-[13px] text-muted">{{ rangeLabel() }}</span>
+  <span class="ml-auto max-w-[120px] overflow-hidden text-ellipsis text-right text-[13px] text-muted whitespace-nowrap">
+    {{ rangeLabel() }}
+  </span>
+  <mtx-select
+    class="w-[112px] shrink-0"
+    ariaLabel="Rows per page"
+    [options]="pageSizeOptions"
+    [value]="pageSize()"
+    (valueChange)="setPageSize($event)"
+  />
 </div>

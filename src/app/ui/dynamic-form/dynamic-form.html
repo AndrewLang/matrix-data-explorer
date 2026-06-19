@@ -12,18 +12,12 @@
 
               @switch (field.kind) {
                 @case ('select') {
-                  <select
-                    class="control"
+                  <mtx-select
                     [id]="field.key"
+                    [options]="field.options ?? []"
                     [value]="stringValue(field.key)"
-                    (change)="setFrom(field, $event)"
-                  >
-                    @for (option of field.options ?? []; track option.value) {
-                      <option [value]="option.value" [selected]="option.value === stringValue(field.key)">
-                        {{ option.label }}
-                      </option>
-                    }
-                  </select>
+                    (valueChange)="setFromValue(field, $event)"
+                  />
                 }
                 @case ('checkbox') {
                   <label class="inline-flex items-center gap-2 text-ink cursor-pointer">

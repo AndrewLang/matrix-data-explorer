@@ -1,0 +1,12 @@
+<div class="relative w-full">
+  <select
+    class="h-9 w-full appearance-none rounded-md border border-border bg-field pl-3 pr-8 text-ink font-ui text-[13px] outline-none cursor-pointer focus:border-accent disabled:opacity-45 disabled:cursor-default"
+    [id]="id() || null" [value]="stringValue()" [disabled]="disabled()" [attr.aria-label]="ariaLabel() || null" (change)="onChange($event)">
+    @for (option of options(); track option.value) {
+    <option [value]="option.value" [selected]="isSelected(option.value)">
+      {{ option.label }}
+    </option>
+    }
+  </select>
+  <mtx-icon class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[12px] text-muted" name="chevron-down" />
+</div>

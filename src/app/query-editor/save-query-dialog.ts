@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output, signal } from '@angu
 
 import { SAVED_QUERY_FOLDERS } from '../models/saved-query';
 import { DialogShell } from '../ui/dialog-shell/dialog-shell';
+import { Select, SelectOption, SelectValue } from '../ui/select/select';
 
 export interface SaveQueryRequest {
     name: string;
@@ -11,7 +12,7 @@ export interface SaveQueryRequest {
 @Component({
     selector: 'mtx-save-query-dialog',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [DialogShell],
+    imports: [DialogShell, Select],
     templateUrl: './save-query-dialog.html',
 })
 export class SaveQueryDialog {
@@ -21,6 +22,10 @@ export class SaveQueryDialog {
     readonly closed = output<void>();
 
     readonly folders = SAVED_QUERY_FOLDERS;
+    readonly folderOptions: SelectOption[] = SAVED_QUERY_FOLDERS.map((folder) => ({
+        label: folder,
+        value: folder,
+    }));
     readonly name = signal('');
     readonly folder = signal<string>(SAVED_QUERY_FOLDERS[0]);
 
@@ -35,8 +40,8 @@ export class SaveQueryDialog {
         this.name.set((event.target as HTMLInputElement).value);
     }
 
-    setFolder(event: Event): void {
-        this.folder.set((event.target as HTMLSelectElement).value);
+    setFolder(value: SelectValue): void {
+        this.folder.set(String(value));
     }
 
     confirm(): void {

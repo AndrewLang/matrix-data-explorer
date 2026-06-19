@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
 
 import { FieldDef, FieldValue, FieldValues, FormSchema } from './field-def';
+import { Select, SelectValue } from '../select/select';
 
 @Component({
     selector: 'mtx-dynamic-form',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [Select],
     templateUrl: './dynamic-form.html',
 })
 export class DynamicForm {
@@ -43,6 +45,10 @@ export class DynamicForm {
     setFrom(field: FieldDef, event: Event): void {
         const target = event.target as HTMLInputElement | HTMLSelectElement;
         this.setValue(field, this.readValue(field, target));
+    }
+
+    setFromValue(field: FieldDef, value: SelectValue): void {
+        this.setValue(field, value);
     }
 
     private readValue(field: FieldDef, target: HTMLInputElement | HTMLSelectElement): FieldValue {

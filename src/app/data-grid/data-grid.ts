@@ -13,12 +13,13 @@ import { RowSelection } from '../core/selection.store';
 import { UiStore } from '../core/ui.store';
 import { ResultColumn } from '../models/query';
 import { Icon } from '../ui/icon/icon';
+import { Select, SelectOption, SelectValue } from '../ui/select/select';
 import { ExportFormat, ExportService } from './export.service';
 
 @Component({
     selector: 'mtx-data-grid',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [Icon],
+    imports: [Icon, Select],
     templateUrl: './data-grid.html',
     host: { class: 'flex flex-col h-full min-h-0' },
 })
@@ -32,6 +33,10 @@ export class DataGrid {
     private readonly ui = inject(UiStore);
 
     readonly pageSizes = [50, 100, 200, 500];
+    readonly pageSizeOptions: SelectOption[] = this.pageSizes.map((size) => ({
+        label: `${size} rows`,
+        value: size,
+    }));
     readonly filter = signal('');
     readonly page = signal(0);
     readonly pageSize = signal(50);
@@ -81,8 +86,8 @@ export class DataGrid {
         this.exporter.exportResult(format, this.name(), this.columns(), this.filteredRows());
     }
 
-    setPageSize(event: Event): void {
-        this.pageSize.set(Number((event.target as HTMLSelectElement).value));
+    setPageSize(value: SelectValue): void {
+        this.pageSize.set(Number(value));
         this.page.set(0);
     }
 

@@ -9,9 +9,9 @@
     --color-field: #07131e;
     --color-border: #20384b;
     --color-border-strong: #2c4b63;
-    --color-ink: #eef6ff;
-    --color-muted: #b7c6d7;
-    --color-faint: #7690a6;
+    --color-ink: #d6e0ea;
+    --color-muted: #9fb0c0;
+    --color-faint: #6f8498;
     --color-accent: #1499ff;
     --color-accent-hover: #43b4ff;
     --color-success: #22c55e;
@@ -107,7 +107,7 @@
 
 @layer components {
     .control {
-        @apply h-10 w-full px-4 rounded-md border border-border bg-field text-ink font-ui outline-none;
+        @apply h-9 w-full px-3 rounded-md border border-border bg-field text-ink font-ui outline-none;
         font-size: 13px;
     }
 
