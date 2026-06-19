@@ -2,11 +2,13 @@ import {
     ChangeDetectionStrategy,
     Component,
     effect,
+    inject,
     input,
     output,
     signal,
 } from '@angular/core';
 
+import { ProviderIconService } from '../core/provider-icon.service';
 import { Icon } from '../ui/icon/icon';
 import { TreeNodeModel } from './tree-node-component-base';
 
@@ -31,7 +33,10 @@ interface VisibleRow {
     templateUrl: './tree-view.html',
 })
 export class TreeView {
+    private readonly icons = inject(ProviderIconService);
+
     readonly roots = input.required<TreeNodeModel[]>();
+    readonly sourceKind = input('');
     readonly loadChildren = input.required<(path: string[]) => Promise<TreeNodeModel[]>>();
     readonly activated = output<TreeNodeModel>();
 
@@ -61,9 +66,12 @@ export class TreeView {
     }
 
     glyphFor(node: RuntimeNode): string {
+        if (node.model.glyph) {
+            return node.model.glyph;
+        }
         switch (node.model.kind) {
             case 'database':
-                return 'database';
+                return 'database-fill';
             case 'schema':
                 return 'diagram-2';
             case 'folder':
@@ -79,6 +87,10 @@ export class TreeView {
             default:
                 return 'dot';
         }
+    }
+
+    iconColorFor(node: RuntimeNode): string {
+        return '';
     }
 
     private async toggle(node: RuntimeNode): Promise<void> {

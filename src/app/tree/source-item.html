@@ -33,6 +33,7 @@
         } @else if (connState() === 'connected') {
           <mtx-tree-view
             [roots]="roots()"
+            [sourceKind]="source().kind"
             [loadChildren]="loadChildren"
             (activated)="onActivate($event)"
           />

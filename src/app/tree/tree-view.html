@@ -10,7 +10,7 @@
               <mtx-icon [name]="row.node.expanded ? 'caret-down-fill' : 'caret-right-fill'" />
             }
           </span>
-          <mtx-icon class="w-4 text-center mr-1" [name]="glyphFor(row.node)" />
+          <mtx-icon class="w-4 text-center mr-1" [style.color]="iconColorFor(row.node)" [name]="glyphFor(row.node)" />
           <span class="truncate min-w-0">{{ row.node.model.label }}</span>
           @if (row.node.loading) {
             <span class="text-faint"><mtx-icon name="arrow-repeat" /></span>

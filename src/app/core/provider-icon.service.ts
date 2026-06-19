@@ -65,6 +65,14 @@ export class ProviderIconService {
 
     sourceGlyphFor(kind: string): string {
         switch (kind) {
+            case 'postgres':
+            case 'mysql':
+            case 'sqlserver':
+            case 'sqlite':
+            case 'mongodb':
+            case 'redis':
+            case 'mariadb':
+                return this.glyphFor(kind);
             case 's3':
             case 'azureblob':
                 return 'cloud-fill';

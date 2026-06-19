@@ -79,6 +79,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             ipc::ping,
+            ipc::open_sponsor_url,
             ipc::vault_status,
             ipc::initialize_vault,
             ipc::unlock_vault,

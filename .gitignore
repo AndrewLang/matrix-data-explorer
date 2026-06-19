@@ -39,6 +39,24 @@ testem.log
 /typings
 __screenshots__/
 
+# Local secrets and app data
+.env
+.env.*
+*.local
+*.db
+*.sqlite
+*.sqlite3
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+*.cer
+id_rsa
+id_ed25519
+credentials.json
+secrets.json
+
 # System files
 .DS_Store
 Thumbs.db

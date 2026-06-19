@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, OnInit, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, output, signal } from '@angular/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 
+import { IpcService } from '../../core/ipc.service';
 import { IconButton } from '../../ui/icon-button/icon-button';
 import { Icon } from '../../ui/icon/icon';
 
@@ -13,7 +14,9 @@ import { Icon } from '../../ui/icon/icon';
 export class TopBar implements OnInit {
     readonly openSettings = output<void>();
 
+    private readonly sponsorUrl = 'https://github.com/sponsors/AndrewLang';
     private readonly appWindow = getCurrentWindow();
+    private readonly ipc = inject(IpcService);
 
     readonly maximized = signal(false);
 
@@ -34,5 +37,13 @@ export class TopBar implements OnInit {
 
     close(): void {
         void this.appWindow.close();
+    }
+
+    async openSponsors(): Promise<void> {
+        try {
+            await this.ipc.call<void>('open_sponsor_url');
+        } catch {
+            window.open(this.sponsorUrl, '_blank', 'noopener,noreferrer');
+        }
     }
 }

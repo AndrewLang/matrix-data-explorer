@@ -1,3 +1,4 @@
+use std::process::Command;
 use std::sync::Arc;
 
 use tauri::State;
@@ -18,6 +19,27 @@ use crate::stores::{SavedQueryStore, SettingsStore};
 #[tauri::command]
 pub fn ping(health: State<'_, HealthService>) -> HealthReport {
     health.report()
+}
+
+#[tauri::command]
+pub fn open_sponsor_url() -> Result<(), String> {
+    const URL: &str = "https://github.com/sponsors/AndrewLang";
+    let status = if cfg!(target_os = "windows") {
+        Command::new("cmd")
+            .args(["/C", "start", "", URL])
+            .status()
+    } else if cfg!(target_os = "macos") {
+        Command::new("open").arg(URL).status()
+    } else {
+        Command::new("xdg-open").arg(URL).status()
+    }
+    .map_err(|error| error.to_string())?;
+
+    if status.success() {
+        Ok(())
+    } else {
+        Err(format!("failed to open sponsor URL: {status}"))
+    }
 }
 
 #[tauri::command]
