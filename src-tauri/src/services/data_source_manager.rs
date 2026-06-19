@@ -68,6 +68,7 @@ impl DataSourceManager {
             id,
             name: input.name,
             kind: input.kind,
+            group: input.group.trim().to_owned(),
             favorite: input.favorite,
             config,
         };
@@ -106,6 +107,7 @@ impl DataSourceManager {
             id: source_id.to_owned(),
             name: input.name,
             kind: input.kind,
+            group: input.group.trim().to_owned(),
             favorite: input.favorite,
             config,
         };

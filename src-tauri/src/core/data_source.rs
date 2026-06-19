@@ -11,6 +11,7 @@ pub struct DataSource {
     pub id: String,
     pub name: String,
     pub kind: String,
+    pub group: String,
     pub favorite: bool,
     pub config: ConnectionConfig,
 }
@@ -21,6 +22,7 @@ pub struct DataSourceSummary {
     pub id: String,
     pub name: String,
     pub kind: String,
+    pub group: String,
     pub favorite: bool,
 }
 
@@ -30,6 +32,7 @@ pub struct DataSourceDetail {
     pub id: String,
     pub name: String,
     pub kind: String,
+    pub group: String,
     pub favorite: bool,
     pub values: ConnectionConfig,
 }
@@ -39,6 +42,8 @@ pub struct DataSourceDetail {
 pub struct NewDataSource {
     pub name: String,
     pub kind: String,
+    #[serde(default)]
+    pub group: String,
     pub favorite: bool,
     pub values: ConnectionConfig,
 }
@@ -49,6 +54,7 @@ impl DataSource {
             id: self.id.clone(),
             name: self.name.clone(),
             kind: self.kind.clone(),
+            group: self.group.clone(),
             favorite: self.favorite,
         }
     }
@@ -58,6 +64,7 @@ impl DataSource {
             id: self.id.clone(),
             name: self.name.clone(),
             kind: self.kind.clone(),
+            group: self.group.clone(),
             favorite: self.favorite,
             values: self.config.clone(),
         }

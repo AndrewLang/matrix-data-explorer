@@ -13,6 +13,13 @@
   </button>
   <input class="h-9 w-[220px] px-3 bg-field border border-border rounded-md text-ink outline-none placeholder:text-faint focus:border-accent" type="text"
     placeholder="Filter rows..." [value]="filter()" (input)="setFilter($event)" />
+  <button
+    class="inline-flex items-center justify-center h-8 min-w-8 bg-field border border-border rounded-md text-muted cursor-pointer text-[13px] hover:text-ink hover:border-border-strong hover:bg-hover"
+    title="Grid options"
+    (click)="openMenu($event)"
+  >
+    <mtx-icon name="three-dots-vertical" />
+  </button>
 </div>
 
 <div class="flex-1 min-h-0 overflow-auto">
@@ -31,17 +38,33 @@
       </tr>
     </thead>
     <tbody>
-      @for (row of pageRows(); track $index) {
-      <tr class="grid-row cursor-pointer" [class.is-selected]="absoluteIndex($index) === selectedIndex()" (click)="selectRow($index)"
-        (dblclick)="toggleInspector($index)">
-        <td
-          class="w-12 max-w-12 py-2 px-3 border-b border-border border-r border-border text-muted text-right bg-surface/80 select-none whitespace-nowrap overflow-hidden text-ellipsis">
-          {{ rowOffset() + $index + 1 }}</td>
-        @for (cell of row; track $index) {
-        <td class="py-2 px-3 border-b border-border border-r border-border whitespace-nowrap max-w-[360px] overflow-hidden text-ellipsis font-mono"
-          [class.text-null]="cell === null" [class.italic]="cell === null">{{ format(cell) }}</td>
+      @for (entry of pageEntries(); track $index) {
+        @if (entry.kind === 'group') {
+          <tr>
+            <td
+              class="py-1.5 px-3 border-b border-border border-r border-border bg-panel text-muted text-[12px] font-ui"
+              [attr.colspan]="columns().length + 1"
+            >
+              <span class="font-semibold text-ink">{{ entry.label }}</span>
+              <span class="ml-2 text-faint">{{ entry.count }} rows</span>
+            </td>
+          </tr>
+        } @else {
+          <tr
+            class="grid-row cursor-pointer"
+            [class.is-selected]="entry.index === selectedIndex()"
+            (click)="selectRow(entry.index)"
+            (dblclick)="toggleInspector(entry.index)"
+          >
+            <td
+              class="w-12 max-w-12 py-2 px-3 border-b border-border border-r border-border text-muted text-right bg-surface/80 select-none whitespace-nowrap overflow-hidden text-ellipsis">
+              {{ entry.index + 1 }}</td>
+            @for (cell of entry.row; track $index) {
+            <td class="py-2 px-3 border-b border-border border-r border-border whitespace-nowrap max-w-[360px] overflow-hidden text-ellipsis font-mono"
+              [class.text-null]="cell === null" [class.italic]="cell === null">{{ format(cell) }}</td>
+            }
+          </tr>
         }
-      </tr>
       }
     </tbody>
   </table>
@@ -64,3 +87,13 @@
   </span>
   <mtx-select class="w-[112px] shrink-0" ariaLabel="Rows per page" [options]="pageSizeOptions" [value]="pageSize()" (valueChange)="setPageSize($event)" />
 </div>
+
+@if (menuOpen()) {
+  <mtx-context-menu
+    [x]="menuX()"
+    [y]="menuY()"
+    [items]="menuItems()"
+    (chosen)="chooseMenu($event)"
+    (dismissed)="menuOpen.set(false)"
+  />
+}

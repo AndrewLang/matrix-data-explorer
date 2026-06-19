@@ -39,6 +39,7 @@ export class ConnectionDialog implements OnInit {
     readonly providers = signal<ProviderInfo[]>([]);
     readonly selectedKind = signal<string | null>(null);
     readonly name = signal('');
+    readonly group = signal('');
     readonly values = signal<FieldValues>({});
     readonly master = signal('');
     readonly testState = signal<TestState>('idle');
@@ -79,6 +80,7 @@ export class ConnectionDialog implements OnInit {
             const defaults = provider ? new FormSchema(provider.schema).defaults() : {};
             this.selectedKind.set(edit.kind);
             this.name.set(edit.name);
+            this.group.set(edit.group ?? '');
             this.values.set({ ...defaults, ...edit.values });
             return;
         }
@@ -103,6 +105,10 @@ export class ConnectionDialog implements OnInit {
 
     setName(event: Event): void {
         this.name.set((event.target as HTMLInputElement).value);
+    }
+
+    setGroup(event: Event): void {
+        this.group.set((event.target as HTMLInputElement).value);
     }
 
     testDotState(): 'connected' | 'connecting' | 'error' {
@@ -146,6 +152,7 @@ export class ConnectionDialog implements OnInit {
             const payload = {
                 name: this.name().trim(),
                 kind,
+                group: this.group().trim(),
                 favorite: edit?.favorite ?? false,
                 values: this.values(),
             };

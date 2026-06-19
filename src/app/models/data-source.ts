@@ -6,6 +6,7 @@ export interface DataSourceSummary {
     id: string;
     name: string;
     kind: string;
+    group: string;
     favorite: boolean;
 }
 
@@ -13,6 +14,7 @@ export interface DataSourceDetail {
     id: string;
     name: string;
     kind: string;
+    group: string;
     favorite: boolean;
     values: ConnectionConfig;
 }
@@ -20,6 +22,7 @@ export interface DataSourceDetail {
 export interface NewDataSource {
     name: string;
     kind: string;
+    group: string;
     favorite: boolean;
     values: ConnectionConfig;
 }

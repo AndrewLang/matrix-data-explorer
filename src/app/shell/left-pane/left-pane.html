@@ -1,7 +1,17 @@
 <aside class="glass-surface chrome-shadow flex flex-col flex-1 min-w-0 border-r border-border">
   <div class="flex items-center justify-between h-[44px] p-3 border-b border-border">
     <span class="text-[13px] font-semibold text-ink">DATA SOURCES</span>
-    <mtx-icon-button glyph="plus-lg" title="Add data source" (pressed)="openDialog()" />
+    <div class="flex items-center gap-1">
+      <mtx-icon-button glyph="plus-lg" title="Add data source" (pressed)="openDialog()" />
+      <button
+        type="button"
+        class="inline-flex items-center justify-center h-8 min-w-8 rounded-md border border-transparent bg-transparent text-muted cursor-pointer hover:bg-hover hover:text-ink"
+        title="Data source grouping"
+        (click)="openMenu($event)"
+      >
+        <mtx-icon name="three-dots-vertical" />
+      </button>
+    </div>
   </div>
   <div class="px-3 py-3">
     <mtx-search-box placeholder="Search data sources..." [(value)]="filter" />
@@ -9,7 +19,7 @@
   <div class="flex-1 overflow-auto">
     @if (groups().length) {
     @for (group of groups(); track group.kind) {
-    <mtx-source-group [label]="group.label" [glyph]="group.glyph" [sources]="group.sources" />
+    <mtx-source-group [label]="group.label" [glyph]="group.glyph" [kind]="group.kind" [sources]="group.sources" />
     }
     } @else {
     <mtx-empty-state glyph="database" title="No data sources yet" hint="Add a connection to get started." />
@@ -22,4 +32,14 @@
 
 @if (showDialog()) {
 <mtx-connection-dialog (saved)="onSaved()" (closed)="showDialog.set(false)" />
+}
+
+@if (menuOpen()) {
+<mtx-context-menu
+  [x]="menuX()"
+  [y]="menuY()"
+  [items]="menuItems()"
+  (chosen)="chooseMenu($event)"
+  (dismissed)="menuOpen.set(false)"
+/>
 }

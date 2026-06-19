@@ -12,14 +12,19 @@ import {
 import { RowSelection } from '../core/selection.store';
 import { UiStore } from '../core/ui.store';
 import { ResultColumn } from '../models/query';
+import { ContextMenu, ContextMenuItem } from '../ui/context-menu/context-menu';
 import { Icon } from '../ui/icon/icon';
 import { Select, SelectOption, SelectValue } from '../ui/select/select';
 import { ExportFormat, ExportService } from './export.service';
 
+type GridEntry =
+    | { kind: 'group'; label: string; count: number }
+    | { kind: 'row'; row: unknown[]; index: number };
+
 @Component({
     selector: 'mtx-data-grid',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [Icon, Select],
+    imports: [Icon, Select, ContextMenu],
     templateUrl: './data-grid.html',
     host: { class: 'flex flex-col h-full min-h-0' },
 })
@@ -41,6 +46,10 @@ export class DataGrid {
     readonly page = signal(0);
     readonly pageSize = signal(50);
     readonly selectedIndex = signal<number | null>(null);
+    readonly groupByIndex = signal<number | null>(null);
+    readonly menuOpen = signal(false);
+    readonly menuX = signal(0);
+    readonly menuY = signal(0);
 
     readonly filteredRows = computed(() => {
         const term = this.filter().trim().toLowerCase();
@@ -59,6 +68,43 @@ export class DataGrid {
     readonly pageRows = computed(() =>
         this.filteredRows().slice(this.rowOffset(), this.rowOffset() + this.pageSize()),
     );
+    readonly pageEntries = computed<GridEntry[]>(() => {
+        const groupIndex = this.groupByIndex();
+        if (groupIndex === null) {
+            return this.pageRows().map((row, offset) => ({
+                kind: 'row',
+                row,
+                index: this.rowOffset() + offset,
+            }));
+        }
+
+        const sortedRows = this.filteredRows()
+            .map((row, index) => ({ row, index, key: this.format(row[groupIndex]) }))
+            .sort((a, b) => a.key.localeCompare(b.key) || a.index - b.index);
+        const pageRows = sortedRows.slice(this.rowOffset(), this.rowOffset() + this.pageSize());
+        const entries: GridEntry[] = [];
+        let currentKey: string | null = null;
+        for (const item of pageRows) {
+            if (item.key !== currentKey) {
+                currentKey = item.key;
+                entries.push({
+                    kind: 'group',
+                    label: item.key,
+                    count: sortedRows.filter((row) => row.key === item.key).length,
+                });
+            }
+            entries.push({ kind: 'row', row: item.row, index: item.index });
+        }
+        return entries;
+    });
+    readonly menuItems = computed<ContextMenuItem[]>(() => [
+        ...this.columns().map((column, index) => ({
+            id: `group:${index}`,
+            label: `Group by ${column.name}`,
+            icon: this.groupByIndex() === index ? 'check2' : 'diagram-3',
+        })),
+        { id: 'group:clear', label: 'Clear grouping', icon: 'x-circle' },
+    ]);
     readonly rangeLabel = computed(() => {
         const total = this.filteredRows().length;
         if (!total) {
@@ -73,6 +119,7 @@ export class DataGrid {
         effect(() => {
             this.rows();
             this.filter();
+            this.groupByIndex();
             this.page.set(0);
             this.selectedIndex.set(null);
         });
@@ -84,6 +131,24 @@ export class DataGrid {
 
     export(format: ExportFormat): void {
         this.exporter.exportResult(format, this.name(), this.columns(), this.filteredRows());
+    }
+
+    openMenu(event: MouseEvent): void {
+        const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+        this.menuX.set(rect.right - 180);
+        this.menuY.set(rect.bottom + 4);
+        this.menuOpen.set(true);
+    }
+
+    chooseMenu(id: string): void {
+        this.menuOpen.set(false);
+        if (id === 'group:clear') {
+            this.groupByIndex.set(null);
+            return;
+        }
+        if (id.startsWith('group:')) {
+            this.groupByIndex.set(Number(id.slice('group:'.length)));
+        }
     }
 
     setPageSize(value: SelectValue): void {
@@ -99,8 +164,7 @@ export class DataGrid {
         return this.rowOffset() + pageRowIndex;
     }
 
-    selectRow(pageRowIndex: number): void {
-        const index = this.absoluteIndex(pageRowIndex);
+    selectRow(index: number): void {
         this.selectedIndex.set(index);
         this.rowSelected.emit({
             columns: this.columns(),
@@ -109,8 +173,8 @@ export class DataGrid {
         });
     }
 
-    toggleInspector(pageRowIndex: number): void {
-        this.selectRow(pageRowIndex);
+    toggleInspector(index: number): void {
+        this.selectRow(index);
         this.ui.toggleRightPane();
     }
 

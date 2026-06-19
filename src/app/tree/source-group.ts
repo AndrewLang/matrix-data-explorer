@@ -17,9 +17,10 @@ export class SourceGroup {
 
     readonly label = input.required<string>();
     readonly glyph = input.required<string>();
+    readonly kind = input<string>('');
     readonly sources = input.required<DataSourceSummary[]>();
 
     color(): string {
-        return this.icons.colorFor(this.sources()[0]?.kind ?? '');
+        return this.icons.colorFor(this.kind() || this.sources()[0]?.kind || '');
     }
 }

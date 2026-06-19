@@ -43,6 +43,18 @@
               />
               <small class="text-[11px] text-faint">A friendly name shown in the data source list.</small>
             </div>
+            <div class="flex flex-col gap-1 mb-3">
+              <label class="text-xs text-muted" for="connection-group">Group</label>
+              <input
+                id="connection-group"
+                type="text"
+                class="control"
+                [value]="group()"
+                (input)="setGroup($event)"
+                placeholder="Production"
+              />
+              <small class="text-[11px] text-faint">Optional group name for the data source list.</small>
+            </div>
 
             <mtx-dynamic-form [fields]="schema()" [(values)]="values" />
 
