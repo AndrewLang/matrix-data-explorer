@@ -19,33 +19,33 @@ import { ExportFormat, ExportService } from './export.service';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [Icon],
     template: `
-    <div class="flex items-center gap-3 py-2 px-3 border-b border-border">
-      <span class="text-xs text-muted">{{ filteredRows().length }} rows</span>
+    <div class="flex items-center gap-3 py-3 px-4 border-b border-border bg-surface/50">
+      <span class="text-[13px] text-ink">{{ filteredRows().length }} rows</span>
       <span class="flex-1"></span>
-      <button class="inline-flex items-center gap-1 h-[26px] px-2 bg-field border border-border rounded-md text-muted cursor-pointer text-xs hover:text-ink hover:border-border-strong" title="Export CSV" (click)="export('csv')">
+      <button class="inline-flex items-center gap-2 h-8 px-3 bg-field border border-border rounded-md text-muted cursor-pointer text-[13px] hover:text-ink hover:border-border-strong hover:bg-hover" title="Export CSV" (click)="export('csv')">
         <mtx-icon name="filetype-csv" /> CSV
       </button>
-      <button class="inline-flex items-center gap-1 h-[26px] px-2 bg-field border border-border rounded-md text-muted cursor-pointer text-xs hover:text-ink hover:border-border-strong" title="Export JSON" (click)="export('json')">
+      <button class="inline-flex items-center gap-2 h-8 px-3 bg-field border border-border rounded-md text-muted cursor-pointer text-[13px] hover:text-ink hover:border-border-strong hover:bg-hover" title="Export JSON" (click)="export('json')">
         <mtx-icon name="filetype-json" /> JSON
       </button>
       <input
-        class="h-[26px] w-[220px] px-2 bg-field border border-border rounded-md text-ink outline-none"
+        class="h-8 w-[220px] px-3 bg-field border border-border rounded-md text-ink outline-none placeholder:text-faint focus:border-accent"
         type="text"
-        placeholder="Filter rows…"
+        placeholder="Filter rows..."
         [value]="filter()"
         (input)="setFilter($event)"
       />
     </div>
 
     <div class="flex-1 min-h-0 overflow-auto">
-      <table class="border-collapse w-full text-xs">
+      <table class="border-collapse w-full text-[13px]">
         <thead>
           <tr>
-            <th class="sticky top-0 z-[1] w-16 max-w-16 py-1.5 px-2.5 bg-surface border-b border-border-strong border-r border-border text-faint text-right select-none">#</th>
+            <th class="sticky top-0 z-[1] w-12 max-w-12 py-2 px-3 bg-surface border-b border-border-strong border-r border-border text-faint text-right select-none">#</th>
             @for (column of columns(); track column.name) {
-              <th class="sticky top-0 z-[1] text-left py-1.5 px-2.5 bg-surface border-b border-border-strong border-r border-border whitespace-nowrap">
-                <span class="block text-ink font-semibold">{{ column.name }}</span>
-                <span class="block text-faint text-[10px]">{{ column.dataType }}</span>
+              <th class="sticky top-0 z-[1] text-left py-2 px-3 bg-surface border-b border-border-strong border-r border-border whitespace-nowrap">
+                <span class="block text-ink font-medium">{{ column.name }}</span>
+                <span class="block text-muted text-[12px] font-normal">{{ column.dataType }}</span>
               </th>
             }
           </tr>
@@ -57,10 +57,10 @@ import { ExportFormat, ExportService } from './export.service';
               [class.is-selected]="absoluteIndex($index) === selectedIndex()"
               (click)="selectRow($index)"
             >
-              <td class="w-16 max-w-16 py-1.5 px-2.5 border-b border-border border-r border-border text-faint text-right bg-surface select-none whitespace-nowrap overflow-hidden text-ellipsis">{{ rowOffset() + $index + 1 }}</td>
+              <td class="w-12 max-w-12 py-2 px-3 border-b border-border border-r border-border text-muted text-right bg-surface/80 select-none whitespace-nowrap overflow-hidden text-ellipsis">{{ rowOffset() + $index + 1 }}</td>
               @for (cell of row; track $index) {
                 <td
-                  class="py-1.5 px-2.5 border-b border-border border-r border-border whitespace-nowrap max-w-[360px] overflow-hidden text-ellipsis font-mono"
+                  class="py-2 px-3 border-b border-border border-r border-border whitespace-nowrap max-w-[360px] overflow-hidden text-ellipsis font-mono"
                   [class.text-null]="cell === null"
                   [class.italic]="cell === null"
                 >{{ format(cell) }}</td>
@@ -71,20 +71,20 @@ import { ExportFormat, ExportService } from './export.service';
       </table>
     </div>
 
-    <div class="flex items-center gap-3 py-2 px-3 border-t border-border">
+    <div class="flex items-center gap-4 py-3 px-4 border-t border-border bg-surface/50">
       <div class="flex items-center gap-1">
-        <button class="h-6 min-w-6 border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="page() === 0" (click)="goTo(0)"><mtx-icon name="chevron-bar-left" /></button>
-        <button class="h-6 min-w-6 border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="page() === 0" (click)="goTo(page() - 1)"><mtx-icon name="chevron-left" /></button>
-        <span class="text-xs text-muted px-2">Page {{ page() + 1 }} of {{ totalPages() }}</span>
-        <button class="h-6 min-w-6 border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="page() >= totalPages() - 1" (click)="goTo(page() + 1)"><mtx-icon name="chevron-right" /></button>
-        <button class="h-6 min-w-6 border border-border bg-field text-ink rounded-md cursor-pointer disabled:opacity-40 disabled:cursor-default" [disabled]="page() >= totalPages() - 1" (click)="goTo(totalPages() - 1)"><mtx-icon name="chevron-bar-right" /></button>
+        <button class="h-8 min-w-8 border border-border bg-field text-ink rounded-md cursor-pointer hover:bg-hover disabled:opacity-40 disabled:cursor-default" [disabled]="page() === 0" (click)="goTo(0)"><mtx-icon name="chevron-bar-left" /></button>
+        <button class="h-8 min-w-8 border border-border bg-field text-ink rounded-md cursor-pointer hover:bg-hover disabled:opacity-40 disabled:cursor-default" [disabled]="page() === 0" (click)="goTo(page() - 1)"><mtx-icon name="chevron-left" /></button>
+        <span class="text-[13px] text-muted px-3">Page {{ page() + 1 }} of {{ totalPages() }}</span>
+        <button class="h-8 min-w-8 border border-border bg-field text-ink rounded-md cursor-pointer hover:bg-hover disabled:opacity-40 disabled:cursor-default" [disabled]="page() >= totalPages() - 1" (click)="goTo(page() + 1)"><mtx-icon name="chevron-right" /></button>
+        <button class="h-8 min-w-8 border border-border bg-field text-ink rounded-md cursor-pointer hover:bg-hover disabled:opacity-40 disabled:cursor-default" [disabled]="page() >= totalPages() - 1" (click)="goTo(totalPages() - 1)"><mtx-icon name="chevron-bar-right" /></button>
       </div>
-      <select class="h-6 bg-field border border-border rounded-md text-ink" [value]="pageSize()" (change)="setPageSize($event)">
+      <select class="h-8 px-3 bg-field border border-border rounded-md text-ink" [value]="pageSize()" (change)="setPageSize($event)">
         @for (size of pageSizes; track size) {
           <option [value]="size">{{ size }} rows</option>
         }
       </select>
-      <span class="ml-auto text-xs text-muted">{{ rangeLabel() }}</span>
+      <span class="ml-auto text-[13px] text-muted">{{ rangeLabel() }}</span>
     </div>
   `,
     host: { class: 'flex flex-col h-full min-h-0' },
@@ -127,7 +127,7 @@ export class DataGrid {
         }
         const start = this.rowOffset() + 1;
         const end = Math.min(this.rowOffset() + this.pageSize(), total);
-        return `${start}–${end} of ${total}`;
+        return `${start}-${end} of ${total}`;
     });
 
     constructor() {

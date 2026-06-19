@@ -18,14 +18,14 @@ import { RightPane } from '../right-pane/right-pane';
     template: `
     <main class="flex flex-col flex-1 min-w-0 bg-canvas">
     @if (tabs().length) {
-      <div class="flex items-stretch h-9 border-b border-border bg-surface overflow-x-auto">
+      <div class="glass-surface-soft chrome-shadow flex items-stretch h-9 border-b border-border overflow-x-auto">
         @for (tab of tabs(); track tab.id) {
           <div
             class="group flex items-center gap-2 h-full px-3 border-t-2 border-r border-r-border text-xs cursor-pointer whitespace-nowrap hover:bg-hover"
             [class.border-t-transparent]="tab.id !== activeId()"
             [class.text-muted]="tab.id !== activeId()"
             [class.border-t-accent]="tab.id === activeId()"
-            [class.bg-canvas]="tab.id === activeId()"
+            [class.bg-panel]="tab.id === activeId()"
             [class.text-ink]="tab.id === activeId()"
             (click)="activate(tab.id)"
           >

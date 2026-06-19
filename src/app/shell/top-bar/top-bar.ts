@@ -10,15 +10,16 @@ import { Icon } from '../../ui/icon/icon';
     imports: [IconButton, Icon],
     template: `
     <header
-      class="flex items-center justify-between h-[var(--topbar-height)] pl-3 border-b border-border bg-surface select-none"
+      class="glass-surface-soft chrome-shadow flex items-center justify-between h-[var(--topbar-height)] pl-3 border-b border-border select-none"
       data-tauri-drag-region
     >
-      <div class="flex items-center gap-2" data-tauri-drag-region>
-        <mtx-icon class="text-accent text-base" name="grid-3x3-gap-fill" />
-        <span class="font-semibold text-ink">Matrix Data Explorer</span>
+      <div class="flex items-center gap-2.5" data-tauri-drag-region>
+        <mtx-icon class="text-accent text-[18px]" name="database" />
+        <span class="font-semibold text-ink text-[13px]">Matrix Data Explorer</span>
       </div>
       <div class="flex items-center gap-2 h-full">
         <mtx-icon-button glyph="gear" title="Settings" (pressed)="openSettings.emit()" />
+        <div class="h-6 w-px bg-border"></div>
         <div class="flex items-stretch h-full">
           <button
             class="flex items-center justify-center w-[46px] h-full border-none bg-transparent text-muted cursor-pointer hover:bg-hover hover:text-ink"

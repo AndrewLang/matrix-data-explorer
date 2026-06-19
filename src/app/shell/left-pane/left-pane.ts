@@ -23,12 +23,12 @@ import { SearchBox } from '../../ui/search-box/search-box';
     imports: [IconButton, SearchBox, EmptyState, SourceGroup, ConnectionDialog],
     host: { class: 'flex flex-[0_0_auto] min-h-0' },
     template: `
-    <aside class="flex flex-col flex-1 min-w-0 border-r border-border bg-panel">
-      <div class="flex items-center justify-between h-12 px-4 border-b border-border">
-        <span class="text-[11px] font-semibold tracking-[0.08em] text-muted">DATA SOURCES</span>
+    <aside class="glass-surface chrome-shadow flex flex-col flex-1 min-w-0 border-r border-border">
+      <div class="flex items-center justify-between h-[51px] px-4 border-b border-border">
+        <span class="text-[13px] font-semibold text-ink">DATA SOURCES</span>
         <mtx-icon-button glyph="plus-lg" title="Add data source" (pressed)="openDialog()" />
       </div>
-      <div class="px-4 py-2.5">
+      <div class="px-4 py-3">
         <mtx-search-box placeholder="Search data sources..." [(value)]="filter" />
       </div>
       <div class="flex-1 overflow-auto">
@@ -44,7 +44,7 @@ import { SearchBox } from '../../ui/search-box/search-box';
           />
         }
       </div>
-      <div class="border-t border-border py-2 px-3">
+      <div class="border-t border-border py-2.5 px-3">
         <mtx-icon-button glyph="gear" label="Settings" (pressed)="ui.openSettings()" />
       </div>
     </aside>

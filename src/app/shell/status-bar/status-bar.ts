@@ -8,8 +8,9 @@ import { WorkspaceStore } from '../../core/workspace.store';
     selector: 'mtx-status-bar',
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-    <footer class="flex items-center gap-3 h-[var(--statusbar-height)] px-3 border-t border-border bg-surface text-xs text-muted">
+    <footer class="glass-surface-soft flex items-center gap-2.5 h-[var(--statusbar-height)] px-3 border-t border-border text-xs text-muted">
       @if (activeSource()) {
+        <span class="h-3 w-3 rounded-full bg-success"></span>
         <span>{{ activeSource()!.name }}</span>
         <span class="text-faint">{{ engine() }}</span>
       } @else {
@@ -22,8 +23,8 @@ import { WorkspaceStore } from '../../core/workspace.store';
         [class.text-danger]="status().kind === 'error'"
         >{{ status().message }}</span
       >
-      <span class="text-faint">UTF-8</span>
-      <span class="text-faint">UTC</span>
+      <span class="px-2 py-0.5 rounded border border-border bg-field text-muted">UTF-8</span>
+      <span class="px-2 py-0.5 rounded border border-border bg-field text-muted">UTC</span>
     </footer>
   `,
 })

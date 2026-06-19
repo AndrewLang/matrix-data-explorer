@@ -22,8 +22,8 @@ type UnlockNeed = 'locked' | 'uninitialized' | null;
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [StatusDot, TreeView, Icon, ContextMenu, ConnectionDialog, DialogShell],
     template: `
-    <div class="border-b border-border">
-      <div class="group flex items-center gap-2 h-[34px] px-2.5 cursor-pointer text-ink hover:bg-hover" (click)="toggle()" (contextmenu)="openMenu($event)">
+    <div class="border-b border-border/70">
+      <div class="group flex items-center gap-2 h-8 px-2.5 cursor-pointer text-ink hover:bg-hover" (click)="toggle()" (contextmenu)="openMenu($event)">
         <mtx-icon class="w-3 text-center text-[10px] text-faint" [name]="expanded() ? 'caret-down-fill' : 'caret-right-fill'" />
         <span class="w-3 flex justify-center"><mtx-status-dot [state]="connState()" /></span>
         <span class="flex-1 truncate text-[13px]">{{ source().name }}</span>
@@ -37,14 +37,14 @@ type UnlockNeed = 'locked' | 'uninitialized' | null;
           <form class="flex gap-2 p-2" (submit)="submitUnlock($event)">
             <input
               type="password"
-              class="flex-1 h-[26px] px-2 bg-field border border-border rounded-md text-ink outline-none"
+              class="flex-1 h-8 px-2 bg-field border border-border rounded-md text-ink outline-none"
               [value]="master()"
               (input)="setMaster($event)"
               [placeholder]="
                 needsUnlock() === 'uninitialized' ? 'Set master password' : 'Master password'
               "
             />
-            <button type="submit" class="h-[26px] px-2 border border-accent bg-accent text-white rounded-md cursor-pointer">Unlock</button>
+            <button type="submit" class="h-8 px-3 border border-accent bg-accent text-white rounded-md cursor-pointer">Unlock</button>
           </form>
         } @else if (error()) {
           <p class="m-0 p-2 text-xs text-danger">{{ error() }}</p>
@@ -56,11 +56,11 @@ type UnlockNeed = 'locked' | 'uninitialized' | null;
           />
           @if (savedGroups().length) {
             <div class="pt-1 pb-2 border-t border-border">
-              <div class="py-1 px-3 text-[10px] tracking-[0.6px] text-faint">SAVED QUERIES</div>
+              <div class="py-1.5 px-3 text-[11px] text-muted">SAVED QUERIES</div>
               @for (group of savedGroups(); track group.folder) {
-                <div class="py-0.5 px-3 text-[11px] text-muted">{{ group.folder }}</div>
+                <div class="py-1 px-3 text-[12px] text-muted">{{ group.folder }}</div>
                 @for (query of group.queries; track query.id) {
-                  <div class="py-0.5 pl-6 pr-3 text-xs text-ink cursor-pointer hover:bg-hover" (click)="openSaved(query)">
+                  <div class="py-1 pl-6 pr-3 text-[13px] text-ink cursor-pointer hover:bg-hover" (click)="openSaved(query)">
                     <mtx-icon name="bookmark" /> {{ query.name }}
                   </div>
                 }

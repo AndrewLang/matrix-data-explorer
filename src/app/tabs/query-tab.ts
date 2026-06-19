@@ -24,18 +24,18 @@ type ResultPanel = 'results' | 'messages';
     imports: [SqlEditor, DataGrid, EmptyState, SaveQueryDialog, Icon, Splitter],
     template: `
     <div class="flex flex-col h-full min-h-0">
-      <div class="flex items-center gap-2 py-2 px-3 border-b border-border">
-        <button class="inline-flex items-center gap-1 h-[26px] px-3 border border-accent bg-accent text-white rounded-md cursor-pointer disabled:opacity-50 disabled:cursor-default" [disabled]="running()" (click)="run()">
+      <div class="flex items-center gap-3 py-3 px-4 border-b border-border bg-surface/70">
+        <button class="inline-flex items-center gap-2 h-[34px] px-4 border border-accent bg-accent text-white rounded-md cursor-pointer text-[13px] font-semibold disabled:opacity-50 disabled:cursor-default shadow-[0_0_16px_rgba(20,153,255,0.24)]" [disabled]="running()" (click)="run()">
           <mtx-icon name="play-fill" /> Run
         </button>
-        <button class="inline-flex items-center gap-1 h-[26px] px-2 border border-border bg-field text-ink rounded-md cursor-pointer text-xs enabled:hover:border-border-strong disabled:opacity-50 disabled:cursor-default" [disabled]="running()" (click)="runAll()">
+        <button class="inline-flex items-center gap-2 h-[34px] px-3 border border-border bg-field text-ink rounded-md cursor-pointer text-[13px] enabled:hover:border-border-strong enabled:hover:bg-hover disabled:opacity-50 disabled:cursor-default" [disabled]="running()" (click)="runAll()">
           <mtx-icon name="fast-forward-fill" /> Run All
         </button>
-        <button class="inline-flex items-center gap-1 h-[26px] px-2 border border-border bg-field text-ink rounded-md cursor-pointer text-xs enabled:hover:border-border-strong disabled:opacity-50 disabled:cursor-default" (click)="format()"><mtx-icon name="text-indent-left" /> Format</button>
-        <button class="inline-flex items-center gap-1 h-[26px] px-2 border border-border bg-field text-ink rounded-md cursor-pointer text-xs enabled:hover:border-border-strong disabled:opacity-50 disabled:cursor-default" [disabled]="running()" (click)="explain()"><mtx-icon name="diagram-3" /> Explain</button>
-        <button class="inline-flex items-center gap-1 h-[26px] px-2 border border-border bg-field text-ink rounded-md cursor-pointer text-xs enabled:hover:border-border-strong disabled:opacity-50 disabled:cursor-default" (click)="openSave()"><mtx-icon name="save" /> Save</button>
+        <button class="inline-flex items-center gap-2 h-[34px] px-3 border border-border bg-field text-ink rounded-md cursor-pointer text-[13px] enabled:hover:border-border-strong enabled:hover:bg-hover disabled:opacity-50 disabled:cursor-default" (click)="format()"><mtx-icon name="text-indent-left" /> Format</button>
+        <button class="inline-flex items-center gap-2 h-[34px] px-3 border border-border bg-field text-ink rounded-md cursor-pointer text-[13px] enabled:hover:border-border-strong enabled:hover:bg-hover disabled:opacity-50 disabled:cursor-default" [disabled]="running()" (click)="explain()"><mtx-icon name="diagram-3" /> Explain</button>
+        <button class="inline-flex items-center gap-2 h-[34px] px-3 border border-border bg-field text-ink rounded-md cursor-pointer text-[13px] enabled:hover:border-border-strong enabled:hover:bg-hover disabled:opacity-50 disabled:cursor-default" (click)="openSave()"><mtx-icon name="save" /> Save</button>
         <span class="flex-1"></span>
-        <span class="text-xs text-faint">Active: {{ activeSection().name }}</span>
+        <span class="text-[13px] text-muted">Active: <span class="text-accent">{{ activeSection().name }}</span></span>
         @if (stats()) {
           <span class="text-xs text-muted">{{ stats() }}</span>
         }
@@ -57,16 +57,16 @@ type ResultPanel = 'results' | 'messages';
         </div>
       }
 
-      <div class="shrink-0 min-h-[120px] border-b border-border" [style.flexBasis.px]="editorHeight()">
+      <div class="shrink-0 min-h-[120px] border-b border-border bg-field" [style.flexBasis.px]="editorHeight()">
         <mtx-sql-editor [(value)]="sql" (cursorLine)="cursorLine.set($event)" />
       </div>
 
       <mtx-splitter orientation="horizontal" (resize)="resizeEditor($event)" />
 
       <div class="flex-1 flex flex-col min-h-0">
-        <div class="flex border-b border-border">
+        <div class="flex border-b border-border bg-surface/70">
           <button
-            class="h-10 px-4 bg-transparent text-[11px] tracking-[0.5px] cursor-pointer"
+            class="h-11 px-5 bg-transparent text-[13px] cursor-pointer"
             [class.text-accent]="panel() === 'results'"
             [class.border-b-2]="panel() === 'results'"
             [class.border-accent]="panel() === 'results'"
@@ -76,7 +76,7 @@ type ResultPanel = 'results' | 'messages';
             RESULTS
           </button>
           <button
-            class="h-10 px-4 bg-transparent text-[11px] tracking-[0.5px] cursor-pointer"
+            class="h-11 px-5 bg-transparent text-[13px] cursor-pointer"
             [class.text-accent]="panel() === 'messages'"
             [class.border-b-2]="panel() === 'messages'"
             [class.border-accent]="panel() === 'messages'"
@@ -99,7 +99,7 @@ type ResultPanel = 'results' | 'messages';
               <mtx-empty-state glyph="play-circle" title="No results" hint="Run a query to see rows." />
             }
           } @else {
-            <pre class="m-0 p-3 font-mono text-xs text-muted whitespace-pre-wrap">{{ message() }}</pre>
+            <pre class="m-0 p-4 font-mono text-xs text-muted whitespace-pre-wrap">{{ message() }}</pre>
           }
         </div>
       </div>
@@ -179,7 +179,7 @@ export class QueryTab extends TabComponentBase implements OnInit {
             return;
         }
         this.running.set(true);
-        this.status.running('Running all sections…');
+        this.status.running('Running all sections...');
         const log: string[] = [];
         try {
             for (const section of this.sections()) {
@@ -228,7 +228,7 @@ export class QueryTab extends TabComponentBase implements OnInit {
             script: this.sql(),
         });
         this.showSave.set(false);
-        this.status.success(`Saved query “${request.name}”`);
+        this.status.success(`Saved query "${request.name}"`);
     }
 
     setVariable(name: string, event: Event): void {
@@ -254,7 +254,7 @@ export class QueryTab extends TabComponentBase implements OnInit {
             return;
         }
         this.running.set(true);
-        this.status.running('Executing query…');
+        this.status.running('Executing query...');
         try {
             const result = await this.dataSource.execute(descriptor.sourceId, script, descriptor.database);
             this.result.set(result);

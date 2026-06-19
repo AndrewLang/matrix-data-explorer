@@ -32,7 +32,7 @@ interface VisibleRow {
     <ul class="list-none m-0 p-0">
       @for (row of rows(); track row.node.model.id) {
         <li
-          class="flex items-center gap-1.5 h-[28px] pr-2 cursor-pointer text-muted text-[13px] whitespace-nowrap hover:bg-hover hover:text-ink"
+          class="flex items-center gap-1.5 h-[28px] pr-2 cursor-pointer text-muted text-[13px] whitespace-nowrap rounded-[3px] hover:bg-hover hover:text-ink"
           [style.paddingLeft.px]="16 + row.node.depth * 16"
           (click)="onRow(row.node)"
         >

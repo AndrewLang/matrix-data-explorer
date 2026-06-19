@@ -7,7 +7,7 @@ import { Icon } from '../icon/icon';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [Icon],
     template: `
-    <div class="flex items-center gap-2 h-[30px] px-2 rounded-md border border-border bg-panel focus-within:border-accent">
+    <div class="flex items-center gap-2 h-[34px] px-2.5 rounded-md border border-border bg-field focus-within:border-accent">
       <mtx-icon class="text-faint" name="search" />
       <input
         type="text"

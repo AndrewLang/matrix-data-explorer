@@ -10,9 +10,9 @@ import { SourceItem } from './source-item';
     imports: [Icon, SourceItem],
     host: { class: 'block' },
     template: `
-    <div class="flex items-center gap-2 pt-2 pb-1 px-3 select-none">
+    <div class="flex items-center gap-2 pt-3 pb-1.5 px-3 select-none">
       <mtx-icon class="text-[13px] text-muted" [name]="glyph()" />
-      <span class="flex-1 text-[11px] font-semibold tracking-[0.06em] uppercase text-muted truncate">{{ label() }}</span>
+      <span class="flex-1 text-[13px] text-ink truncate">{{ label() }}</span>
       <span class="text-[10px] text-faint">{{ sources().length }}</span>
     </div>
     @for (source of sources(); track source.id) {

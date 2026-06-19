@@ -9,7 +9,7 @@ import { Icon } from '../icon/icon';
     template: `
     <button
       type="button"
-      class="inline-flex items-center gap-2 h-7 px-2 rounded-md border border-transparent bg-transparent text-muted font-ui cursor-pointer text-[13px] enabled:hover:bg-hover enabled:hover:text-ink disabled:opacity-45 disabled:cursor-default"
+      class="inline-flex items-center gap-2 h-8 px-2 rounded-md border border-transparent bg-transparent text-muted font-ui cursor-pointer text-[13px] enabled:hover:bg-hover enabled:hover:text-ink disabled:opacity-45 disabled:cursor-default"
       [class.bg-active]="active()"
       [class.text-accent]="active()"
       [attr.title]="title()"

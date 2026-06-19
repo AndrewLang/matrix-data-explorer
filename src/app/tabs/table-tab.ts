@@ -24,7 +24,7 @@ import { TabComponentBase, TabKind } from './tab-component-base';
         (rowSelected)="onRowSelected($event)"
       />
     } @else {
-      <mtx-empty-state glyph="hourglass-split" title="Loading…" hint="Fetching rows." />
+      <mtx-empty-state glyph="hourglass-split" title="Loading..." hint="Fetching rows." />
     }
   `,
 })
@@ -43,7 +43,7 @@ export class TableTab extends TabComponentBase implements OnInit {
         if (!descriptor.sourceId || !descriptor.target) {
             return;
         }
-        this.status.running(`Loading ${descriptor.target}…`);
+        this.status.running(`Loading ${descriptor.target}...`);
         try {
             const result = await this.dataSource.previewTable(
                 descriptor.sourceId,
