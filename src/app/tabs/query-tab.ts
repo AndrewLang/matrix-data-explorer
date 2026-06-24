@@ -13,6 +13,7 @@ import { SqlEditor } from '../query-editor/sql-editor';
 import { SqlFormatterService } from '../query-editor/sql-formatter.service';
 import { EmptyState } from '../ui/empty-state/empty-state';
 import { Icon } from '../ui/icon/icon';
+import { Spinner } from '../ui/spinner/spinner';
 import { Splitter } from '../ui/splitter/splitter';
 import { TabComponentBase, TabKind } from './tab-component-base';
 
@@ -21,7 +22,7 @@ type ResultPanel = 'results' | 'messages';
 @Component({
     selector: 'mtx-query-tab',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [SqlEditor, DataGrid, EmptyState, SaveQueryDialog, Icon, Splitter],
+    imports: [SqlEditor, DataGrid, EmptyState, SaveQueryDialog, Icon, Spinner, Splitter],
     templateUrl: './query-tab.html',
 })
 export class QueryTab extends TabComponentBase implements OnInit {
