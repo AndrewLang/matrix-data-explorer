@@ -42,6 +42,7 @@ export class SourceItem {
     readonly error = signal<string | null>(null);
     readonly needsUnlock = signal<UnlockNeed>(null);
     readonly master = signal('');
+    private readonly refreshTick = signal(0);
 
     readonly menuOpen = signal(false);
     readonly menuX = signal(0);
@@ -52,9 +53,10 @@ export class SourceItem {
     readonly active = computed(() => this.workspace.activeTab()?.sourceId === this.source().id);
 
     readonly treeRoots = computed<TreeNode[]>(() => {
+        this.refreshTick();
         const saved = this.savedQueries.bySource()[this.source().id] ?? [];
         if (!saved.length) {
-            return this.roots();
+            return [...this.roots()];
         }
         return [
             {
@@ -173,6 +175,8 @@ export class SourceItem {
         }
         const roots = await this.dataSource.getTree(this.source().id, []);
         this.roots.set(roots);
+        await this.savedQueries.refresh(this.source().id);
+        this.refreshTick.update((tick) => tick + 1);
     }
 
     private async disconnect(): Promise<void> {
