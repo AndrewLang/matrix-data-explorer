@@ -19,6 +19,13 @@ import { TabComponentBase, TabKind } from './tab-component-base';
 
 type ResultPanel = 'results' | 'messages';
 
+interface SectionResult {
+    name: string;
+    result: QueryResult | null;
+    error: string | null;
+    stats: string;
+}
+
 @Component({
     selector: 'mtx-query-tab',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -37,7 +44,9 @@ export class QueryTab extends TabComponentBase implements OnInit {
 
     readonly sql = signal('SELECT * FROM table_name;');
     readonly cursorLine = signal(0);
-    readonly result = signal<QueryResult | null>(null);
+    readonly results = signal<SectionResult[]>([]);
+    readonly activeResultIndex = signal(0);
+    readonly activeResult = computed(() => this.results()[this.activeResultIndex()] ?? null);
     readonly message = signal('Ready.');
     readonly stats = signal('');
     readonly panel = signal<ResultPanel>('results');
@@ -91,27 +100,38 @@ export class QueryTab extends TabComponentBase implements OnInit {
         }
         this.running.set(true);
         this.status.running('Running all sections...');
+        const sections = this.sections();
+        const collected: SectionResult[] = [];
         const log: string[] = [];
-        try {
-            for (const section of this.sections()) {
-                const bound = QueryScript.bind(section.sql, this.variableValues());
-                const result = await this.dataSource.execute(descriptor.sourceId, bound, descriptor.database);
-                this.result.set(result);
-                log.push(`${section.name}: ${result.stats.rowCount} rows in ${result.stats.elapsedMs} ms`);
+        for (const section of sections) {
+            const bound = QueryScript.bind(section.sql, this.variableValues());
+            try {
+                const result = await this.dataSource.execute(
+                    descriptor.sourceId,
+                    bound,
+                    descriptor.database,
+                );
+                collected.push({
+                    name: section.name,
+                    result,
+                    error: null,
+                    stats: `${result.stats.rowCount} rows in ${result.stats.elapsedMs} ms`,
+                });
+                log.push(
+                    `${section.name}: ${result.stats.rowCount} rows in ${result.stats.elapsedMs} ms`,
+                );
+            } catch (error) {
+                collected.push({ name: section.name, result: null, error: String(error), stats: 'Failed' });
+                log.push(`${section.name}: ${error}`);
             }
-            this.message.set(log.join('\n'));
-            this.stats.set(`${this.sections().length} sections`);
-            this.status.success(`Ran ${this.sections().length} sections`);
-            this.panel.set('results');
-        } catch (error) {
-            log.push(String(error));
-            this.message.set(log.join('\n'));
-            this.stats.set('Failed');
-            this.status.error(String(error));
-            this.panel.set('messages');
-        } finally {
-            this.running.set(false);
         }
+        this.results.set(collected);
+        this.activeResultIndex.set(0);
+        this.message.set(log.join('\n'));
+        this.stats.set(`${sections.length} sections`);
+        this.status.success(`Ran ${sections.length} sections`);
+        this.panel.set('results');
+        this.running.set(false);
     }
 
     format(): void {
@@ -159,7 +179,7 @@ export class QueryTab extends TabComponentBase implements OnInit {
         return QueryScript.bind(this.activeSection().sql, this.variableValues());
     }
 
-    private async execute(script: string): Promise<void> {
+    private async execute(script: string, name = this.activeSection().name): Promise<void> {
         const descriptor = this.tab();
         if (!descriptor.sourceId || !script.trim()) {
             return;
@@ -168,12 +188,22 @@ export class QueryTab extends TabComponentBase implements OnInit {
         this.status.running('Executing query...');
         try {
             const result = await this.dataSource.execute(descriptor.sourceId, script, descriptor.database);
-            this.result.set(result);
+            this.results.set([
+                {
+                    name,
+                    result,
+                    error: null,
+                    stats: `${result.stats.rowCount} rows in ${result.stats.elapsedMs} ms`,
+                },
+            ]);
+            this.activeResultIndex.set(0);
             this.stats.set(`${result.stats.rowCount} rows in ${result.stats.elapsedMs} ms`);
             this.message.set(`Query completed in ${result.stats.elapsedMs} ms.`);
             this.status.success(`Query completed in ${result.stats.elapsedMs} ms`);
             this.panel.set('results');
         } catch (error) {
+            this.results.set([{ name, result: null, error: String(error), stats: 'Failed' }]);
+            this.activeResultIndex.set(0);
             this.message.set(String(error));
             this.stats.set('Failed');
             this.status.error(String(error));

@@ -56,15 +56,37 @@
         MESSAGES
       </button>
     </div>
-    <div class="flex-1 min-h-0 overflow-auto">
+    <div class="flex-1 min-h-0 flex flex-col">
       @if (panel() === 'results') {
       @if (running()) {
       <div class="flex flex-col items-center justify-center gap-3 h-full text-muted">
         <mtx-spinner size="lg" color="var(--color-accent)" label="Running query" />
         <span class="text-[13px]">Running query…</span>
       </div>
-      } @else if (result()) {
-      <mtx-data-grid [columns]="result()!.columns" [rows]="result()!.rows" [name]="tab().title" (rowSelected)="onRowSelected($event)" (refresh)="run()" />
+      } @else if (results().length) {
+      @if (results().length > 1) {
+      <div class="flex items-center gap-1 px-2 h-9 shrink-0 border-b border-border bg-surface/40 overflow-x-auto">
+        @for (item of results(); track $index) {
+        <button
+          class="flex items-center gap-1.5 h-7 px-3 rounded-md text-[12px] cursor-pointer whitespace-nowrap hover:bg-hover"
+          [class.bg-active]="activeResultIndex() === $index" [class.text-accent]="activeResultIndex() === $index"
+          [class.text-muted]="activeResultIndex() !== $index" (click)="activeResultIndex.set($index)">
+          <mtx-icon [name]="item.error ? 'exclamation-circle' : 'table'" [class.text-danger]="item.error" />
+          {{ item.name }}
+        </button>
+        }
+      </div>
+      }
+      <div class="flex-1 min-h-0 overflow-auto">
+        @if (activeResult()?.error) {
+        <pre class="m-0 p-4 font-mono text-xs text-danger whitespace-pre-wrap">{{ activeResult()!.error }}</pre>
+        } @else if (activeResult()?.result) {
+        <mtx-data-grid [columns]="activeResult()!.result!.columns" [rows]="activeResult()!.result!.rows" [name]="activeResult()!.name"
+          (rowSelected)="onRowSelected($event)" (refresh)="run()" />
+        } @else {
+        <mtx-empty-state glyph="play-circle" title="No results" hint="Run a query to see rows." />
+        }
+      </div>
       } @else {
       <mtx-empty-state glyph="play-circle" title="No results" hint="Run a query to see rows." />
       }
