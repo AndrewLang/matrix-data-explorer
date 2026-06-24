@@ -67,8 +67,7 @@
       @if (results().length > 1) {
       <div class="flex items-center gap-1 px-2 h-9 shrink-0 border-b border-border bg-surface/40 overflow-x-auto">
         @for (item of results(); track $index) {
-        <button
-          class="flex items-center gap-1.5 h-7 px-3 rounded-md text-[12px] cursor-pointer whitespace-nowrap hover:bg-hover"
+        <button class="flex items-center gap-1.5 h-7 px-3 rounded-md text-[12px] cursor-pointer whitespace-nowrap hover:bg-hover"
           [class.bg-active]="activeResultIndex() === $index" [class.text-accent]="activeResultIndex() === $index"
           [class.text-muted]="activeResultIndex() !== $index" (click)="activeResultIndex.set($index)">
           <mtx-icon [name]="item.error ? 'exclamation-circle' : 'table'" [class.text-danger]="item.error" />

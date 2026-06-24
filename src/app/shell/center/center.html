@@ -2,12 +2,12 @@
   @if (tabs().length) {
   <div class="tab-strip-scroll glass-surface-soft chrome-shadow flex items-stretch h-8 border-b border-border overflow-x-auto overflow-y-hidden">
     @for (tab of tabs(); track tab.id) {
-    <div class="group flex items-center gap-2 h-full px-3 border-t-2 border-r border-r-border text-xs cursor-pointer whitespace-nowrap hover:bg-hover"
+    <div class="group flex items-center gap-2 h-full pl-2 pr-1 border-t-2 border-r border-r-border text-xs cursor-pointer whitespace-nowrap hover:bg-hover"
       [class.border-t-transparent]="tab.id !== activeId()" [class.text-muted]="tab.id !== activeId()" [class.border-t-accent]="tab.id === activeId()"
       [class.bg-panel]="tab.id === activeId()" [class.text-ink]="tab.id === activeId()" (click)="activate(tab.id)">
       <mtx-icon class="text-muted" [name]="tab.glyph" />
       <span>{{ tab.title }}</span>
-      <button class="border-none bg-transparent text-faint cursor-pointer text-[11px] hover:text-ink" title="Close" (click)="close(tab.id, $event)">
+      <button class="border-none bg-transparent text-faint cursor-pointer text-[11px] hover:text-slate-100" title="Close" (click)="close(tab.id, $event)">
         <mtx-icon name="x" />
       </button>
     </div>
