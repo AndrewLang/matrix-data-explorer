@@ -4,6 +4,7 @@
           class="flex items-center gap-1.5 h-[28px] pr-2 cursor-pointer text-muted text-[13px] whitespace-nowrap rounded-[3px] hover:bg-hover hover:text-ink"
           [style.paddingLeft.px]="16 + row.node.depth * 16"
           (click)="onRow(row.node)"
+          (contextmenu)="onContext($event, row.node)"
         >
           <span class="w-3 text-center text-[10px] text-faint">
             @if (row.node.model.expandable) {

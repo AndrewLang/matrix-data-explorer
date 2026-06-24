@@ -39,6 +39,7 @@ export class TreeView {
     readonly sourceKind = input('');
     readonly loadChildren = input.required<(path: string[]) => Promise<TreeNodeModel[]>>();
     readonly activated = output<TreeNodeModel>();
+    readonly nodeMenu = output<{ node: TreeNodeModel; x: number; y: number }>();
 
     private nodes: RuntimeNode[] = [];
     private readonly revision = signal(0);
@@ -67,6 +68,12 @@ export class TreeView {
             return;
         }
         this.activated.emit(node.model);
+    }
+
+    onContext(event: MouseEvent, node: RuntimeNode): void {
+        event.preventDefault();
+        event.stopPropagation();
+        this.nodeMenu.emit({ node: node.model, x: event.clientX, y: event.clientY });
     }
 
     glyphFor(node: RuntimeNode): string {

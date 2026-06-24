@@ -50,6 +50,12 @@ export class SourceItem {
     readonly showEdit = signal(false);
     readonly editDetail = signal<DataSourceDetail | null>(null);
     readonly showConfirm = signal(false);
+    readonly queryMenuOpen = signal(false);
+    readonly queryMenuX = signal(0);
+    readonly queryMenuY = signal(0);
+    readonly menuQuery = signal<SavedQuery | null>(null);
+    readonly showRename = signal(false);
+    readonly renameValue = signal('');
     readonly active = computed(() => this.workspace.activeTab()?.sourceId === this.source().id);
 
     readonly treeRoots = computed<TreeNode[]>(() => {
@@ -262,6 +268,65 @@ export class SourceItem {
 
     openSaved(query: SavedQuery): void {
         this.workspace.openQuery(this.source().id, query.name, query.script, query.id);
+    }
+
+    onNodeMenu(event: { node: TreeNodeModel; x: number; y: number }): void {
+        if (event.node.kind !== 'query') {
+            return;
+        }
+        const query = (this.savedQueries.bySource()[this.source().id] ?? []).find(
+            (item) => item.id === event.node.id,
+        );
+        if (!query) {
+            return;
+        }
+        this.menuQuery.set(query);
+        this.queryMenuX.set(event.x);
+        this.queryMenuY.set(event.y);
+        this.queryMenuOpen.set(true);
+    }
+
+    queryMenuItems(): ContextMenuItem[] {
+        return [
+            { id: 'open', label: 'Open', icon: 'box-arrow-up-right' },
+            { id: 'rename', label: 'Rename', icon: 'pencil' },
+        ];
+    }
+
+    onQueryMenu(id: string): void {
+        this.queryMenuOpen.set(false);
+        if (id === 'open') {
+            const query = this.menuQuery();
+            if (query) {
+                this.openSaved(query);
+            }
+            return;
+        }
+        if (id === 'rename') {
+            this.renameValue.set(this.menuQuery()?.name ?? '');
+            this.showRename.set(true);
+        }
+    }
+
+    setRename(event: Event): void {
+        this.renameValue.set((event.target as HTMLInputElement).value);
+    }
+
+    async confirmRename(): Promise<void> {
+        const query = this.menuQuery();
+        const name = this.renameValue().trim();
+        if (!query || !name || name === query.name) {
+            this.showRename.set(false);
+            return;
+        }
+        await this.savedQueries.save({ ...query, name });
+        const tab = this.workspace.tabs().find((item) => item.savedQueryId === query.id);
+        if (tab) {
+            this.workspace.updateTab(tab.id, { title: name });
+        }
+        this.showRename.set(false);
+        this.menuQuery.set(null);
+        this.refreshTick.update((tick) => tick + 1);
     }
 
     private async ensureConnected(): Promise<void> {

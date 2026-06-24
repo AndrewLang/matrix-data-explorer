@@ -23,7 +23,7 @@
   } @else if (error()) {
   <p class="m-0 p-2 text-xs text-danger">{{ error() }}</p>
   } @else if (connState() === 'connected') {
-  <mtx-tree-view [roots]="treeRoots()" [sourceKind]="source().kind" [loadChildren]="loadChildren" (activated)="onActivate($event)" />
+  <mtx-tree-view [roots]="treeRoots()" [sourceKind]="source().kind" [loadChildren]="loadChildren" (activated)="onActivate($event)" (nodeMenu)="onNodeMenu($event)" />
   }
   }
 </div>
@@ -44,6 +44,23 @@
   <div footer class="flex justify-end gap-2 w-full">
     <button type="button" class="btn btn-ghost" (click)="showConfirm.set(false)">Cancel</button>
     <button type="button" class="btn btn-danger" (click)="confirmRemove()">Remove</button>
+  </div>
+</mtx-dialog-shell>
+}
+
+@if (queryMenuOpen()) {
+<mtx-context-menu [x]="queryMenuX()" [y]="queryMenuY()" [items]="queryMenuItems()" (chosen)="onQueryMenu($event)" (dismissed)="queryMenuOpen.set(false)" />
+}
+
+@if (showRename()) {
+<mtx-dialog-shell title="Rename query" (dismissed)="showRename.set(false)">
+  <label class="flex flex-col gap-1 min-w-[320px]">
+    <span class="text-xs text-muted">Name</span>
+    <input type="text" class="control" [value]="renameValue()" (input)="setRename($event)" (keydown.enter)="confirmRename()" autofocus />
+  </label>
+  <div footer class="flex justify-end gap-2 w-full">
+    <button type="button" class="btn btn-ghost" (click)="showRename.set(false)">Cancel</button>
+    <button type="button" class="btn btn-primary" [disabled]="!renameValue().trim()" (click)="confirmRename()">Rename</button>
   </div>
 </mtx-dialog-shell>
 }
