@@ -23,7 +23,8 @@
   } @else if (error()) {
   <p class="m-0 p-2 text-xs text-danger">{{ error() }}</p>
   } @else if (connState() === 'connected') {
-  <mtx-tree-view [roots]="treeRoots()" [sourceKind]="source().kind" [loadChildren]="loadChildren" (activated)="onActivate($event)" (nodeMenu)="onNodeMenu($event)" />
+  <mtx-tree-view [roots]="treeRoots()" [sourceKind]="source().kind" [loadChildren]="loadChildren" (activated)="onActivate($event)"
+    (nodeMenu)="onNodeMenu($event)" />
   }
   }
 </div>
@@ -61,6 +62,16 @@
   <div footer class="flex justify-end gap-2 w-full">
     <button type="button" class="btn btn-ghost" (click)="showRename.set(false)">Cancel</button>
     <button type="button" class="btn btn-primary" [disabled]="!renameValue().trim()" (click)="confirmRename()">Rename</button>
+  </div>
+</mtx-dialog-shell>
+}
+
+@if (showQueryConfirm()) {
+<mtx-dialog-shell title="Remove query" [subtitle]="'Remove ' + (menuQuery()?.name ?? '') + '?'" (dismissed)="showQueryConfirm.set(false)">
+  <p class="m-0 text-muted text-[13px]">This deletes the saved query. This cannot be undone.</p>
+  <div footer class="flex justify-end gap-2 w-full">
+    <button type="button" class="btn btn-ghost" (click)="showQueryConfirm.set(false)">Cancel</button>
+    <button type="button" class="btn btn-danger" (click)="confirmRemoveQuery()">Remove</button>
   </div>
 </mtx-dialog-shell>
 }

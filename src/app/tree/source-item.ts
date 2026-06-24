@@ -56,6 +56,7 @@ export class SourceItem {
     readonly menuQuery = signal<SavedQuery | null>(null);
     readonly showRename = signal(false);
     readonly renameValue = signal('');
+    readonly showQueryConfirm = signal(false);
     readonly active = computed(() => this.workspace.activeTab()?.sourceId === this.source().id);
 
     readonly treeRoots = computed<TreeNode[]>(() => {
@@ -290,6 +291,7 @@ export class SourceItem {
         return [
             { id: 'open', label: 'Open', icon: 'box-arrow-up-right' },
             { id: 'rename', label: 'Rename', icon: 'pencil' },
+            { id: 'remove', label: 'Remove', icon: 'trash', danger: true },
         ];
     }
 
@@ -305,6 +307,10 @@ export class SourceItem {
         if (id === 'rename') {
             this.renameValue.set(this.menuQuery()?.name ?? '');
             this.showRename.set(true);
+            return;
+        }
+        if (id === 'remove') {
+            this.showQueryConfirm.set(true);
         }
     }
 
@@ -325,6 +331,18 @@ export class SourceItem {
             this.workspace.updateTab(tab.id, { title: name });
         }
         this.showRename.set(false);
+        this.menuQuery.set(null);
+        this.refreshTick.update((tick) => tick + 1);
+    }
+
+    async confirmRemoveQuery(): Promise<void> {
+        const query = this.menuQuery();
+        if (!query) {
+            this.showQueryConfirm.set(false);
+            return;
+        }
+        await this.savedQueries.remove(query);
+        this.showQueryConfirm.set(false);
         this.menuQuery.set(null);
         this.refreshTick.update((tick) => tick + 1);
     }
