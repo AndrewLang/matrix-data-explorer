@@ -1,5 +1,5 @@
-    @if (src()) {
-      <img class="max-w-full max-h-[320px] border border-border rounded-md" [src]="src()" alt="cell value" />
-    } @else {
-      <div class="p-2 text-xs text-faint">Image data is not displayable.</div>
-    }
+@if (src()) {
+<img class="max-w-full max-h-80 border border-border rounded-md" [src]="src()" alt="cell value" />
+} @else {
+<div class="p-2 text-xs text-faint">Image data is not displayable.</div>
+}

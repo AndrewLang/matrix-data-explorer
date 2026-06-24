@@ -1,23 +1,23 @@
 <div class="flex flex-col h-full min-h-0">
   <div class="flex items-center gap-3 py-3 px-4 border-b border-border bg-surface/70">
     <button
-      class="inline-flex items-center gap-2 h-[34px] px-4 border border-accent bg-accent text-white rounded-md cursor-pointer text-[13px] font-semibold disabled:opacity-50 disabled:cursor-default shadow-[0_0_16px_rgba(20,153,255,0.24)]"
+      class="inline-flex items-center gap-2 h-8.5 px-4 border border-accent bg-accent text-white rounded-md cursor-pointer text-[13px] font-semibold disabled:opacity-50 disabled:cursor-default shadow-[0_0_16px_rgba(20,153,255,0.24)]"
       [disabled]="running()" (click)="run()">
       <mtx-icon name="play-fill" /> Run
     </button>
     <button
-      class="inline-flex items-center gap-2 h-[34px] px-3 border border-border bg-field text-ink rounded-md cursor-pointer text-[13px] enabled:hover:border-border-strong enabled:hover:bg-hover disabled:opacity-50 disabled:cursor-default"
+      class="inline-flex items-center gap-2 h-8.5 px-3 border border-border bg-field text-ink rounded-md cursor-pointer text-[13px] enabled:hover:border-border-strong enabled:hover:bg-hover disabled:opacity-50 disabled:cursor-default"
       [disabled]="running()" (click)="runAll()">
       <mtx-icon name="fast-forward-fill" /> Run All
     </button>
     <button
-      class="inline-flex items-center gap-2 h-[34px] px-3 border border-border bg-field text-ink rounded-md cursor-pointer text-[13px] enabled:hover:border-border-strong enabled:hover:bg-hover disabled:opacity-50 disabled:cursor-default"
+      class="inline-flex items-center gap-2 h-8.5 px-3 border border-border bg-field text-ink rounded-md cursor-pointer text-[13px] enabled:hover:border-border-strong enabled:hover:bg-hover disabled:opacity-50 disabled:cursor-default"
       (click)="format()"><mtx-icon name="text-indent-left" /> Format</button>
     <button
-      class="inline-flex items-center gap-2 h-[34px] px-3 border border-border bg-field text-ink rounded-md cursor-pointer text-[13px] enabled:hover:border-border-strong enabled:hover:bg-hover disabled:opacity-50 disabled:cursor-default"
+      class="inline-flex items-center gap-2 h-8.5 px-3 border border-border bg-field text-ink rounded-md cursor-pointer text-[13px] enabled:hover:border-border-strong enabled:hover:bg-hover disabled:opacity-50 disabled:cursor-default"
       [disabled]="running()" (click)="explain()"><mtx-icon name="diagram-3" /> Explain</button>
     <button
-      class="inline-flex items-center gap-2 h-[34px] px-3 border border-border bg-field text-ink rounded-md cursor-pointer text-[13px] enabled:hover:border-border-strong enabled:hover:bg-hover disabled:opacity-50 disabled:cursor-default"
+      class="inline-flex items-center gap-2 h-8.5 px-3 border border-border bg-field text-ink rounded-md cursor-pointer text-[13px] enabled:hover:border-border-strong enabled:hover:bg-hover disabled:opacity-50 disabled:cursor-default"
       (click)="openSave()"><mtx-icon name="save" /> Save</button>
     <span class="flex-1"></span>
     <span class="text-[13px] text-muted">Active: <span class="text-accent">{{ activeSection().name }}</span></span>
@@ -38,7 +38,7 @@
   </div>
   }
 
-  <div class="shrink-0 min-h-[120px] border-b border-border bg-field" [style.flexBasis.px]="editorHeight()">
+  <div class="shrink-0 min-h-30 border-b border-border bg-field" [style.flexBasis.px]="editorHeight()">
     <mtx-sql-editor [(value)]="sql" (cursorLine)="cursorLine.set($event)" />
   </div>
 

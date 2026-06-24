@@ -16,7 +16,7 @@
     title="Export JSON" (click)="export('json')">
     <mtx-icon name="filetype-json" /> JSON
   </button>
-  <input class="h-9 w-[220px] px-3 bg-field border border-border rounded-md text-ink outline-none placeholder:text-faint focus:border-accent" type="text"
+  <input class="h-9 w-55 px-3 bg-field border border-border rounded-md text-ink outline-none placeholder:text-faint focus:border-accent" type="text"
     placeholder="Filter rows..." [value]="filter()" (input)="setFilter($event)" />
   <button
     class="inline-flex items-center justify-center h-8 min-w-8 bg-field border border-border rounded-md text-muted cursor-pointer text-[13px] hover:text-ink hover:border-border-strong hover:bg-hover"
@@ -29,11 +29,10 @@
   <table class="border-collapse w-full text-[13px]">
     <thead>
       <tr>
-        <th
-          class="sticky top-0 z-[1] w-12 max-w-12 py-2 px-3 bg-surface border-b border-border-strong border-r border-border text-faint text-right select-none">#
+        <th class="sticky top-0 z-1 w-12 max-w-12 py-2 px-3 bg-surface border-b border-border-strong border-r border-border text-faint text-right select-none">#
         </th>
         @for (column of columns(); track column.name) {
-        <th class="sticky top-0 z-[1] text-left py-2 px-3 bg-surface border-b border-border-strong border-r border-border whitespace-nowrap">
+        <th class="sticky top-0 z-1 text-left py-2 px-3 bg-surface border-b border-border-strong border-r border-border whitespace-nowrap">
           <span class="block text-ink font-medium">{{ column.name }}</span>
           <span class="block text-muted text-[12px] font-normal">{{ column.dataType }}</span>
         </th>
@@ -56,7 +55,7 @@
           class="w-12 max-w-12 py-2 px-3 border-b border-border border-r border-border text-muted text-right bg-surface/80 select-none whitespace-nowrap overflow-hidden text-ellipsis">
           {{ entry.index + 1 }}</td>
         @for (cell of entry.row; track $index) {
-        <td class="py-2 px-3 border-b border-border border-r border-border whitespace-nowrap max-w-[360px] overflow-hidden text-ellipsis font-mono"
+        <td class="py-2 px-3 border-b border-border border-r border-border whitespace-nowrap max-w-90 overflow-hidden text-ellipsis font-mono"
           [class.text-null]="cell === null" [class.italic]="cell === null">{{ format(cell) }}</td>
         }
       </tr>
@@ -78,10 +77,10 @@
     <button class="h-7 min-w-8 border border-border bg-field text-ink rounded-md cursor-pointer hover:bg-hover disabled:opacity-40 disabled:cursor-default"
       [disabled]="page() >= totalPages() - 1" (click)="goTo(totalPages() - 1)"><mtx-icon name="chevron-bar-right" /></button>
   </div>
-  <span class="ml-auto max-w-[120px] overflow-hidden text-ellipsis text-right text-[13px] text-muted whitespace-nowrap">
+  <span class="ml-auto max-w-30 overflow-hidden text-ellipsis text-right text-[13px] text-muted whitespace-nowrap">
     {{ rangeLabel() }}
   </span>
-  <mtx-select class="w-[112px] shrink-0" ariaLabel="Rows per page" [options]="pageSizeOptions" [value]="pageSize()" (valueChange)="setPageSize($event)" />
+  <mtx-select class="w-28 shrink-0" ariaLabel="Rows per page" [options]="pageSizeOptions" [value]="pageSize()" (valueChange)="setPageSize($event)" />
 </div>
 
 @if (menuOpen()) {

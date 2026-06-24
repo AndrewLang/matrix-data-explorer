@@ -1,5 +1,5 @@
 <mtx-dialog-shell title="Save Query" subtitle="Store this script under the data source" (dismissed)="closed.emit()">
-  <div class="flex flex-col gap-3 min-w-[360px]">
+  <div class="flex flex-col gap-3 min-w-90">
     <label class="flex flex-col gap-1">
       <span class="text-xs text-muted">Name</span>
       <input type="text" class="control" [value]="name()" (input)="setName($event)" (keydown.enter)="confirm()" placeholder="Daily report" autofocus />

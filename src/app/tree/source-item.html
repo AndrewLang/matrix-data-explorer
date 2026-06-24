@@ -55,7 +55,7 @@
 
 @if (showRename()) {
 <mtx-dialog-shell title="Rename query" (dismissed)="showRename.set(false)">
-  <label class="flex flex-col gap-1 min-w-[320px]">
+  <label class="flex flex-col gap-1 min-w-80">
     <span class="text-xs text-muted">Name</span>
     <input type="text" class="control" [value]="renameValue()" (input)="setRename($event)" (keydown.enter)="confirmRename()" autofocus />
   </label>

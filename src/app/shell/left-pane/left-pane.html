@@ -1,14 +1,11 @@
 <aside class="glass-surface chrome-shadow flex flex-col flex-1 min-w-0 border-r border-border">
-  <div class="flex items-center justify-between h-[44px] p-3 border-b border-border">
+  <div class="flex items-center justify-between h-11 p-3 border-b border-border">
     <span class="text-[13px] font-semibold text-ink">DATA SOURCES</span>
     <div class="flex items-center gap-1">
       <mtx-icon-button glyph="plus-lg" title="Add data source" (pressed)="openDialog()" />
-      <button
-        type="button"
+      <button type="button"
         class="inline-flex items-center justify-center h-8 min-w-8 rounded-md border border-transparent bg-transparent text-muted cursor-pointer hover:bg-hover hover:text-ink"
-        title="Data source grouping"
-        (click)="openMenu($event)"
-      >
+        title="Data source grouping" (click)="openMenu($event)">
         <mtx-icon name="three-dots-vertical" />
       </button>
     </div>
@@ -35,11 +32,5 @@
 }
 
 @if (menuOpen()) {
-<mtx-context-menu
-  [x]="menuX()"
-  [y]="menuY()"
-  [items]="menuItems()"
-  (chosen)="chooseMenu($event)"
-  (dismissed)="menuOpen.set(false)"
-/>
+<mtx-context-menu [x]="menuX()" [y]="menuY()" [items]="menuItems()" (chosen)="chooseMenu($event)" (dismissed)="menuOpen.set(false)" />
 }

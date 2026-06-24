@@ -5,7 +5,7 @@
     <span class="font-semibold text-ink text-[13px]">Matrix Data Explorer</span>
   </div>
   <button
-    class="absolute left-1/2 -translate-x-1/2 flex items-center gap-2 h-7 w-[360px] max-w-[42vw] px-3 rounded-md border border-border bg-field/60 text-muted text-xs cursor-pointer hover:bg-hover hover:text-ink"
+    class="absolute left-1/2 -translate-x-1/2 flex items-center gap-2 h-7 w-90 max-w-[42vw] px-3 rounded-md border border-border bg-field/60 text-muted text-xs cursor-pointer hover:bg-hover hover:text-ink"
     title="Command palette (Ctrl+P)" (click)="ui.togglePalette()">
     <mtx-icon name="search" />
     <span class="flex-1 text-left truncate">Search or run a command…</span>
@@ -16,15 +16,15 @@
     <mtx-icon-button glyph="gear" title="Settings" (pressed)="openSettings.emit()" />
     <div class="h-6 w-px bg-border"></div>
     <div class="flex items-stretch h-full">
-      <button class="flex items-center justify-center w-[46px] h-full border-none bg-transparent text-muted cursor-pointer hover:bg-hover hover:text-ink"
+      <button class="flex items-center justify-center w-11.5 h-full border-none bg-transparent text-muted cursor-pointer hover:bg-hover hover:text-ink"
         title="Minimize" (click)="minimize()">
         <mtx-icon name="dash-lg" />
       </button>
-      <button class="flex items-center justify-center w-[46px] h-full border-none bg-transparent text-muted cursor-pointer hover:bg-hover hover:text-ink"
+      <button class="flex items-center justify-center w-11.5 h-full border-none bg-transparent text-muted cursor-pointer hover:bg-hover hover:text-ink"
         [title]="maximized() ? 'Restore' : 'Maximize'" (click)="toggleMaximize()">
         <mtx-icon [name]="maximized() ? 'window-stack' : 'square'" />
       </button>
-      <button class="flex items-center justify-center w-[46px] h-full border-none bg-transparent text-muted cursor-pointer hover:bg-danger hover:text-white"
+      <button class="flex items-center justify-center w-11.5 h-full border-none bg-transparent text-muted cursor-pointer hover:bg-danger hover:text-white"
         title="Close" (click)="close()">
         <mtx-icon name="x-lg" />
       </button>

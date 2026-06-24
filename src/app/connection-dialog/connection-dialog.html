@@ -1,104 +1,65 @@
-    <mtx-dialog-shell
-      [title]="isEdit() ? 'Edit Data Source' : 'Add New Data Source'"
-      [subtitle]="
+<mtx-dialog-shell [title]="isEdit() ? 'Edit Data Source' : 'Add New Data Source'" [subtitle]="
         isEdit()
           ? 'Update the connection details.'
           : 'Choose a provider and configure the connection.'
-      "
-      (dismissed)="closed.emit()"
-    >
-      <div class="grid grid-cols-[220px_1fr] gap-4 h-[420px]">
-        <ul class="list-none m-0 p-0 pr-3 space-y-1 border-r border-border overflow-y-auto">
-          @for (provider of providers(); track provider.kind) {
-            <li
-              class="flex items-center gap-2 py-2 px-3 rounded-md cursor-pointer text-[13px] hover:bg-hover hover:text-ink"
-              [class.text-muted]="provider.kind !== selectedKind()"
-              [class.text-accent]="provider.kind === selectedKind()"
-              [class.bg-active]="provider.kind === selectedKind()"
-              [class.opacity-40]="isEdit() && provider.kind !== selectedKind()"
-              [class.pointer-events-none]="isEdit() && provider.kind !== selectedKind()"
-              (click)="selectProvider(provider)"
-            >
-              <mtx-icon
-                class="w-5 text-center text-[16px]"
-                [style.color]="icons.colorFor(provider.kind)"
-                [name]="icons.glyphFor(provider.kind)"
-              />
-              <span>{{ provider.displayName }}</span>
-            </li>
-          }
-        </ul>
+      " (dismissed)="closed.emit()">
+  <div class="grid grid-cols-[220px_1fr] gap-4 h-105">
+    <ul class="list-none m-0 p-0 pr-3 space-y-1 border-r border-border overflow-y-auto">
+      @for (provider of providers(); track provider.kind) {
+      <li class="flex items-center gap-2 py-2 px-3 rounded-md cursor-pointer text-[13px] hover:bg-hover hover:text-ink"
+        [class.text-muted]="provider.kind !== selectedKind()" [class.text-accent]="provider.kind === selectedKind()"
+        [class.bg-active]="provider.kind === selectedKind()" [class.opacity-40]="isEdit() && provider.kind !== selectedKind()"
+        [class.pointer-events-none]="isEdit() && provider.kind !== selectedKind()" (click)="selectProvider(provider)">
+        <mtx-icon class="w-5 text-center text-[16px]" [style.color]="icons.colorFor(provider.kind)" [name]="icons.glyphFor(provider.kind)" />
+        <span>{{ provider.displayName }}</span>
+      </li>
+      }
+    </ul>
 
-        <div class="overflow-y-auto pr-1">
-          @if (selected()) {
-            <div class="flex flex-col gap-1 mb-3">
-              <label class="text-xs text-muted" for="connection-name">Connection Name</label>
-              <input
-                id="connection-name"
-                type="text"
-                class="control"
-                [value]="name()"
-                (input)="setName($event)"
-                placeholder="My database"
-              />
-              <small class="text-[11px] text-faint">A friendly name shown in the data source list.</small>
-            </div>
-            <div class="flex flex-col gap-1 mb-3">
-              <label class="text-xs text-muted" for="connection-group">Group</label>
-              <input
-                id="connection-group"
-                type="text"
-                class="control"
-                [value]="group()"
-                (input)="setGroup($event)"
-                placeholder="Production"
-              />
-              <small class="text-[11px] text-faint">Optional group name for the data source list.</small>
-            </div>
-
-            <mtx-dynamic-form [fields]="schema()" [(values)]="values" />
-
-            @if (needsMaster()) {
-              <div class="flex flex-col gap-1 mb-3 mt-3">
-                <label class="text-xs text-muted" for="master-password">Master Password</label>
-                <input
-                  id="master-password"
-                  type="password"
-                  class="control"
-                  [value]="master()"
-                  (input)="setMaster($event)"
-                  placeholder="Protects saved passwords"
-                />
-                <small class="text-[11px] text-faint">
-                  Set once to encrypt saved credentials with AES-256.
-                </small>
-              </div>
-            }
-          } @else {
-            <p class="text-faint text-[13px]">Select a provider to begin.</p>
-          }
-        </div>
+    <div class="overflow-y-auto pr-1">
+      @if (selected()) {
+      <div class="flex flex-col gap-1 mb-3">
+        <label class="text-xs text-muted" for="connection-name">Connection Name</label>
+        <input id="connection-name" type="text" class="control" [value]="name()" (input)="setName($event)" placeholder="My database" />
+        <small class="text-[11px] text-faint">A friendly name shown in the data source list.</small>
+      </div>
+      <div class="flex flex-col gap-1 mb-3">
+        <label class="text-xs text-muted" for="connection-group">Group</label>
+        <input id="connection-group" type="text" class="control" [value]="group()" (input)="setGroup($event)" placeholder="Production" />
+        <small class="text-[11px] text-faint">Optional group name for the data source list.</small>
       </div>
 
-      <div footer class="flex items-center gap-2 w-full">
-        <button
-          type="button"
-          class="btn btn-ghost shrink-0 whitespace-nowrap"
-          [disabled]="!selected() || testState() === 'testing'"
-          (click)="test()"
-        >
-          Test Connection
-        </button>
-        @if (testState() !== 'idle') {
-          <span class="inline-flex items-center gap-2 min-w-0 text-xs text-muted">
-            <mtx-status-dot [state]="testDotState()" />
-            <span class="truncate" [title]="testMessage()">{{ testMessage() }}</span>
-          </span>
-        }
-        <span class="flex-1"></span>
-        <button type="button" class="btn btn-ghost w-24" (click)="closed.emit()">Cancel</button>
-        <button type="button" class="btn btn-primary w-24" [disabled]="!canSave()" (click)="save()">
-          Save
-        </button>
+      <mtx-dynamic-form [fields]="schema()" [(values)]="values" />
+
+      @if (needsMaster()) {
+      <div class="flex flex-col gap-1 mb-3 mt-3">
+        <label class="text-xs text-muted" for="master-password">Master Password</label>
+        <input id="master-password" type="password" class="control" [value]="master()" (input)="setMaster($event)" placeholder="Protects saved passwords" />
+        <small class="text-[11px] text-faint">
+          Set once to encrypt saved credentials with AES-256.
+        </small>
       </div>
-    </mtx-dialog-shell>
+      }
+      } @else {
+      <p class="text-faint text-[13px]">Select a provider to begin.</p>
+      }
+    </div>
+  </div>
+
+  <div footer class="flex items-center gap-2 w-full">
+    <button type="button" class="btn btn-ghost shrink-0 whitespace-nowrap" [disabled]="!selected() || testState() === 'testing'" (click)="test()">
+      Test Connection
+    </button>
+    @if (testState() !== 'idle') {
+    <span class="inline-flex items-center gap-2 min-w-0 text-xs text-muted">
+      <mtx-status-dot [state]="testDotState()" />
+      <span class="truncate" [title]="testMessage()">{{ testMessage() }}</span>
+    </span>
+    }
+    <span class="flex-1"></span>
+    <button type="button" class="btn btn-ghost w-24" (click)="closed.emit()">Cancel</button>
+    <button type="button" class="btn btn-primary w-24" [disabled]="!canSave()" (click)="save()">
+      Save
+    </button>
+  </div>
+</mtx-dialog-shell>
