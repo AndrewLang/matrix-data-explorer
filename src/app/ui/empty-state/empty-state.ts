@@ -10,7 +10,7 @@ import { Icon } from '../icon/icon';
     templateUrl: './empty-state.html',
 })
 export class EmptyState {
-    readonly glyph = input<string>('grid-3x3');
+    readonly glyph = input<string>('grid-4x4');
     readonly title = input.required<string>();
     readonly hint = input<string>('');
 }

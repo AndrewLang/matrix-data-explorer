@@ -18,6 +18,9 @@ import { TreeView } from './tree-view';
 
 type UnlockNeed = 'locked' | 'uninitialized' | null;
 
+const TABLES_NODE_ID = '__tables__';
+const QUERIES_NODE_ID = '__saved_queries__';
+
 @Component({
     selector: 'mtx-source-item',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -48,20 +51,51 @@ export class SourceItem {
     readonly showConfirm = signal(false);
     readonly active = computed(() => this.workspace.activeTab()?.sourceId === this.source().id);
 
-    readonly savedGroups = computed(() => {
-        const list = this.savedQueries.bySource()[this.source().id] ?? [];
-        const groups = new Map<string, SavedQuery[]>();
-        for (const query of list) {
-            if (!groups.has(query.folder)) {
-                groups.set(query.folder, []);
-            }
-            groups.get(query.folder)!.push(query);
+    readonly treeRoots = computed<TreeNode[]>(() => {
+        const saved = this.savedQueries.bySource()[this.source().id] ?? [];
+        if (!saved.length) {
+            return this.roots();
         }
-        return [...groups.entries()].map(([folder, queries]) => ({ folder, queries }));
+        return [
+            {
+                id: TABLES_NODE_ID,
+                kind: 'folder',
+                label: 'Tables',
+                glyph: 'table',
+                expandable: true,
+            },
+            {
+                id: QUERIES_NODE_ID,
+                kind: 'folder',
+                label: 'Queries',
+                glyph: 'bookmarks',
+                expandable: true,
+            },
+        ];
     });
 
-    readonly loadChildren = (path: string[]): Promise<TreeNode[]> =>
-        this.dataSource.getTree(this.source().id, path);
+    readonly loadChildren = (path: string[]): Promise<TreeNode[]> => {
+        if (path[0] === QUERIES_NODE_ID) {
+            return Promise.resolve(this.queryNodes());
+        }
+        if (path[0] === TABLES_NODE_ID) {
+            return this.dataSource.getTree(this.source().id, path.slice(1));
+        }
+        return this.dataSource.getTree(this.source().id, path);
+    };
+
+    private queryNodes(): TreeNode[] {
+        const list = this.savedQueries.bySource()[this.source().id] ?? [];
+        return [...list]
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .map((query) => ({
+                id: query.id,
+                kind: 'query' as const,
+                label: query.name,
+                glyph: 'bookmark',
+                expandable: false,
+            }));
+    }
 
     sourceGlyph(): string {
         return this.icons.sourceGlyphFor(this.source().kind);
@@ -184,6 +218,15 @@ export class SourceItem {
     }
 
     onActivate(node: TreeNodeModel): void {
+        if (node.kind === 'query') {
+            const query = (this.savedQueries.bySource()[this.source().id] ?? []).find(
+                (item) => item.id === node.id,
+            );
+            if (query) {
+                this.openSaved(query);
+            }
+            return;
+        }
         if (node.kind === 'table' || node.kind === 'view') {
             this.workspace.openTable(this.source().id, node.id, node.label, node.database);
             return;

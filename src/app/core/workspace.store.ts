@@ -43,6 +43,16 @@ export class WorkspaceStore {
     }
 
     openQuery(sourceId: string, title: string, script?: string, savedQueryId?: string): void {
+        if (savedQueryId) {
+            const existing = this.tabState().find(
+                (tab) => tab.kind === 'query' && tab.savedQueryId === savedQueryId,
+            );
+            if (existing) {
+                this.activeState.set(existing.id);
+                this.persist();
+                return;
+            }
+        }
         this.addTab({
             id: this.nextId(),
             kind: 'query',
