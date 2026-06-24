@@ -7,6 +7,7 @@ import { RowSelection, SelectionStore } from '../core/selection.store';
 import { WorkspaceStore } from '../core/workspace.store';
 import { DataGrid } from '../data-grid/data-grid';
 import { QueryResult } from '../models/query';
+import { SAVED_QUERY_FOLDERS } from '../models/saved-query';
 import { QueryScript } from '../query-editor/query-script';
 import { SaveQueryDialog, SaveQueryRequest } from '../query-editor/save-query-dialog';
 import { SqlEditor } from '../query-editor/sql-editor';
@@ -143,23 +144,41 @@ export class QueryTab extends TabComponentBase implements OnInit {
     }
 
     openSave(): void {
+        const descriptor = this.tab();
+        if (descriptor.savedQueryId && descriptor.sourceId) {
+            const existing = this.savedQueries
+                .listFor(descriptor.sourceId)
+                .find((query) => query.id === descriptor.savedQueryId);
+            void this.persist(descriptor.title, existing?.folder ?? SAVED_QUERY_FOLDERS[0]);
+            return;
+        }
         this.showSave.set(true);
     }
 
     async saveQuery(request: SaveQueryRequest): Promise<void> {
+        await this.persist(request.name, request.folder);
+    }
+
+    private async persist(name: string, folder: string): Promise<void> {
         const descriptor = this.tab();
         if (!descriptor.sourceId) {
             return;
         }
+        const id = descriptor.savedQueryId ?? crypto.randomUUID();
         await this.savedQueries.save({
-            id: descriptor.savedQueryId ?? crypto.randomUUID(),
+            id,
             dataSourceId: descriptor.sourceId,
-            name: request.name,
-            folder: request.folder,
+            name,
+            folder,
             script: this.sql(),
         });
+        this.workspace.updateTab(descriptor.id, {
+            title: name,
+            glyph: 'bookmark-fill',
+            savedQueryId: id,
+        });
         this.showSave.set(false);
-        this.status.success(`Saved query "${request.name}"`);
+        this.status.success(`Saved query "${name}"`);
     }
 
     setVariable(name: string, event: Event): void {

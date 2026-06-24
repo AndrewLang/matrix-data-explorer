@@ -73,6 +73,12 @@ export class WorkspaceStore {
         this.persist();
     }
 
+    updateTab(id: string, patch: Partial<TabDescriptor>): void {
+        this.tabState.update((tabs) =>
+            tabs.map((tab) => (tab.id === id ? { ...tab, ...patch } : tab)),
+        );
+        this.persist();
+    }
     closeAll(): void {
         this.tabState.set([]);
         this.activeState.set(null);

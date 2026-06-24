@@ -52,8 +52,12 @@ export class TreeView {
 
     constructor() {
         effect(() => {
+            const expanded = this.snapshotExpanded(this.nodes);
             this.nodes = this.roots().map((model) => this.toRuntime(model, [model.id], 0));
             this.bump();
+            if (expanded.size) {
+                void this.restoreExpansion(this.nodes, expanded);
+            }
         });
     }
 
@@ -94,8 +98,17 @@ export class TreeView {
     }
 
     private async toggle(node: RuntimeNode): Promise<void> {
-        node.expanded = !node.expanded;
-        if (node.expanded && !node.loaded) {
+        if (node.expanded) {
+            node.expanded = false;
+            this.bump();
+            return;
+        }
+        await this.expandNode(node);
+    }
+
+    private async expandNode(node: RuntimeNode): Promise<void> {
+        node.expanded = true;
+        if (!node.loaded) {
             node.loading = true;
             this.bump();
             const children = await this.loadChildren()(node.path);
@@ -106,6 +119,25 @@ export class TreeView {
             node.loading = false;
         }
         this.bump();
+    }
+
+    private snapshotExpanded(nodes: RuntimeNode[], acc = new Set<string>()): Set<string> {
+        for (const node of nodes) {
+            if (node.expanded) {
+                acc.add(node.path.join('\u0000'));
+                this.snapshotExpanded(node.children, acc);
+            }
+        }
+        return acc;
+    }
+
+    private async restoreExpansion(nodes: RuntimeNode[], expanded: Set<string>): Promise<void> {
+        for (const node of nodes) {
+            if (node.model.expandable && expanded.has(node.path.join('\u0000'))) {
+                await this.expandNode(node);
+                await this.restoreExpansion(node.children, expanded);
+            }
+        }
     }
 
     private collect(nodes: RuntimeNode[], rows: VisibleRow[]): void {
