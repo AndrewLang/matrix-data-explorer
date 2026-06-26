@@ -27,6 +27,7 @@ export class SqlEditor implements AfterViewInit, OnDestroy {
 
     readonly value = model<string>('');
     readonly cursorLine = output<number>();
+    readonly save = output<void>();
 
     private editor?: Monaco.editor.IStandaloneCodeEditor;
     private themeObserver?: MutationObserver;
@@ -59,6 +60,9 @@ export class SqlEditor implements AfterViewInit, OnDestroy {
         });
         this.editor.onDidChangeCursorPosition((event) => {
             this.cursorLine.emit(event.position.lineNumber - 1);
+        });
+        this.editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => {
+            this.save.emit();
         });
         this.themeObserver = new MutationObserver(() => this.applyTheme(monaco));
         this.themeObserver.observe(document.documentElement, {

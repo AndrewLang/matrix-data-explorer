@@ -82,14 +82,24 @@ export class QueryTab extends TabComponentBase implements OnInit {
 
     @HostListener('document:keydown', ['$event'])
     onKeydown(event: KeyboardEvent): void {
-        if (event.key !== 'F5') {
-            return;
-        }
         if (this.workspace.activeTabId() !== this.tab().id) {
             return;
         }
+        if ((event.ctrlKey || event.metaKey) && (event.key === 's' || event.key === 'S')) {
+            event.preventDefault();
+            this.openSave();
+            return;
+        }
+        if (event.key !== 'F5') {
+            return;
+        }
         event.preventDefault();
-        if (!this.running()) {
+        if (this.running()) {
+            return;
+        }
+        if (event.shiftKey) {
+            void this.runAll();
+        } else {
             this.run();
         }
     }
@@ -131,7 +141,8 @@ export class QueryTab extends TabComponentBase implements OnInit {
         this.message.set(log.join('\n'));
         this.stats.set(`${sections.length} sections`);
         this.status.success(`Ran ${sections.length} sections`);
-        this.panel.set('results');
+        const hasGrid = collected.some((item) => !!item.result && item.result.columns.length > 0);
+        this.panel.set(hasGrid ? 'results' : 'messages');
         this.running.set(false);
     }
 
@@ -217,9 +228,14 @@ export class QueryTab extends TabComponentBase implements OnInit {
             ]);
             this.activeResultIndex.set(0);
             this.stats.set(`${result.stats.rowCount} rows in ${result.stats.elapsedMs} ms`);
-            this.message.set(`Query completed in ${result.stats.elapsedMs} ms.`);
+            const hasGrid = result.columns.length > 0;
+            this.message.set(
+                hasGrid
+                    ? `Query completed in ${result.stats.elapsedMs} ms.`
+                    : `Command completed successfully in ${result.stats.elapsedMs} ms.`,
+            );
             this.status.success(`Query completed in ${result.stats.elapsedMs} ms`);
-            this.panel.set('results');
+            this.panel.set(hasGrid ? 'results' : 'messages');
         } catch (error) {
             this.results.set([{ name, result: null, error: String(error), stats: 'Failed' }]);
             this.activeResultIndex.set(0);
